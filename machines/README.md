@@ -11,6 +11,7 @@ does not have yet.
 | `matrix/` | NVIDIA H100 nodes, Slurm |
 | `tuolumne/` | AMD MI300A nodes, Flux |
 | `erfCommon.cmake` | ERF build options of every machine |
+| `moduleCommand.sh` | defines `module` in a shell without it, sourced by every `env.sh` |
 | `activatePython.sh` | activates the Python environment `ERF_SDM_VERIF_VENV`, when set |
 
 Files of a machine directory:
