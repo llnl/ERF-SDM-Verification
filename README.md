@@ -7,6 +7,8 @@ cannot tell a correct run from a wrong one. This workflow instead compares deriv
 (water paths, precipitation, vertical profiles, size-spectrum moments) with analytic solutions,
 laboratory data and baseline ensembles, and reports each case as pass, fail or inconclusive.
 
+Documentation and results: <https://erf-sdm-verification.readthedocs.io>.
+
 ## Status
 
 Under construction: the workflow driver, the machine profiles and the case layout exist; the
