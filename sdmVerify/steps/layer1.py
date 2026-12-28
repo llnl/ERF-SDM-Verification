@@ -2,8 +2,9 @@
 @brief Step layer1: the SDM tests of the ERF test suite against the machine's gold files.
 
 A passed test is green. A failed test whose ERF log is clean differs from its gold file:
-orange. A failed test whose ERF log is incomplete or has a NaN or abort marker is red, and
-fails the step, which stops layers 2 and 3 on the machine.
+orange. A failed test whose ERF log is incomplete or has a NaN or abort marker is red. A red
+regression test (an ERF run) fails the step, which stops layers 2 and 3 on the machine; a red
+unit test (a GoogleTest name, Suite.Test) makes the step red but lets layers 2 and 3 run.
 """
 
 import xml.etree.ElementTree as ElementTree
@@ -70,11 +71,14 @@ def finish(ticker, step, failed_jobs):
     return
   tests = {n.get("name"): judgeTest(n, ticker.paths.build) for n in ElementTree.parse(junit).getroot().iter("testcase")}
   step.data["tests"] = tests
-  crashed = sorted(n for n, s in tests.items() if s == "red")
+  crashed = sorted(n for n, s in tests.items() if s == "red" and "." not in n)
+  units = sorted(n for n, s in tests.items() if s == "red" and "." in n)
   if not tests:
     step.setState("failed", GREY, "no test matched")
   elif crashed:
     step.setState("failed", "red", f"{len(crashed)} test(s) crashed: {', '.join(crashed[:5])}")
+  elif units:
+    step.setState("done", "red", f"{len(units)} unit test(s) failed: {', '.join(units[:5])}")
   else:
     counts = {c: sum(1 for s in tests.values() if s == c) for c in ("green", "orange", GREY)}
     step.setState("done", worstStatus(tests.values()), ", ".join(f"{n} {c}" for c, n in counts.items() if n))

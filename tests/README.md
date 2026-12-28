@@ -17,3 +17,4 @@ Unit tests of the package (`python3 -m pytest tests`). They need no scheduler an
 | `__init__.py` | makes the tests a package, so that they can share helpers |
 | `test_goldFiles.py` | the workflow's own gold set from a layer-1 run |
 | `test_caseFigures.py` | figures of the case pages from synthetic members; plot.py listing; axis labels |
+| `test_layer1.py` | layer-1 judgement: a crashed regression test fails the step, a failed unit test does not |

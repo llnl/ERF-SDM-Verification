@@ -15,7 +15,8 @@ active one. Each tick then advances the cycle on its machine.
 | `run/{case}` | job | the members of a layer-2 or layer-3 case, each reduced to its metrics |
 | `accept/{case}` | tick | acceptance tests on the metrics |
 
-A step starts when every step it depends on is done. Layer-2 runs wait for `layer1`; layer-3
+A step starts when every step it depends on is done. Layer-2 runs wait for `layer1` (which fails
+only when a regression test crashes; a failed unit test makes it red but done); layer-3
 runs wait for their smoke run and for every layer-2 run. A step whose dependency failed is
 skipped and shown grey. After a fix (a module, a machine file), `sdmverify cycle retry <step>`
 makes a failed or skipped step pending again on the machine, with the steps it skipped, and the

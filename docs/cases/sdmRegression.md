@@ -54,7 +54,9 @@ the gold files of the machine.
 | grey | the test did not run or was skipped; without gold files the whole step is grey |
 
 - A failed unit test is red, as it has no ERF log.
-- Any red test fails the step and stops layers 2 and 3 on the machine.
+- A red regression test (an ERF run) fails the step and stops layers 2 and 3 on the machine. A red
+  unit test makes the step red, but layers 2 and 3 still run: a unit test exercises one function,
+  and the layer-2 cases test the processes themselves.
 - Orange tests do not stop the cycle.
 
 ## Members and cost
