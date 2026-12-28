@@ -1,7 +1,7 @@
 # Case pages
 
-One page per group of cases and one per case of the guide. A case page holds the physics, the set-up, the metrics and their tests, the
-members and their cost, and the figures of the members.
+One page per group of cases and one per case of the guide. A case page holds the physics, the
+set-up, the metrics and their tests, the members and their cost, and the figures of the members.
 
 | Entry | Contents |
 |---|---|
