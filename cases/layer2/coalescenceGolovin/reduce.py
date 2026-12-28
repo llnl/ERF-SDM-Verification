@@ -13,9 +13,10 @@ RADIUS_UM = np.geomspace(1.0, 5000.0, 160)
 STEPS = {1200: 24000, 2400: 48000, 3600: 72000}
 
 
-def reduce(run_dir):
+def reduce(run_dir, log_path):
   """! @brief Metrics of one run.
   @param run_dir run directory
+  @param log_path screen output of the run (not used)
   @return dictionary from metric or coordinate name to array
   """
   metrics = coalescenceBoxMetrics(run_dir, STEPS, RADIUS_UM)

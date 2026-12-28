@@ -1,12 +1,13 @@
 """! @file reduction.py
 @brief Reducing the output of one run to the metrics of its case.
 
-Each case directory holds reduce.py with a function reduce(run_dir) that returns a dictionary
-from metric name to a NumPy array (0-d for a scalar, 1-d for a profile, a time series or a
-spectrum). A curve metric comes with its coordinate under the key named in its case.yaml entry
-(for example z for a profile). This module loads that function, adds the workflow's own entries
-from the screen output (SDM time per step, peak memory), checks the result against case.yaml,
-and writes one .npz file per run. It also holds the readers that the case reducers share.
+Each case directory holds reduce.py with a function reduce(run_dir, log_path) (the run
+directory and the screen output of the run) that returns a dictionary from metric name to a
+NumPy array (0-d for a scalar, 1-d for a profile, a time series or a spectrum). A curve metric
+comes with its coordinate under the key named in its case.yaml entry (for example z for a
+profile). This module loads that function, adds the workflow's own entries from the screen
+output (SDM time per step, peak memory), checks the result against case.yaml, and writes one
+.npz file per run. It also holds the readers that the case reducers share.
 """
 
 import importlib.util
@@ -28,7 +29,7 @@ WORKFLOW_PREFIX = "_"
 def loadReducer(case_dir):
   """! @brief The reduce function of a case.
   @param case_dir case directory
-  @return the function reduce(run_dir)
+  @return the function reduce(run_dir, log_path)
   """
   path = Path(case_dir) / "reduce.py"
   if not path.is_file():
@@ -75,7 +76,7 @@ def reduceRun(case_dir, run_dir, log_path, out_path):
   @return dictionary written
   """
   case = loadCase(case_dir)
-  metrics = loadReducer(case_dir)(Path(run_dir))
+  metrics = loadReducer(case_dir)(Path(run_dir), Path(log_path))
   expected = {m.name for m in case.metrics}
   bad = [k for k in metrics if k.startswith(WORKFLOW_PREFIX)]
   if bad:

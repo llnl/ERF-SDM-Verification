@@ -27,9 +27,9 @@
 
    `ranks` defaults to a full node per node, and `erf_options` under a machine are added to the
    case's `erf_options` on that machine (a domain decomposition that suits it).
-3. Write `reduce.py` with `reduce(run_dir)`, which returns a dictionary from metric name (and
-   coordinate name) to a NumPy array. `sdmVerify.reduction` has readers for plotfiles and
-   tables.
+3. Write `reduce.py` with `reduce(run_dir, log_path)` (run directory and screen output of the run),
+   which returns a dictionary from metric name (and coordinate name) to a NumPy array.
+   `sdmVerify.reduction` has readers for plotfiles, tables, spectra and input decks.
 4. Add the case to `docs/cases.md` and to the table of the layer's `README.md`.
 
 ## A machine
