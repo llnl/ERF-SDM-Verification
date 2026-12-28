@@ -11,3 +11,7 @@ Unit tests of the package (`python3 -m pytest tests`). They need no scheduler an
 | `test_cycleState.py` | step graph, skips, state files, tick lock |
 | `test_acceptance.py` | colours of the acceptance tests on synthetic ensembles |
 | `test_logScan.py` | completion, failure markers and profiler times in screen output |
+| `test_reduction.py` | shared readers of the case reducers: input decks, spectra, diagnostic lines |
+| `test_report.py` | the summary that the front page of the docs includes |
+| `test_sweep.py` | cases with a sweep: one run per point, judged on every point |
+| `__init__.py` | makes the tests a package, so that they can share helpers |

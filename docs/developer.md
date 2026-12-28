@@ -26,7 +26,11 @@
    ```
 
    `ranks` defaults to a full node per node, and `erf_options` under a machine are added to the
-   case's `erf_options` on that machine (a domain decomposition that suits it).
+   case's `erf_options` on that machine (a domain decomposition that suits it). A case that
+   needs several runs per member (a scan of radius, temperature or humidity) lists them under
+   `sweep`, a mapping from point name to the ERF options of that point; each member then runs
+   every point in its job, and `sdmVerify.reduction.sweepRuns` gives the reducer the run
+   directory and screen output of each point. A case with a sweep has one segment.
 3. Write `reduce.py` with `reduce(run_dir, log_path)` (run directory and screen output of the run),
    which returns a dictionary from metric name (and coordinate name) to a NumPy array.
    `sdmVerify.reduction` has readers for plotfiles, tables, spectra and input decks.

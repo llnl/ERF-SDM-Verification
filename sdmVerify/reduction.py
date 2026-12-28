@@ -264,3 +264,17 @@ def diagnosticSeries(log_path, label, column=2):
       if text.startswith(prefix):
         values.append(float(text[len(prefix) :].split(",")[column]))
   return np.array(values)
+
+
+def sweepRuns(run_dir, log_path):
+  """! @brief Run directories and screen output of the points of a member of a case with a sweep.
+
+  Each point of the sweep runs in run_dir/{point} and writes {tag}.{point}.log next to the
+  member's joined screen output {tag}.log (log_path).
+  @param run_dir run directory of the member
+  @param log_path joined screen output of the member, {tag}.log
+  @return dictionary from point name to (run directory, screen output)
+  """
+  run_dir, log_path = Path(run_dir), Path(log_path)
+  points = sorted(p.name for p in run_dir.iterdir() if p.is_dir())
+  return {p: (run_dir / p, log_path.with_name(f"{log_path.stem}.{p}.log")) for p in points}

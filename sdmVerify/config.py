@@ -352,6 +352,8 @@ def loadCase(directory):
     metrics.append(Metric(**entry))
   for machine, entry in data["resources"].items():
     requireKeys(entry, ["nodes", "walltime"], f"{path} (resources.{machine})")
+  if data.get("sweep") and int(data.get("segments", 1)) > 1:
+    raise ConfigError(f"{path}: a case with a sweep cannot have segments")
   return Case(
     name=directory.name,
     layer=int(data["layer"]),

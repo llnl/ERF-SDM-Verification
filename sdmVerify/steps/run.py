@@ -28,6 +28,24 @@ def memberList(case, mode, start, count):
   return [[i, memberSeed(i, test=(mode == "test"))] for i in range(start, start + count)]
 
 
+def memberLogs(case, results, tag):
+  """! @brief The screen-output files of one member, before they are joined into {tag}.log.
+
+  A chained member has one file per segment, a member of a case with a sweep one per point,
+  any other member only {tag}.log.
+  @param case Case
+  @param results results directory of the case
+  @param tag member tag
+  @return list of Paths
+  """
+  if case.segments > 1:
+    return [results / f"{tag}.s{k}.log" for k in range(case.segments)]
+  sweep = case.extra.get("sweep") or {}
+  if sweep:
+    return [results / f"{tag}.{p}.log" for p in sweep]
+  return [results / f"{tag}.log"]
+
+
 def memberLines(ticker, case, member, segment=0, smoke=False):
   """! @brief Job lines of one member, or of one segment of a chained member.
   @param ticker Ticker
@@ -58,14 +76,29 @@ def memberLines(ticker, case, member, segment=0, smoke=False):
   ]
   if smoke:
     options.append(f"max_step={case.smoke_steps}")
-  run = command(
-    "runMember.sh", machine.name, "EXE", case.directory, case.inputs, run_dir, log, nodes, ranks, segment, *options
-  )
-  lines = [run.replace("EXE", paths.executable, 1) + " || true"]
+  sweep = {} if smoke else case.extra.get("sweep") or {}
+  runs = [(run_dir / p, results / f"{tag}.{p}.log", str(o).split()) for p, o in sweep.items()] or [(run_dir, log, [])]
+  lines = []
+  for point_dir, point_log, point_options in runs:
+    run = command(
+      "runMember.sh",
+      machine.name,
+      "EXE",
+      case.directory,
+      case.inputs,
+      point_dir,
+      point_log,
+      nodes,
+      ranks,
+      segment,
+      *options,
+      *point_options,
+    )
+    lines.append(run.replace("EXE", paths.executable, 1) + " || true")
   if smoke or segment < case.segments - 1:
     return lines
-  if chained:
-    parts = " ".join(shlex.quote(str(results / f"{tag}.s{k}.log")) for k in range(case.segments))
+  if chained or sweep:
+    parts = " ".join(shlex.quote(str(part)) for part in memberLogs(case, results, tag))
     lines.append(f"cat {parts} > {shlex.quote(str(results / f'{tag}.log'))}")
   keep = 1 if case.extra.get("keep_output", False) else 0
   lines.append(
@@ -132,22 +165,23 @@ def start(ticker, step):
   ticker.submitJobs(step, jobs)
 
 
-def judgeMembers(step, results, tags, need_metrics, last_segment=None):
+def judgeMembers(step, results, tags, need_metrics, required=None):
   """! @brief Judge members from their logs and metric files.
 
-  A chained member is complete when the log of its last segment is; failure markers are looked
-  for in the logs of all its segments ({tag}.log).
+  Failure markers are looked for in {tag}.log, which holds all the screen output of a member.
+  A member is complete when each of its required logs is: the last segment of a chained member,
+  every point of a sweep, otherwise {tag}.log itself.
   @param step Step
   @param results results directory of the case
   @param tags member tags
   @param need_metrics True when every member must have written its metrics
-  @param last_segment number of the last segment of a chained case, or None
+  @param required function from tag to the list of logs that must be complete, or None
   """
   problems, missing = [], []
   for tag in tags:
     summary = scanLog(results / f"{tag}.log")
-    if last_segment is not None and summary.path.is_file():
-      summary.complete = scanLog(results / f"{tag}.s{last_segment}.log").complete
+    if required is not None and summary.path.is_file():
+      summary.complete = all(scanLog(path).complete for path in required(tag))
     if not summary.path.is_file():
       missing.append(tag)
     elif not summary.clean:
@@ -169,6 +203,12 @@ def finish(ticker, step, failed_jobs):
   @param failed_jobs ids of jobs that did not complete
   """
   case = ticker.cases[step.case]
+  results = ticker.paths.caseResults(step.case)
   tags = [f"m{i:03d}" for i, _ in step.data.get("members", [])]
-  last = case.segments - 1 if case.segments > 1 else None
-  judgeMembers(step, ticker.paths.caseResults(step.case), tags, need_metrics=True, last_segment=last)
+
+  def required(tag):
+    """! @brief Logs that must be complete: the last segment, or every point of a sweep."""
+    logs = memberLogs(case, results, tag)
+    return logs[-1:] if case.segments > 1 else logs
+
+  judgeMembers(step, results, tags, need_metrics=True, required=required)
