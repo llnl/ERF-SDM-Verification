@@ -27,6 +27,9 @@ UNKNOWN_GRACE_SECONDS = 3600
 
 def newCycle(site, ref, machines, mode="test"):
   """! @brief Start a cycle on the commit a ref points to, and make it the active cycle.
+
+  The cycle id is {date}-{sha8}[-baseline], with -2, -3, ... for further cycles of the same day,
+  commit and mode.
   @param site Site
   @param ref branch, tag or SHA of ERF
   @param machines machine names
@@ -34,10 +37,12 @@ def newCycle(site, ref, machines, mode="test"):
   @return cycle id
   """
   sha = erfSource.resolveCommit(site.erf_repository, ref)
-  cycle_id = f"{time.strftime('%Y%m%d')}-{sha[:8]}" + ("-baseline" if mode == "baseline" else "")
+  base = f"{time.strftime('%Y%m%d')}-{sha[:8]}" + ("-baseline" if mode == "baseline" else "")
+  cycle_id, count = base, 1
+  while (cyclesDir(site.results_dir) / cycle_id).exists():
+    count += 1
+    cycle_id = f"{base}-{count}"
   cycle_dir = cyclesDir(site.results_dir) / cycle_id
-  if cycle_dir.exists():
-    raise RuntimeError(f"cycle {cycle_id} exists")
   cycle_dir.mkdir(parents=True)
   erfSource.writeManifest(cycle_dir, site, sha, ref, loadCases(), machines, mode)
   setCurrentCycle(site.results_dir, cycle_id)

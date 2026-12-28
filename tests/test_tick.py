@@ -79,3 +79,12 @@ def test_rerun_after_partial_tick(site, case, monkeypatch):
   jobs_before = list(run.jobs)
   state = ticker.run()
   assert state.steps["run/toyCase"].jobs == jobs_before
+
+
+def test_new_cycle_ids_are_numbered(site, monkeypatch):
+  """! @brief A second cycle of the same day, commit and mode gets the suffix -2."""
+  monkeypatch.setattr(tickModule.erfSource, "resolveCommit", lambda *a: "b" * 40)
+  monkeypatch.setattr(tickModule.erfSource, "writeManifest", lambda *a: None)
+  first = tickModule.newCycle(site, "development", ["dane"])
+  second = tickModule.newCycle(site, "development", ["dane"])
+  assert second == f"{first}-2"
