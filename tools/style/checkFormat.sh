@@ -10,6 +10,10 @@ set -o nounset -o pipefail
 mapfile -d '' files < <(git ls-files -z --cached --others --exclude-standard -- \
               '*.h' '*.cpp' '*.c' '*.cu' ':!:thirdParty/')
 echo "clang-format $(clang-format --version | sed -E 's/.*version ([0-9.]+).*/\1/'), ${#files[@]} files"
+if [[ ${#files[@]} -eq 0 ]]; then
+  echo "format: clean"
+  exit 0
+fi
 if [[ "${1:-}" == "--fix" ]]; then
   clang-format -i "${files[@]}"
   exit 0
