@@ -1,0 +1,24 @@
+layer: 2
+description: Immersion freezing in isothermal boxes against the INAS curve of Niemand et al. (2012)
+processes: [freezing]
+stochastic: true
+inputs: inputs
+members: {baseline: 1, test: 1, rerun: 4}
+resources:
+  dane: {nodes: 1, ranks: 1, walltime: "00:15:00"}
+  matrix: {nodes: 1, ranks: 1, walltime: "00:15:00"}
+  tuolumne: {nodes: 1, ranks: 1, walltime: "00:15:00"}
+sweep:
+  T-14: "erf.input_sounding_file=sounding_T-14"
+  T-16: "erf.input_sounding_file=sounding_T-16"
+  T-18: "erf.input_sounding_file=sounding_T-18"
+  T-20: "erf.input_sounding_file=sounding_T-20"
+  T-22: "erf.input_sounding_file=sounding_T-22"
+  T-24: "erf.input_sounding_file=sounding_T-24"
+  T-26: "erf.input_sounding_file=sounding_T-26"
+  T-28: "erf.input_sounding_file=sounding_T-28"
+  T-30: "erf.input_sounding_file=sounding_T-30"
+  T-32: "erf.input_sounding_file=sounding_T-32"
+metrics:
+  - {name: frozen_fraction_minus_inas, kind: series, test: reference, tolerance: 0.02, reference: 0.0, scale: 1.0,
+     coordinate: temperature_c, label: "frozen fraction - INAS curve"}

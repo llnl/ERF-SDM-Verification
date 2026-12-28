@@ -30,7 +30,9 @@
    needs several runs per member (a scan of radius, temperature or humidity) lists them under
    `sweep`, a mapping from point name to the ERF options of that point; each member then runs
    every point in its job, and `sdmVerify.reduction.sweepRuns` gives the reducer the run
-   directory and screen output of each point. A case with a sweep has one segment.
+   directory and screen output of each point. A case with a sweep has one segment. A metric with
+   a `reference`, `invariant` or `baseline` test also gives `tolerance`, `reference` (the first
+   two) and, for a quantity whose natural reference is zero, `scale` ([acceptance](acceptance.md)).
 3. Write `reduce.py` with `reduce(run_dir, log_path)` (run directory and screen output of the run),
    which returns a dictionary from metric name (and coordinate name) to a NumPy array.
    `sdmVerify.reduction` has readers for plotfiles, tables, spectra and input decks.

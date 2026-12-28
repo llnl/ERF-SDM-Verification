@@ -62,29 +62,32 @@ def toleranceStatus(error, tolerance):
   return "orange" if error <= 2 * tolerance else "red"
 
 
-def relativeError(values, reference):
+def relativeError(values, reference, scale=None):
   """! @brief Largest relative deviation of values from a reference, over the points.
   @param values array of points
   @param reference reference array (same shape) or scalar
-  @return relative error, normalized by the largest magnitude of the reference
+  @param scale magnitude that divides the deviation; the largest magnitude of the reference when None
+  @return relative error
   """
   reference = np.broadcast_to(np.asarray(reference, dtype=float), np.shape(values))
-  scale = max(np.abs(reference).max(), np.finfo(float).tiny)
-  return float(np.abs(np.asarray(values) - reference).max() / scale)
+  if scale is None:
+    scale = np.abs(reference).max()
+  return float(np.abs(np.asarray(values) - reference).max() / max(scale, np.finfo(float).tiny))
 
 
-def referenceTest(test, reference, tolerance, stochastic):
+def referenceTest(test, reference, tolerance, stochastic, scale=None):
   """! @brief Test members against a reference value or curve.
   @param test 2-d array (members, points)
   @param reference reference value or curve
   @param tolerance relative tolerance
   @param stochastic compare the member mean when True, every member when False
+  @param scale magnitude that divides the deviation, or None (see relativeError)
   @return result dictionary
   """
   if stochastic:
-    error = relativeError(test.mean(axis=0), reference)
+    error = relativeError(test.mean(axis=0), reference, scale)
   else:
-    error = max(relativeError(row, reference) for row in test)
+    error = max(relativeError(row, reference, scale) for row in test)
   return {"status": toleranceStatus(error, tolerance), "error": error, "tolerance": tolerance}
 
 
@@ -170,14 +173,14 @@ def evaluateCase(case, test_members, baseline_members, reference=None, replicate
         results[metric.name] = {"status": "grey", "message": "no reference"}
         continue
       stochastic = case.stochastic and metric.test == "reference"
-      results[metric.name] = referenceTest(test, value, metric.tolerance, stochastic)
+      results[metric.name] = referenceTest(test, value, metric.tolerance, stochastic, metric.scale)
       continue
     if not baseline_members:
       results[metric.name] = {"status": "grey", "message": "no baseline"}
       continue
     base = stack(baseline_members, metric.name)
     if metric.test == "baseline":
-      error = relativeError(test.mean(axis=0), base.mean(axis=0))
+      error = relativeError(test.mean(axis=0), base.mean(axis=0), metric.scale)
       results[metric.name] = {"status": toleranceStatus(error, metric.tolerance), "error": error}
     elif len(base) < MIN_BASELINE_MEMBERS or (test.shape[1] > 1 and len(base) < MIN_BASELINE_MEMBERS + 1):
       results[metric.name] = {"status": "grey", "message": f"{len(base)} baseline members"}

@@ -8,6 +8,7 @@
 | 2 | `coalescenceLong` | coalescence (Long kernel), fall speed | baseline ensemble |
 | 2 | `meltingBox` | melting | melt-rate equation (Seifert and Beheng 2006) |
 | 2 | `ventilationFactor` | condensation, ventilation | ventilation fit formula, sweep of 7 radii with and without ventilation |
+| 2 | `freezingBox` | freezing | INAS curve (Niemand et al. 2012), sweep of 10 temperatures |
 
 GPU builds of ERF leave out the collision tests of the test suite, so on GPUs coalescence,
 aggregation and riming are verified by the layer-2 cases only.

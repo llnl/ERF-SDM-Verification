@@ -130,6 +130,20 @@ def readPlotfile(path, fields):
   return data, coords, float(dataset.current_time)
 
 
+def readParticles(path, fields, name="super_droplets_moisture"):
+  """! @brief Attributes of the super-droplets of a plotfile (particles.disable_plt = false).
+  @param path plotfile directory
+  @param fields attribute names as ERF writes them (for example particle_species_mass_ice)
+  @param name particle container name
+  @return dictionary from attribute name to array, one value per super-droplet
+  """
+  import yt
+
+  yt.set_log_level(50)
+  data = yt.load(str(path)).all_data()
+  return {f: np.asarray(data[name, f]) for f in fields}
+
+
 def horizontalMean(field):
   """! @brief Mean over x and y of a field (x, y, z).
   @param field array (x, y, z)

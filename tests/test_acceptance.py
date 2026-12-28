@@ -76,3 +76,13 @@ def test_curve_with_many_test_members():
     result = curveEnsembleTest(rng.standard_normal((n_test, 30)), baseline, 0.005)
     assert np.isfinite(result["calibration_max"])
     assert result["status"] == "green", (n_test, result)
+
+
+def test_reference_with_scale():
+  """! @brief A fixed scale divides the deviation, so that a zero reference can be tested."""
+  from sdmVerify.acceptance import referenceTest
+
+  test = np.array([[0.01, -0.02, 0.005]])
+  assert referenceTest(test, 0.0, 0.03, stochastic=False, scale=1.0)["status"] == "green"
+  assert referenceTest(test, 0.0, 0.01, stochastic=False, scale=1.0)["status"] == "orange"
+  assert referenceTest(test, 0.0, 0.03, stochastic=False)["status"] == "red"

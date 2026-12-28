@@ -11,6 +11,11 @@ has one test.
 | `baseline` | the test mean with the baseline mean (cases whose output does not depend on the seed) | as `reference` |
 | `ensemble` | the test members with the baseline members | see below |
 
+The first three take the largest deviation over the points of a curve, divided by the largest
+magnitude of the reference. A metric whose natural reference is zero (the difference between a
+simulated and a theoretical fraction) sets `scale` instead, a fixed magnitude that divides the
+deviation.
+
 ## Ensemble tests
 
 A scalar takes a two-sided $t$ test on the mean, with the baseline standard deviation, and an

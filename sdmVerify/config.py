@@ -256,6 +256,9 @@ class Metric:
        .npz file in the case directory that holds it under the metric name
   @arg coordinate key of the coordinate of a curve (for example z), written by the reducer
   @arg label axis label with units, for the results pages
+  @arg scale fixed magnitude that divides the deviation of a reference, invariant or baseline
+       test, for quantities whose natural reference is zero (a difference of fractions); the
+       largest magnitude of the reference when None
   """
 
   name: str
@@ -265,6 +268,7 @@ class Metric:
   reference: object = None
   coordinate: str = ""
   label: str = ""
+  scale: float = None
 
 
 ## Metric kinds and tests that the acceptance module knows.
