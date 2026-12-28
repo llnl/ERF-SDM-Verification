@@ -8,4 +8,4 @@ queues:
   batch: {name: pbatch, max_nodes: 35, max_walltime: "24:00:00"}
 job_options: ["--gpus-per-task=1", "--exclusive", "--export=ALL"]
 erf_run_options: "amrex.use_gpu_aware_mpi=0"   # the MPI library cannot read GPU memory
-build: {jobs: 32, walltime: "01:30:00", test_ranks: 4}
+build: {jobs: 96, walltime: "01:00:00", test_ranks: 4}
