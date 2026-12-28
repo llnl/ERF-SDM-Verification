@@ -1,14 +1,16 @@
 # ERF-SDM-Verification
 
 Periodic verification of the super-droplet method (SDM) in
-[ERF](https://github.com/erf-model/ERF) on CPU, NVIDIA GPU and AMD GPU machines.
+[ERF](https://github.com/erf-model/ERF) on CPU, NVIDIA GPU and AMD GPU machines. The
+[guide](installation.md) explains the workflow and its acceptance tests.
 
 <div id="sdmv-live" data-url="results/status.json"></div>
 
-- [Results of the latest cycle](results/index.md)
+```{include} results/summary.md
+```
 
 ```{toctree}
-:maxdepth: 2
+:hidden:
 :caption: Guide
 
 installation
@@ -16,11 +18,4 @@ cycle
 acceptance
 cases
 developer
-```
-
-```{toctree}
-:maxdepth: 1
-:caption: Results
-
-results/index
 ```

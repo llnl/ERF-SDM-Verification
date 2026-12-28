@@ -4,8 +4,9 @@
 status.json holds what the summary page shows: the cycle, the ERF commit, whether the cycle is
 running, and the colour and a one-line message of every step on every machine. It holds no
 paths and no screen output, so that it can be published. The pages are a summary table (cases
-by machines) and one page per case with its metric table and figures. With logs=True the
-pages link the screen output of every member (for a copy that stays on the machines).
+by machines), which the front page of the docs includes, and one page per case with its metric
+table and figures. With logs=True the pages link the screen output of every member (for a copy
+that stays on the machines).
 """
 
 import json
@@ -79,14 +80,17 @@ def cell(status, machine, step_id):
 
 
 def summaryPage(status, cases):
-  """! @brief The summary page: one row per step kind and case, one column per machine.
+  """! @brief The summary of a cycle, included by the front page of the docs (docs/index.md).
+
+  One row per step kind and case, one column per machine. Links and the toctree of the case pages
+  are relative to the docs directory, since the front page includes this text.
   @param status dictionary from collectStatus
   @param cases Cases
   @return Markdown text
   """
   machines = sorted(status["machines"])
   lines = [
-    "# Latest cycle",
+    "## Latest cycle",
     "",
     f"- Cycle: `{status['cycle']}` ({status['mode']})",
     f"- ERF commit: `{status['erf_sha'][:12]}` ({status['erf_ref']})",
@@ -101,9 +105,11 @@ def summaryPage(status, cases):
       rows.append((f"smoke/{case.name}", f"Smoke run: {case.name}"))
   for case in cases:
     if case.layer in (2, 3):
-      rows.append((f"accept/{case.name}", f"[{case.name}]({case.name}.md) (layer {case.layer})"))
+      rows.append((f"accept/{case.name}", f"[{case.name}](results/{case.name}.md) (layer {case.layer})"))
   for step_id, title in rows:
     lines.append(f"| {title} | " + " | ".join(cell(status, m, step_id) for m in machines) + " |")
+  pages = [f"results/{case.name}" for case in cases if case.layer in (2, 3)]
+  lines += ["", "```{toctree}", ":hidden:", ":caption: Results", "", "Latest cycle <self>", *pages, "```"]
   return "\n".join(lines) + "\n"
 
 
@@ -170,7 +176,7 @@ def writeReport(results_dir, cycle_id, out_dir, logs=False):
   status = collectStatus(results_dir, cycle_id)
   writeStatus(out_dir / "status.json", status)
   cases = [c for c in loadCases() if any(f"accept/{c.name}" in s or c.layer == 1 for s in status["machines"].values())]
-  writeAtomic(out_dir / "index.md", summaryPage(status, cases))
+  writeAtomic(out_dir / "summary.md", summaryPage(status, cases))
   for case in cases:
     if case.layer in (2, 3):
       writeAtomic(out_dir / f"{case.name}.md", casePage(case, status, results_dir, out_dir, logs))

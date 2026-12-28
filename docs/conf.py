@@ -15,7 +15,7 @@ myst_enable_extensions = ["dollarmath", "amsmath", "html_image"]
 source_suffix = {".md": "markdown"}
 
 ## Files that are not pages.
-exclude_patterns = ["_build", "README.md", "results/README.md"]
+exclude_patterns = ["_build", "README.md", "results/README.md", "results/summary.md"]
 
 ## Theme.
 html_theme = "sphinx_rtd_theme"

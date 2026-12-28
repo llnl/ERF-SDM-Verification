@@ -6,7 +6,7 @@ Sphinx sources of the guide (MyST Markdown); `results/` receives the generated r
 |---|---|
 | `conf.py` | Sphinx configuration |
 | `requirements.txt` | Sphinx, theme and MyST versions |
-| `index.md` | front page with the live status of the latest cycle |
+| `index.md` | front page: live status and summary of the latest cycle (includes `results/summary.md`) |
 | `installation.md` | requirements, environment variables, Python, periodic trigger |
 | `cycle.md` | steps of a cycle, members and seeds, files |
 | `acceptance.md` | acceptance tests, colours, baselines, performance |
