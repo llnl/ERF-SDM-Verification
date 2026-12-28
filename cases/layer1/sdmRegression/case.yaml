@@ -4,7 +4,8 @@ layer: 1
 description: SDM regression and unit tests of the ERF test suite against machine-specific gold files
 processes: [condensation, coalescence, sedimentation, freezing, deposition, sublimation, riming, aggregation, melting]
 stochastic: false
-ctest_regex: "SDM"                     # CTest -R selection
+# CTest -R selection: the SDM regression tests and the GoogleTest suites of SDM processes.
+ctest_regex: 'SDM|^(Coalescence|Condensation|Freezing|IceDeposition|Melting|Riming|TerminalVelocity)(Kernel|Scalar)\.|^(MaterialProperties|SpeciesProjection)\.'
 ctest_timeout: 1800                    # seconds per test
 resources:
   dane: {nodes: 1, walltime: "01:00:00"}
