@@ -22,4 +22,4 @@ indent-style = "space"
 
 [tool.codespell]
 skip = "./.git,./docs/_build,*.svg,*.npz"
-ignore-words-list = "thirdparty"
+ignore-words-list = "thirdparty,rime"

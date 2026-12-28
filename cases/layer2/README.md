@@ -13,3 +13,4 @@ ensemble of the machine (`ensemble` tests), using many independent cells per run
 | `ventilationFactor/` | ventilation factor of evaporating drops against its fit formula |
 | `freezingBox/` | immersion freezing against the INAS curve |
 | `sublimationShaft/` | sublimation of falling ice spheres against the diffusion equation |
+| `freezingShaft/` | immersion freezing of droplets rising through a cooling column against the INAS curve |

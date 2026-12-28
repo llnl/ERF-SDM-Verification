@@ -1,0 +1,13 @@
+layer: 2
+description: Immersion freezing of droplets carried up a cooling column against the INAS curve of Niemand et al. (2012)
+processes: [freezing]
+stochastic: true
+inputs: inputs
+members: {baseline: 1, test: 1, rerun: 4}
+resources:
+  dane: {nodes: 1, ranks: 1, walltime: "00:30:00"}
+  matrix: {nodes: 1, ranks: 1, walltime: "00:30:00"}
+  tuolumne: {nodes: 1, ranks: 1, walltime: "00:30:00"}
+metrics:
+  - {name: frozen_fraction_minus_inas, kind: series, test: reference, tolerance: 0.02, reference: 0.0, scale: 1.0,
+     coordinate: temperature_c, label: "frozen fraction - INAS curve"}
