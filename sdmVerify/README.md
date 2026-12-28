@@ -7,10 +7,11 @@ repository root).
 |---|---|
 | `__init__.py` | package description and version |
 | `__main__.py` | entry point |
-| `cli.py` | commands: `info`, `cycle new`, `tick`, `status`, `reduce`, `report`, `baseline save` |
+| `cli.py` | commands: `info`, `cycle new`, `cycle retry`, `tick`, `status`, `reduce`, `report`, `baseline save`, `gold save` |
 | `config.py` | environment variables, machine profiles and cases |
 | `cycleState.py` | steps of a cycle per machine, state files, tick lock |
 | `erfSource.py` | `ERF` commit, clone with submodules, cycle manifest |
+| `goldFiles.py` | the workflow's own gold set of the ERF regression tests, from a clean layer-1 run |
 | `schedulers/` | one module per scheduler: job scripts, submission, job states |
 | `steps/` | the step graph and one module per step kind |
 | `tick.py` | new cycles; one tick of one machine |

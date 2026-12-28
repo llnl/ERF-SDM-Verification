@@ -15,3 +15,4 @@ Unit tests of the package (`python3 -m pytest tests`). They need no scheduler an
 | `test_report.py` | the summary that the front page of the docs includes |
 | `test_sweep.py` | cases with a sweep: one run per point, judged on every point |
 | `__init__.py` | makes the tests a package, so that they can share helpers |
+| `test_goldFiles.py` | the workflow's own gold set from a layer-1 run |

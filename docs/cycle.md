@@ -21,6 +21,11 @@ skipped and shown grey. After a fix (a module, a machine file), `sdmverify cycle
 makes a failed or skipped step pending again on the machine, with the steps it skipped, and the
 next tick submits it.
 
+The gold files of layer 1 come from `ERF_SDM_VERIF_GOLD_FILES`. After a cycle whose layer-1 tests
+all ran cleanly, and whose layer-2 cases pass, `sdmverify gold save` copies the plotfile of each
+test from that cycle's build into `$ERF_SDM_VERIF_PATH/goldFiles/{ERF commit}/{machine}`; pointing
+`ERF_SDM_VERIF_GOLD_FILES` there makes later cycles compare with that commit and toolchain.
+
 The gate between layers is completion: a layer starts on a machine once the previous one has
 built and run there without a crash or a NaN. A failed comparison does not stop the cycle; a
 layer-1 test that differs from its gold file is orange.

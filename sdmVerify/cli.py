@@ -11,6 +11,7 @@ Commands:
 - reduce: reduce one run to its metrics (called inside the run jobs).
 - report: write status.json and the results pages of a cycle.
 - baseline save: store the members of a baseline cycle as a new epoch (not signed off).
+- gold save: copy the plotfiles of the clean layer-1 tests of the active cycle into a new gold set.
 """
 
 import argparse
@@ -21,8 +22,10 @@ from . import __version__
 from .baselines import saveEpoch
 from .config import REPO_ROOT, SITE_VARIABLES, ConfigError, currentMachine, loadCases, loadSite, machineNames
 from .cycleState import MachineState, TickLock, currentCycle, cyclesDir
+from .goldFiles import saveGoldFiles
 from .reduction import reduceRun
 from .report import writeReport
+from .steps.build import goldDirectory
 from .tick import Ticker, newCycle
 
 
@@ -75,6 +78,32 @@ def commandCycleRetry(args):
     reset = state.retry(args.step)
     state.save()
   print(f"{machine.name}: pending again: {', '.join(reset)}")
+
+
+def commandGoldSave(args):
+  """! @brief Copy the plotfiles of the clean layer-1 tests of the active cycle on this machine into a new gold set.
+  @param args parsed arguments
+  """
+  site, machine = loadSite(), currentMachine(args.machine)
+  cycle_id = currentCycle(site.results_dir)
+  if not cycle_id:
+    raise SystemExit("no active cycle")
+  gold = goldDirectory(machine, site)
+  if gold is None:
+    raise SystemExit("ERF_SDM_VERIF_GOLD_FILES is not set: no gold set to take the test list from")
+  ticker = Ticker(machine, site, log=lambda line: None)
+  if not ticker.load(cycle_id):
+    raise SystemExit(f"cycle {cycle_id} does not run on {machine.name}")
+  layer1 = ticker.state.steps.get("layer1")
+  if layer1 is None or layer1.state != "done":
+    raise SystemExit(f"{machine.name}: layer1 is not done")
+  tests = {name for name, colour in layer1.data.get("tests", {}).items() if colour in ("green", "orange")}
+  out = Path(args.out) if args.out else site.results_dir / "goldFiles" / ticker.sha[:12]
+  out_dir = out / gold.relative_to(site.gold_files_dir)
+  copied, missing = saveGoldFiles(ticker.paths.build, gold, out_dir, tests)
+  print(f"{machine.name}: {len(copied)} gold plotfiles in {out_dir}; not copied: {len(missing)}")
+  for test, plot in missing:
+    print(f"  not copied: {test}/{plot}")
 
 
 def commandStatus(args):
@@ -173,6 +202,12 @@ def parser():
   save.add_argument("--cycle", required=True)
   save.add_argument("--case", required=True)
   save.set_defaults(func=commandBaselineSave)
+  gold = sub.add_parser("gold", help="gold files of the ERF regression tests").add_subparsers(
+    dest="action", required=True
+  )
+  gold_save = gold.add_parser("save", help="copy the clean layer-1 plotfiles of the active cycle into a new gold set")
+  gold_save.add_argument("--out", help="root of the new gold set (default: $ERF_SDM_VERIF_PATH/goldFiles/{ERF sha})")
+  gold_save.set_defaults(func=commandGoldSave)
   return top
 
 
