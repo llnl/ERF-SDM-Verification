@@ -1,0 +1,18 @@
+layer: 2
+description: Long-kernel coalescence in well-mixed boxes against the baseline ensemble (Shima et al. 2009, Fig. 4)
+processes: [coalescence, fall speed]
+stochastic: true
+inputs: inputs
+members: {baseline: 50, test: 5, rerun: 10}
+members_per_job: 5
+resources:
+  dane: {nodes: 1, ranks: 32, walltime: "01:00:00", erf_options: "amr.max_grid_size=4"}
+  matrix: {nodes: 1, ranks: 4, walltime: "01:00:00"}
+  tuolumne: {nodes: 1, ranks: 4, walltime: "01:00:00"}
+metrics:
+  - {name: g_600, kind: spectrum, test: ensemble, coordinate: radius_um, label: "g(ln R) at 600 s (g m-3)"}
+  - {name: g_1200, kind: spectrum, test: ensemble, coordinate: radius_um, label: "g(ln R) at 1200 s (g m-3)"}
+  - {name: g_1800, kind: spectrum, test: ensemble, coordinate: radius_um, label: "g(ln R) at 1800 s (g m-3)"}
+  - {name: number_ratio_1800, kind: scalar, test: ensemble, label: "N(1800 s) / N(0)"}
+  - {name: mass_ratio_1800, kind: scalar, test: invariant, tolerance: 1.0e-9, reference: 1.0,
+     label: "droplet mass (1800 s) / (0)"}

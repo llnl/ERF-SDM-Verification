@@ -156,3 +156,90 @@ def readTable(path, columns=None):
   """
   table = np.atleast_2d(np.loadtxt(path, comments="#"))
   return table if columns is None else table[:, columns]
+
+
+def inputValues(path, key):
+  """! @brief Values of one key of an ERF input deck, as numbers.
+  @param path input deck
+  @param key parameter name
+  @return list of floats
+  """
+  for line in Path(path).read_text().splitlines():
+    words = line.split("#", 1)[0].split("=")
+    if len(words) == 2 and words[0].strip() == key:
+      return [float(v) for v in words[1].split()]
+  raise KeyError(f"{path}: no {key}")
+
+
+def coalescenceBoxCount(inputs_path):
+  """! @brief Number of SDM coalescence boxes in the domain of an input deck.
+  @param inputs_path ERF input deck
+  @return count
+  """
+  cells = inputValues(inputs_path, "amr.n_cell")
+  box = inputValues(inputs_path, "super_droplets_moisture.coalescence_bin_size")
+  return int(np.prod([c // b for c, b in zip(cells, box, strict=True)]))
+
+
+def spectrumFile(run_dir, step, name="super_droplets_moisture"):
+  """! @brief The mass-density spectrum file that ERF wrote at one step.
+  @param run_dir run directory
+  @param step time step
+  @param name name of the super-droplet species
+  @return Path
+  """
+  files = [p for p in Path(run_dir).glob(f"{name}_g_lnR_*.txt") if int(p.stem.rsplit("_", 1)[1]) == step]
+  if len(files) != 1:
+    raise FileNotFoundError(f"{run_dir}: no spectrum of step {step}")
+  return files[0]
+
+
+def readSpectrum(path, radius_um, boxes=1):
+  """! @brief Mass density per unit ln R of one coalescence box, g m-3, on a radius grid.
+
+  ERF sums the kernel estimate over all super-droplets and divides by the volume of one
+  coalescence box (columns: R in m, then g in kg m-3), so the box mean is g divided by the
+  number of boxes. Radii outside the file's range get 0.
+  @param path spectrum file
+  @param radius_um radius grid, um
+  @param boxes number of coalescence boxes
+  @return array over radius_um
+  """
+  table = np.loadtxt(path)
+  ln_r = np.log(table[:, 0] * 1.0e6)
+  return np.interp(np.log(radius_um), ln_r, table[:, 1] * 1.0e3 / boxes, left=0.0, right=0.0)
+
+
+def coalescenceBoxMetrics(run_dir, steps, radius_um, name="super_droplets_moisture"):
+  """! @brief Spectra and number and mass ratios of a run of well-mixed coalescence boxes.
+
+  The run writes the spectra and plotfiles (with the number and mass density fields of the
+  super-droplet species) at step 0 and at each step of steps.
+  @param run_dir run directory (holds the input deck "inputs")
+  @param steps dictionary from time in s to time step
+  @param radius_um radius grid of the spectra, um
+  @param name name of the super-droplet species
+  @return dictionary: radius_um, and per time t: g_{t} (g m-3 per unit ln R),
+          number_ratio_{t} and mass_ratio_{t} (domain means relative to step 0)
+  """
+  run_dir = Path(run_dir)
+  boxes = coalescenceBoxCount(run_dir / "inputs")
+  fields = [f"{name}_number_density", f"{name}_mass_density"]
+  found = {int(p.name[3:]): p for p in plotfiles(run_dir)}
+  missing = sorted({0, *steps.values()} - set(found))
+  if missing:
+    raise FileNotFoundError(f"{run_dir}: no plotfiles of steps {missing}")
+
+  def means(step):
+    """! @brief Domain means of the number and mass densities at one step."""
+    data, _, _ = readPlotfile(found[step], fields)
+    return [float(data[f].mean()) for f in fields]
+
+  number0, mass0 = means(0)
+  metrics = {"radius_um": np.asarray(radius_um)}
+  for time, step in steps.items():
+    metrics[f"g_{time}"] = readSpectrum(spectrumFile(run_dir, step, name), radius_um, boxes)
+    number, mass = means(step)
+    metrics[f"number_ratio_{time}"] = np.array(number / number0)
+    metrics[f"mass_ratio_{time}"] = np.array(mass / mass0)
+  return metrics

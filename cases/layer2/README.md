@@ -7,3 +7,5 @@ ensemble of the machine (`ensemble` tests), using many independent cells per run
 | Entry | Contents |
 |---|---|
 | `coalescenceGolovin/` | Golovin-kernel coalescence against the analytic solution |
+| `coalescenceHall/` | Hall-kernel coalescence against the baseline ensemble |
+| `coalescenceLong/` | Long-kernel coalescence against the baseline ensemble |

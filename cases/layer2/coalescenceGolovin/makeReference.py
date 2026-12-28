@@ -8,7 +8,7 @@ T = 1 - exp(-b N0 x0 t), and the mass density per unit ln R is g = 3 rho_w x^2 n
 ERF estimates g with a Gaussian kernel of width sigma = sigma0 Np^(-1/5) in ln R
 (Np super-droplets in the domain), so the reference is g convolved with that Gaussian.
 
-Run from the repository root: python3 cases/layer2/coalescenceGolovin/makeReference.py
+Run from the repository root: PYTHONPATH=. python3 cases/layer2/coalescenceGolovin/makeReference.py
 """
 
 import importlib.util
@@ -16,6 +16,8 @@ from pathlib import Path
 
 import numpy as np
 from scipy.special import ive
+
+from sdmVerify.reduction import inputValues
 
 ## Kernel constant b, s-1; water density, kg m-3; kernel-width constant sigma0 of ERF.
 B_GOLOVIN = 1.5e3
@@ -64,8 +66,8 @@ def main():
   spec = importlib.util.spec_from_file_location("caseReduce", here / "reduce.py")
   reducer = importlib.util.module_from_spec(spec)
   spec.loader.exec_module(reducer)
-  cells = reducer.inputValues(here / "inputs", "amr.n_cell")
-  per_cell = reducer.inputValues(here / "inputs", "super_droplets_moisture.initial_particles_per_cell")[0]
+  cells = inputValues(here / "inputs", "amr.n_cell")
+  per_cell = inputValues(here / "inputs", "super_droplets_moisture.initial_particles_per_cell")[0]
   sigma = SIGMA0 * (np.prod(cells) * per_cell) ** (-0.2)
   np.savez(
     here / "reference.npz",
