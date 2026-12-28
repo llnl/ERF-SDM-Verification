@@ -7,3 +7,6 @@ div.highlight-console pre, div.highlight-bash pre { font-size: 100%; }
 .sdmv-orange { background: #E69F00; color: #000000; padding: 0 0.4em; border-radius: 3px; }
 .sdmv-red { background: #D55E00; color: #ffffff; padding: 0 0.4em; border-radius: 3px; }
 .sdmv-grey { background: #BBBBBB; color: #000000; padding: 0 0.4em; border-radius: 3px; }
+/* Table text wraps; identifiers in code stay on one line. */
+.rst-content table.docutils td, .rst-content table.docutils th { white-space: normal; }
+.rst-content table.docutils code { white-space: nowrap; word-break: normal; overflow-wrap: normal; }
