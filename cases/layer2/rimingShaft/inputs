@@ -1,0 +1,68 @@
+# Isothermal, water-saturated column of 10 um supercooled droplets: ice spheres injected at the top
+# fall and rime; collision is the only process (kinematic mode), and the sweep sets the water content.
+erf.prob_name                  = "riming shaft"
+max_step                       = 1000000
+stop_time                      = 300.0              # the fall through the column takes 170 s
+amrex.fpe_trap_invalid         = 1
+fabarray.mfiter_tile_size      = 1024 1024 1024
+
+geometry.prob_lo               = 0.0 0.0 0.0
+geometry.prob_hi               = 80.0 80.0 1000.0
+amr.n_cell                     = 4 4 100
+geometry.is_periodic           = 1 1 0
+zlo.type                       = "SlipWall"
+zhi.type                       = "SlipWall"
+
+erf.fixed_dt                   = 0.1
+erf.init_type                  = input_sounding
+erf.use_gravity                = true
+erf.buoyancy_type              = 2
+erf.moisture_model             = "SuperDroplets"
+erf.les_type                   = "None"
+erf.pbl_type                   = "None"
+amr.max_level                  = 0
+erf.sum_interval               = -1
+erf.v                          = 0
+amr.v                          = 0
+erf.check_int                  = -1
+erf.plot_file_1                = plt
+erf.plot_int_1                 = 1000             # the last one holds the rimed spheres at all heights
+erf.plot_vars_1                = density temp qv
+particles.disable_plt          = false            # super-droplet attributes for the ice-mass profile
+
+super_droplets_moisture.kinematic_mode                          = true
+super_droplets_moisture.place_randomly_in_cells                 = false
+super_droplets_moisture.diagnostics_interval                    = -1
+super_droplets_moisture.include_phase_change                    = false
+super_droplets_moisture.include_coalescence                     = true
+super_droplets_moisture.coalescence_bin_size                    = 4 4 1              # one bin per level
+super_droplets_moisture.advect_with_flow                        = true
+super_droplets_moisture.advect_with_gravity                     = true
+super_droplets_moisture.prescribed_advection                    = false
+super_droplets_moisture.density_scaling                         = false
+super_droplets_moisture.aerosols                                = NaCl
+
+super_droplets_moisture.num_initializations                     = 1
+super_droplets_moisture.multiplicity_type                       = "constant"
+super_droplets_moisture.initial_number_density                  = 1.671e8            # m^-3, set by the sweep
+super_droplets_moisture.initial_particles_per_cell              = 25
+super_droplets_moisture.initial_species_distribution_type_H2O   = "mass_constant"
+super_droplets_moisture.initial_species_mean_mass_H2O           = 4.189e-12          # kg (10 um radius)
+super_droplets_moisture.initial_aerosol_distribution_type_NaCl  = "mass_constant"
+super_droplets_moisture.initial_aerosol_mean_mass_NaCl          = 1.0e-19            # kg
+
+super_droplets_moisture.num_injections                          = 1
+super_droplets_moisture.injection.distribution_type             = "uniform"
+super_droplets_moisture.injection.multiplicity_type             = "constant"
+super_droplets_moisture.injection.domain_velocity               = 0.0 0.0 0.0
+super_droplets_moisture.injection.particle_box_lo               = 0.0 0.0 990.0
+super_droplets_moisture.injection.particle_box_hi               = 20.0 20.0 1000.0   # one cell at the top
+super_droplets_moisture.injection.rate                          = 2.0                # m^-3 s^-1
+super_droplets_moisture.injection.particles_per_cell            = 1
+super_droplets_moisture.injection.ice_apparent_density          = 916.8              # kg m^-3 (solid sphere)
+super_droplets_moisture.injection.species_distribution_type_ice = "mass_constant"
+super_droplets_moisture.injection.species_mean_mass_ice         = 3.8418e-6          # kg (D = 2 mm)
+super_droplets_moisture.injection.species_distribution_type_H2O = "mass_constant"
+super_droplets_moisture.injection.species_mean_mass_H2O         = 0.0
+super_droplets_moisture.injection.aerosol_distribution_type_NaCl= "mass_constant"
+super_droplets_moisture.injection.aerosol_mean_mass_NaCl        = 1.0e-19            # kg
