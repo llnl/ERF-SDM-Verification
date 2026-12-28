@@ -34,3 +34,21 @@ metrics:
   - {name: number_ratio_slow_300000, kind: scalar, test: ensemble, label: "slow: N(3e5 s) / N(0)"}
   - {name: mass_ratio_slow_300000, kind: scalar, test: invariant, tolerance: 1.0e-9, reference: 1.0,
      label: "slow: ice mass (3e5 s) / (0)"}
+figures:
+  - name: number_concentration_fast
+    x: t_fast
+    curves: [{key: number_concentration_fast, label: ERF}]
+    ylabel: "ice number concentration (m-3)"
+    caption: "Ice number concentration of the fast regime against time."
+  - name: spectra_fast
+    x: radius_um
+    log_x: true
+    curves: [{key: g_fast_2000, label: "2000 s"}, {key: g_fast_5000, label: "5000 s"}, {key: g_fast_15000, label: "15000 s"}]
+    ylabel: "g(ln R) (g m-3)"
+    caption: "Ice mass-density spectrum at three times, fast regime."
+  - name: spectra_slow
+    x: radius_um
+    log_x: true
+    curves: [{key: g_slow_100000, label: "1e5 s"}, {key: g_slow_200000, label: "2e5 s"}, {key: g_slow_300000, label: "3e5 s"}]
+    ylabel: "g(ln R) (g m-3)"
+    caption: "Ice mass-density spectrum at three times, slow regime."

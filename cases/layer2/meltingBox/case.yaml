@@ -16,3 +16,12 @@ metrics:
   - {name: total_mass_ratio, kind: series, test: invariant, tolerance: 1.0e-6, reference: 1.0,
      label: "(ice + liquid) / initial ice mass during melting"}
   - {name: box_temperature_c, kind: scalar, test: baseline, tolerance: 1.0e-6, label: "box temperature (C)"}
+figures:
+  - name: melting_history
+    x: time_ms_melt
+    curves:
+      - {key: ice_fraction, label: ice, ERF}
+      - {key: ice_fraction_ode, label: ice, melt-rate equation, reference: true}
+      - {key: liquid_fraction, label: liquid, ERF}
+    ylabel: "mass / initial ice mass"
+    caption: "Ice and liquid mass of the melting box against time, with the melt-rate equation."

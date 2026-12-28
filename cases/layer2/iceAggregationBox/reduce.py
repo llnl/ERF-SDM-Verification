@@ -59,8 +59,12 @@ def reduce(run_dir, log_path):
     steps = STEPS[regime]
     for time, step in steps.items():
       metrics[f"g_{regime}_{time}"] = readIceSpectrum(spectrumFile(point_dir, step))
-    number0, mass0 = domainMeans(point_dir, 0)
     number_time, mass_time = NUMBER_TIME[regime], MASS_TIME[regime]
-    metrics[f"number_ratio_{regime}_{number_time}"] = np.array(domainMeans(point_dir, steps[number_time])[0] / number0)
-    metrics[f"mass_ratio_{regime}_{mass_time}"] = np.array(domainMeans(point_dir, steps[mass_time])[1] / mass0)
+    means = {t: domainMeans(point_dir, steps.get(t, 0)) for t in sorted({0, number_time, mass_time})}
+    number0, mass0 = means[0]
+    metrics[f"number_ratio_{regime}_{number_time}"] = np.array(means[number_time][0] / number0)
+    metrics[f"mass_ratio_{regime}_{mass_time}"] = np.array(means[mass_time][1] / mass0)
+    if regime == "fast":
+      metrics["t_fast"] = np.array(list(means))
+      metrics["number_concentration_fast"] = np.array([number for number, _ in means.values()])
   return metrics

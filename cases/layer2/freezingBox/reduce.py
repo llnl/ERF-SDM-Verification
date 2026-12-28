@@ -53,9 +53,11 @@ def reduce(run_dir, log_path):
     ice, water = masses["particle_species_mass_ice"], masses["particle_species_mass_H2O"]
     present = (ice + water) > 0.0
     frozen = np.count_nonzero((ice > 0.0) & present) / np.count_nonzero(present)
-    rows.append((t_c, frozen - inasFraction(t_c, area)))
+    rows.append((t_c, frozen, inasFraction(t_c, area)))
   rows.sort()
   return {
     "temperature_c": np.array([r[0] for r in rows]),
-    "frozen_fraction_minus_inas": np.array([r[1] for r in rows]),
+    "frozen_fraction_minus_inas": np.array([r[1] - r[2] for r in rows]),
+    "frozen_fraction": np.array([r[1] for r in rows]),
+    "inas_fraction": np.array([r[2] for r in rows]),
   }

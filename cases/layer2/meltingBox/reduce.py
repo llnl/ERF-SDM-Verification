@@ -139,6 +139,10 @@ def reduce(run_dir, log_path):
   compared = ref_at >= MIN_FRACTION * mass0
   return {
     "time_ms": times[: end + 1][compared] * 1.0e3,
+    "time_ms_melt": times[: end + 1] * 1.0e3,
+    "ice_fraction": ice[: end + 1] / mass0,
+    "ice_fraction_ode": ref_at / mass0,
+    "liquid_fraction": water[: end + 1] / mass0,
     "ice_mass_vs_theory": ice[: end + 1][compared] / ref_at[compared],
     "total_mass_ratio": (ice[:end] + water[:end]) / mass0,
     "melt_time_vs_theory": np.array(times[end] / ref_melt),

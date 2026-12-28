@@ -28,3 +28,54 @@ metrics:
      coordinate: depth_D10_RH95_L06, label: "ice mass fraction - melt equation, 10 mm, RH 95 %, 0.6 K/100 m"}
   - {name: ice_fraction_minus_ode_D10_RH90_L06, kind: series, test: reference, tolerance: 0.01, reference: 0.0, scale: 1.0,
      coordinate: depth_D10_RH90_L06, label: "ice mass fraction - melt equation, 10 mm, RH 90 %, 0.6 K/100 m"}
+figures:
+  - name: ice_fraction_D10_RH100_L10
+    x: depth_D10_RH100_L10
+    curves:
+      - {key: ice_fraction_D10_RH100_L10, label: ERF}
+      - {key: ice_fraction_ode_D10_RH100_L10, label: melt-rate equation, reference: true}
+    ylabel: "ice mass fraction"
+    caption: "Ice mass fraction against depth below the 0 C level, 10 mm flakes, RH 100 %, 1.0 K per 100 m."
+  - name: ice_fraction_D5_RH100_L10
+    x: depth_D5_RH100_L10
+    curves:
+      - {key: ice_fraction_D5_RH100_L10, label: ERF}
+      - {key: ice_fraction_ode_D5_RH100_L10, label: melt-rate equation, reference: true}
+    ylabel: "ice mass fraction"
+    caption: "Ice mass fraction against depth below the 0 C level, 5 mm flakes, RH 100 %, 1.0 K per 100 m."
+  - name: ice_fraction_D5_RH100_L06
+    x: depth_D5_RH100_L06
+    curves:
+      - {key: ice_fraction_D5_RH100_L06, label: ERF}
+      - {key: ice_fraction_ode_D5_RH100_L06, label: melt-rate equation, reference: true}
+    ylabel: "ice mass fraction"
+    caption: "Ice mass fraction against depth below the 0 C level, 5 mm flakes, RH 100 %, 0.6 K per 100 m."
+  - name: ice_fraction_D10_RH100_L06
+    x: depth_D10_RH100_L06
+    curves:
+      - {key: ice_fraction_D10_RH100_L06, label: ERF}
+      - {key: ice_fraction_ode_D10_RH100_L06, label: melt-rate equation, reference: true}
+    ylabel: "ice mass fraction"
+    caption: "Ice mass fraction against depth below the 0 C level, 10 mm flakes, RH 100 %, 0.6 K per 100 m."
+  - name: ice_fraction_D10_RH95_L06
+    x: depth_D10_RH95_L06
+    curves:
+      - {key: ice_fraction_D10_RH95_L06, label: ERF}
+      - {key: ice_fraction_ode_D10_RH95_L06, label: melt-rate equation, reference: true}
+    ylabel: "ice mass fraction"
+    caption: "Ice mass fraction against depth below the 0 C level, 10 mm flakes, RH 95 %, 0.6 K per 100 m."
+  - name: ice_fraction_D10_RH90_L06
+    x: depth_D10_RH90_L06
+    curves:
+      - {key: ice_fraction_D10_RH90_L06, label: ERF}
+      - {key: ice_fraction_ode_D10_RH90_L06, label: melt-rate equation, reference: true}
+    ylabel: "ice mass fraction"
+    caption: "Ice mass fraction against depth below the 0 C level, 10 mm flakes, RH 90 %, 0.6 K per 100 m."
+  - name: temperature
+    x: z_m_D10_RH100_L10
+    curves:
+      - {key: temperature_profile_c_D10_RH100_L10, label: "1.0 K per 100 m"}
+      - {key: temperature_profile_c_D10_RH100_L06, label: "0.6 K per 100 m"}
+    ylabel: "temperature (C)"
+    vertical: true
+    caption: "Temperature of the column for the two lapse rates (RH 100 %)."

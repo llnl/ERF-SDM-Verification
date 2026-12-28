@@ -28,3 +28,9 @@ metrics:
   - {name: number_coal_1200, kind: profile, test: ensemble, coordinate: z,
      label: "droplet number at 1200 s, coalescence (cm-3)"}
   - {name: precip_coal, kind: scalar, test: ensemble, label: "surface precipitation at 3600 s, coalescence (mm)"}
+figures:
+  - name: surface_precipitation
+    x: t_coal
+    curves: [{key: precip_series_coal, label: ERF}]
+    ylabel: "accumulated surface precipitation (mm)"
+    caption: "Accumulated surface precipitation of the point with coalescence against time."

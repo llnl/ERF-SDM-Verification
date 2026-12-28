@@ -211,4 +211,6 @@ def reduce(run_dir, log_path):
     compared = (reference_at >= MIN_FRACTION) & (centres <= z_start)
     metrics[f"z_{point}"] = centres[compared]
     metrics[f"ice_fraction_minus_ode_{point}"] = fraction[compared] - reference_at[compared]
+    metrics[f"ice_fraction_{point}"] = fraction[compared]
+    metrics[f"ice_fraction_ode_{point}"] = reference_at[compared]
   return metrics

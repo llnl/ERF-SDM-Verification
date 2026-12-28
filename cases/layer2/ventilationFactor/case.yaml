@@ -26,3 +26,12 @@ sweep:
 metrics:
   - {name: fv_vs_formula, kind: series, test: reference, tolerance: 1.0e-3, reference: 1.0, coordinate: radius_mm,
      label: "ventilation factor / fit formula"}
+figures:
+  - name: ventilation_factor
+    x: radius_mm
+    curves:
+      - {key: fv, label: ERF}
+      - {key: fv_formula, label: fit formula, reference: true}
+    ylabel: "ventilation factor"
+    log_x: true
+    caption: "Ventilation factor against drop radius, with the fit formula."

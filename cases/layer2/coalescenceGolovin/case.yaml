@@ -23,3 +23,16 @@ metrics:
      label: "N(3600 s) / N(0)"}
   - {name: mass_ratio_3600, kind: scalar, test: invariant, tolerance: 1.0e-9, reference: 1.0,
      label: "droplet mass (3600 s) / (0)"}
+figures:
+  - name: number_decay
+    x: t_number
+    curves: [{key: number_ratio, label: ERF},
+             {key: number_ratio_analytic, label: "Golovin (1963)", reference: true}]
+    ylabel: "N(t) / N(0)"
+    caption: "Droplet number relative to its initial value against time, with the Golovin (1963) solution dashed."
+  - name: spectra
+    x: radius_um
+    log_x: true
+    curves: [{key: g_1200, label: "1200 s"}, {key: g_2400, label: "2400 s"}, {key: g_3600, label: "3600 s"}]
+    ylabel: "g(ln R) (g m-3)"
+    caption: "Droplet mass-density spectrum at three times."

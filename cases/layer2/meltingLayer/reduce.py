@@ -223,16 +223,19 @@ def binnedDifference(z, mass_ice, mass0, column_top, reference):
   @param mass0 injected ice mass, kg
   @param column_top top of the column (the 0 C level), m
   @param reference (heights, fractions) of meltProfile
-  @return (bin centres in depth below the top, m, mean differences) of the bins that hold flakes
+  @return (bin centres in depth below the top, m, mean differences, mean ice mass fractions of the run,
+          mean fractions of the reference) of the bins that hold flakes
   """
   heights, fractions = reference
-  difference = mass_ice / mass0 - np.interp(z, heights[::-1], fractions[::-1])
+  reference_at = np.interp(z, heights[::-1], fractions[::-1])
+  difference = mass_ice / mass0 - reference_at
   depth = column_top - z
   edges = np.arange(0.0, column_top + 0.5 * BIN_WIDTH, BIN_WIDTH)
   index = np.digitize(depth, edges) - 1
   filled = [b for b in range(len(edges) - 1) if np.any(index == b)]
   centres = np.array([0.5 * (edges[b] + edges[b + 1]) for b in filled])
-  return centres, np.array([difference[index == b].mean() for b in filled])
+  means = [np.array([v[index == b].mean() for b in filled]) for v in (difference, mass_ice / mass0, reference_at)]
+  return centres, *means
 
 
 def flakeMass(point):
@@ -264,7 +267,7 @@ def reduce(run_dir, log_path):
     profile["z"] = coords["z"]
     particles = readParticles(last, ["particle_position_z", "particle_species_mass_ice"])
     mass0 = flakeMass(point)
-    centres, difference = binnedDifference(
+    centres, difference, fraction, reference = binnedDifference(
       particles["particle_position_z"],
       particles["particle_species_mass_ice"],
       mass0,
@@ -273,4 +276,8 @@ def reduce(run_dir, log_path):
     )
     metrics[f"depth_{point}"] = centres
     metrics[f"ice_fraction_minus_ode_{point}"] = difference
+    metrics[f"ice_fraction_{point}"] = fraction
+    metrics[f"ice_fraction_ode_{point}"] = reference
+    metrics[f"z_m_{point}"] = profile["z"]
+    metrics[f"temperature_profile_c_{point}"] = profile["temp"] - T_MELT
   return metrics

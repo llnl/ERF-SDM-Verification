@@ -45,10 +45,16 @@ def reduce(run_dir, log_path):
   """
   points = sweepRuns(run_dir, log_path)
   radii = sorted({int(p[1:].split("um_")[0]) for p in points})
-  radius_mm, ratio = [], []
+  radius_mm, measured, fitted = [], [], []
   for r in radii:
     r0, change_off = radiusSquaredChange(points[f"R{r}um_off"][0])
     _, change_on = radiusSquaredChange(points[f"R{r}um_on"][0])
     radius_mm.append(r0 * 1.0e3)
-    ratio.append(change_on / change_off / fitFormula(r0))
-  return {"radius_mm": np.array(radius_mm), "fv_vs_formula": np.array(ratio)}
+    measured.append(change_on / change_off)
+    fitted.append(fitFormula(r0))
+  return {
+    "radius_mm": np.array(radius_mm),
+    "fv_vs_formula": np.array(measured) / np.array(fitted),
+    "fv": np.array(measured),
+    "fv_formula": np.array(fitted),
+  }

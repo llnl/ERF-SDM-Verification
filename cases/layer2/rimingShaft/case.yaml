@@ -19,3 +19,28 @@ metrics:
      coordinate: z_LWC07, label: "ice mass ratio m/m0 - continuous collection, LWC 0.7 g/m3"}
   - {name: mass_ratio_minus_ode_LWC10, kind: series, test: reference, tolerance: 0.01, reference: 0.0, scale: 1.0,
      coordinate: z_LWC10, label: "ice mass ratio m/m0 - continuous collection, LWC 1.0 g/m3"}
+figures:
+  - name: mass_ratio_LWC04
+    x: z_LWC04
+    curves:
+      - {key: mass_ratio_LWC04, label: ERF}
+      - {key: mass_ratio_ode_LWC04, label: continuous collection, reference: true}
+    ylabel: "ice mass ratio m/m0"
+    vertical: true
+    caption: "Ice mass ratio against height, liquid water content 0.4 g/m3."
+  - name: mass_ratio_LWC07
+    x: z_LWC07
+    curves:
+      - {key: mass_ratio_LWC07, label: ERF}
+      - {key: mass_ratio_ode_LWC07, label: continuous collection, reference: true}
+    ylabel: "ice mass ratio m/m0"
+    vertical: true
+    caption: "Ice mass ratio against height, liquid water content 0.7 g/m3."
+  - name: mass_ratio_LWC10
+    x: z_LWC10
+    curves:
+      - {key: mass_ratio_LWC10, label: ERF}
+      - {key: mass_ratio_ode_LWC10, label: continuous collection, reference: true}
+    ylabel: "ice mass ratio m/m0"
+    vertical: true
+    caption: "Ice mass ratio against height, liquid water content 1.0 g/m3."

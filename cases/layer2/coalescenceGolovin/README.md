@@ -1,14 +1,8 @@
 # coalescenceGolovin
 
-Golovin-kernel coalescence (kernel `b (x + y)` on drop volumes, `b = 1500 s-1`) in 32
-independent well-mixed boxes of `10^6 m^3`, each with 8192 super-droplets of constant
-multiplicity, from an exponential distribution (`R0 = 30.531 um`, `N0 = 2^23 m-3`, 1 g m-3), to
-3600 s. The setup is Fig. 2 of Shima et al. (2009), https://doi.org/10.1002/qj.441.
+Golovin-kernel coalescence in well-mixed boxes against the analytic solution.
 
-The spectra are compared with the analytic solution of Golovin (1963), smoothed with the Gaussian
-kernel in ln R that ERF uses for its spectrum diagnostic, and with the baseline ensemble. The
-number ratios `N(t) / N(0) = exp(-b N0 x0 t)` are compared with the analytic values, and the
-droplet mass is conserved.
+Described in the guide: `docs/cases/coalescenceGolovin.md`.
 
 | Entry | Contents |
 |---|---|

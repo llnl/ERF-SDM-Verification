@@ -82,4 +82,5 @@ def reduce(run_dir, log_path):
     "qr_coal_mean": coal["qr"].mean(axis=0),
     "number_coal_1200": atTime(coal, "number", NUMBER_TIME),
     "precip_coal": np.array(coal["accum"][-1]),
+    "precip_series_coal": coal["accum"],
   }

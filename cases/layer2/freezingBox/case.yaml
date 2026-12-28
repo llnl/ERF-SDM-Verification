@@ -22,3 +22,11 @@ sweep:
 metrics:
   - {name: frozen_fraction_minus_inas, kind: series, test: reference, tolerance: 0.02, reference: 0.0, scale: 1.0,
      coordinate: temperature_c, label: "frozen fraction - INAS curve"}
+figures:
+  - name: frozen_fraction
+    x: temperature_c
+    curves:
+      - {key: frozen_fraction, label: ERF}
+      - {key: inas_fraction, label: INAS curve, reference: true}
+    ylabel: "frozen fraction"
+    caption: "Frozen fraction of the boxes against temperature, with the INAS curve."

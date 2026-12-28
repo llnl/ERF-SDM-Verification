@@ -19,4 +19,7 @@ def reduce(run_dir, log_path):
   @param log_path screen output of the run (not used)
   @return dictionary from metric or coordinate name to array
   """
-  return coalescenceBoxMetrics(run_dir, STEPS, RADIUS_UM)
+  metrics = coalescenceBoxMetrics(run_dir, STEPS, RADIUS_UM)
+  metrics["t_number"] = np.array([0.0, *STEPS])
+  metrics["number_ratio"] = np.array([1.0, *(metrics[f"number_ratio_{t}"] for t in STEPS)])
+  return metrics

@@ -16,3 +16,15 @@ metrics:
   - {name: number_ratio_1800, kind: scalar, test: ensemble, label: "N(1800 s) / N(0)"}
   - {name: mass_ratio_1800, kind: scalar, test: invariant, tolerance: 1.0e-9, reference: 1.0,
      label: "droplet mass (1800 s) / (0)"}
+figures:
+  - name: number_decay
+    x: t_number
+    curves: [{key: number_ratio, label: ERF}]
+    ylabel: "N(t) / N(0)"
+    caption: "Droplet number relative to its initial value against time."
+  - name: spectra
+    x: radius_um
+    log_x: true
+    curves: [{key: g_600, label: "600 s"}, {key: g_1200, label: "1200 s"}, {key: g_1800, label: "1800 s"}]
+    ylabel: "g(ln R) (g m-3)"
+    caption: "Droplet mass-density spectrum at three times."

@@ -53,18 +53,19 @@ def binnedDifference(z, frozen, t_c, area):
   @param frozen whether each super-droplet is ice
   @param t_c temperature of each super-droplet at its last phase change, degrees Celsius
   @param area INP surface area, m^2
-  @return (mean temperatures, differences) of the bins that hold super-droplets, coldest first
+  @return (mean temperatures, differences, frozen fractions, INAS fractions, mean heights) of the bins that hold
+          super-droplets, coldest first
   """
   edges = np.arange(Z_LOW, Z_HIGH + 0.5 * BIN_WIDTH, BIN_WIDTH)
   reference = inasFraction(t_c, area)
   index = np.digitize(z, edges) - 1
-  temperatures, differences = [], []
+  rows = []
   for b in reversed(range(len(edges) - 1)):
     inside = index == b
     if np.any(inside):
-      temperatures.append(t_c[inside].mean())
-      differences.append(frozen[inside].mean() - reference[inside].mean())
-  return np.array(temperatures), np.array(differences)
+      fraction, expected = frozen[inside].mean(), reference[inside].mean()
+      rows.append((t_c[inside].mean(), fraction - expected, fraction, expected, z[inside].mean()))
+  return tuple(np.array(column) for column in zip(*rows, strict=True))
 
 
 def reduce(run_dir, log_path):
@@ -83,5 +84,13 @@ def reduce(run_dir, log_path):
   z, ice, water = (particles[name] for name in names)
   present = (ice + water) > 0.0
   t_c = np.interp(z[present] - lag, coords["z"], horizontalMean(fields["temp"])) - 273.15
-  temperatures, differences = binnedDifference(z[present], ice[present] > 0.0, t_c, area)
-  return {"temperature_c": temperatures, "frozen_fraction_minus_inas": differences}
+  temperatures, differences, fractions, expected, heights = binnedDifference(z[present], ice[present] > 0.0, t_c, area)
+  return {
+    "temperature_c": temperatures,
+    "frozen_fraction_minus_inas": differences,
+    "frozen_fraction": fractions,
+    "inas_fraction": expected,
+    "z_m": heights,
+    "z_m_column": coords["z"],
+    "temperature_profile_c": horizontalMean(fields["temp"]) - 273.15,
+  }

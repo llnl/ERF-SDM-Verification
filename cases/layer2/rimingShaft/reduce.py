@@ -325,17 +325,17 @@ def binnedDifference(z, mass_ice, mass0, heights, ratios, column_top):
   @param heights heights of the reference, m, decreasing
   @param ratios mass ratios of the reference
   @param column_top top of the column, m
-  @return (mean heights m, mean differences) of the bins that hold ice
+  @return (mean heights m, mean differences, mean mass ratios of the run, mean ratios of the reference) of the
+          bins that hold ice
   """
   ice = mass_ice > 0.0
   z_ice = z[ice]
-  difference = mass_ice[ice] / mass0 - np.interp(z_ice, heights[::-1], ratios[::-1])
+  ratio = mass_ice[ice] / mass0
+  reference_at = np.interp(z_ice, heights[::-1], ratios[::-1])
+  difference = ratio - reference_at
   index = np.digitize(z_ice, np.arange(0.0, column_top + 0.5 * BIN_WIDTH, BIN_WIDTH))
   filled = np.unique(index)
-  return (
-    np.array([z_ice[index == b].mean() for b in filled]),
-    np.array([difference[index == b].mean() for b in filled]),
-  )
+  return tuple(np.array([v[index == b].mean() for b in filled]) for v in (z_ice, difference, ratio, reference_at))
 
 
 def reduce(run_dir, log_path):
@@ -359,9 +359,11 @@ def reduce(run_dir, log_path):
     lwc = 1.0e-4 * int(point.removeprefix("LWC"))  # LWC07 is 0.7 g m-3
     particles = readParticles(plotfiles(point_dir)[-1], ["particle_position_z", "particle_species_mass_ice"])
     heights, ratios = rimingProfile(lwc, r_drop, mass0, z_start, column_top)
-    z, difference = binnedDifference(
+    z, difference, ratio, reference = binnedDifference(
       particles["particle_position_z"], particles["particle_species_mass_ice"], mass0, heights, ratios, column_top
     )
     metrics[f"z_{point}"] = z
     metrics[f"mass_ratio_minus_ode_{point}"] = difference
+    metrics[f"mass_ratio_{point}"] = ratio
+    metrics[f"mass_ratio_ode_{point}"] = reference
   return metrics

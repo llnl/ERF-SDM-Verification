@@ -19,3 +19,28 @@ metrics:
      coordinate: z_RH82, label: "ice mass fraction - diffusion equation, RH_i 82 %"}
   - {name: ice_fraction_minus_ode_RH90, kind: series, test: reference, tolerance: 0.01, reference: 0.0, scale: 1.0,
      coordinate: z_RH90, label: "ice mass fraction - diffusion equation, RH_i 90 %"}
+figures:
+  - name: ice_fraction_RH75
+    x: z_RH75
+    curves:
+      - {key: ice_fraction_RH75, label: ERF}
+      - {key: ice_fraction_ode_RH75, label: diffusion equation, reference: true}
+    ylabel: "ice mass fraction"
+    vertical: true
+    caption: "Ice mass fraction against height, relative humidity over ice 75 %."
+  - name: ice_fraction_RH82
+    x: z_RH82
+    curves:
+      - {key: ice_fraction_RH82, label: ERF}
+      - {key: ice_fraction_ode_RH82, label: diffusion equation, reference: true}
+    ylabel: "ice mass fraction"
+    vertical: true
+    caption: "Ice mass fraction against height, relative humidity over ice 82 %."
+  - name: ice_fraction_RH90
+    x: z_RH90
+    curves:
+      - {key: ice_fraction_RH90, label: ERF}
+      - {key: ice_fraction_ode_RH90, label: diffusion equation, reference: true}
+    ylabel: "ice mass fraction"
+    vertical: true
+    caption: "Ice mass fraction against height, relative humidity over ice 90 %."
