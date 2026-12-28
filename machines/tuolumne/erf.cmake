@@ -8,3 +8,5 @@ set(MPIEXEC_PREFLAGS "--exclusive --gpus-per-task=1" CACHE STRING "")
 # Explicit compilers make ERF skip its Cray wrapper detection, which requires a craype-accel module.
 set(CMAKE_C_COMPILER "$ENV{CC}" CACHE FILEPATH "")
 set(CMAKE_CXX_COMPILER "$ENV{CXX}" CACHE FILEPATH "")
+# ERF's stale-module check expects a Cray MPICH library name that the rocmcc wrappers do not use.
+set(ERF_CHECK_MODULES OFF CACHE BOOL "")
