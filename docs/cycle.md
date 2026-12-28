@@ -9,7 +9,7 @@ active one. Each tick then advances the cycle on its machine.
 | Step | Where | What |
 |---|---|---|
 | `source` | tick | clone ERF at the commit, with its submodules |
-| `build` | job | configure and build ERF with its tests |
+| `build` | job | configure and build ERF with its tests; a later cycle on the same commit reuses the build when its key (machine CMake files, gold-file directory) matches |
 | `layer1` | job | SDM regression tests of the ERF test suite against the gold files, and its SDM unit tests |
 | `smoke/{case}` | job | a short run of each layer-3 case |
 | `run/{case}` | job | the members of a layer-2 or layer-3 case, each reduced to its metrics |

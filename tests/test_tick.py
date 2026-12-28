@@ -88,3 +88,27 @@ def test_new_cycle_ids_are_numbered(site, monkeypatch):
   first = tickModule.newCycle(site, "development", ["dane"])
   second = tickModule.newCycle(site, "development", ["dane"])
   assert second == f"{first}-2"
+
+
+def test_build_reused(site, case, monkeypatch):
+  """! @brief A build with a matching build key is reused without a job; another key builds again."""
+  from sdmVerify.steps import build as buildStep
+  from sdmVerify.steps.common import Paths
+
+  cases = [case]
+  monkeypatch.setattr(tickModule, "loadCases", lambda: cases)
+  monkeypatch.setattr(sourceStep.erfSource, "cloneCommit", lambda *a: site.scratch)
+  monkeypatch.setattr(sourceStep.erfSource, "recordSubmodules", lambda *a: None)
+  ticker = tickModule.Ticker(loadMachine("dane"), site, log=lambda line: None)
+  monkeypatch.setattr(ticker.scheduler, "submit", lambda path: "1")
+  makeCycle(site, cases)
+  build_dir = Paths(site, "dane", "c1", "a" * 40).build
+  build_dir.mkdir(parents=True, exist_ok=True)
+  (build_dir / "erf_exec.path").write_text("/bin/true\n")
+  (build_dir / "build.key").write_text("other\n")
+  assert ticker.run().steps["build"].state == "submitted"
+
+  key = buildStep.buildKey(ticker.machine, buildStep.goldDirectory(ticker.machine, site) or "")
+  (build_dir / "build.key").write_text(key + "\n")
+  (site.results_dir / "cycles" / "c1" / "state.dane.json").unlink()
+  assert ticker.run().steps["build"].state == "done"
