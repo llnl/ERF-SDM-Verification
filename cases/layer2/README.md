@@ -18,3 +18,4 @@ ensemble of the machine (`ensemble` tests), using many independent cells per run
 | `sineMassFlux/` | 1D kinematic warm-rain column against the baseline ensemble |
 | `iceAggregationBox/` | ice aggregation in a well-mixed box, fast and slow regimes, against the baseline ensemble |
 | `meltingLayer/` | snowflakes melting in a warming layer against the melt-rate equation |
+| `iceShaft/` | deposition, aggregation and riming of ice falling through a 1D column against the baseline ensemble |

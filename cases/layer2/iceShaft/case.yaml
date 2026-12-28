@@ -1,0 +1,28 @@
+layer: 2
+description: Deposition, aggregation and riming of ice falling through a 1D column (Brdar and Seifert 2018, Sec. 2.4.2)
+processes: [deposition, sublimation, aggregation, riming, sedimentation]
+stochastic: true
+inputs: inputs
+members: {baseline: 20, test: 5, rerun: 10}
+members_per_job: 1
+resources:
+  dane: {nodes: 1, ranks: 1, walltime: "01:00:00"}
+  matrix: {nodes: 1, ranks: 1, walltime: "01:00:00"}
+  tuolumne: {nodes: 1, ranks: 1, walltime: "01:00:00"}
+metrics:
+  - {name: ice_mass_density, kind: profile, test: ensemble, coordinate: z,
+     label: "ice mass density, 12000-18000 s (kg m-3)"}
+  - {name: ice_number_density, kind: profile, test: ensemble, coordinate: z,
+     label: "ice number density, 12000-18000 s (m-3)"}
+  - {name: mean_monomers, kind: profile, test: ensemble, coordinate: z,
+     label: "monomers per ice particle, 12000-18000 s"}
+  - {name: ice_mass_flux, kind: profile, test: ensemble, coordinate: z,
+     label: "downward ice mass flux, 12000-18000 s (kg m-2 s-1)"}
+  - {name: mass_spectrum_2250, kind: spectrum, test: ensemble, coordinate: log10_mass,
+     label: "dN/dlog10(m) at 2000-2500 m, 12000-18000 s (m-3)"}
+  - {name: mass_spectrum_1250, kind: spectrum, test: ensemble, coordinate: log10_mass,
+     label: "dN/dlog10(m) at 1000-1500 m, 12000-18000 s (m-3)"}
+  - {name: rime_mass_density, kind: profile, test: ensemble, coordinate: z_rime,
+     label: "rime mass density, 6000-12000 s (kg m-3)"}
+  - {name: liquid_water_path, kind: series, test: ensemble, coordinate: t,
+     label: "liquid water path of the droplets (kg m-2)"}
