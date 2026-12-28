@@ -1,0 +1,9 @@
+/* Content width follows the browser window. */
+.wy-nav-content { max-width: none; }
+/* Commands in a larger font than other code. */
+div.highlight-console pre, div.highlight-bash pre { font-size: 100%; }
+/* Status words of the results pages. */
+.sdmv-green { background: #009E73; color: #ffffff; padding: 0 0.4em; border-radius: 3px; }
+.sdmv-orange { background: #E69F00; color: #000000; padding: 0 0.4em; border-radius: 3px; }
+.sdmv-red { background: #D55E00; color: #ffffff; padding: 0 0.4em; border-radius: 3px; }
+.sdmv-grey { background: #BBBBBB; color: #000000; padding: 0 0.4em; border-radius: 3px; }

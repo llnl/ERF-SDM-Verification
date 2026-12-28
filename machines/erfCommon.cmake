@@ -1,0 +1,9 @@
+# ERF build options of every machine (CMake initial cache), included by each machine's erf.cmake.
+set(CMAKE_BUILD_TYPE Release CACHE STRING "")
+set(ERF_DIM 3 CACHE STRING "")
+set(ERF_ENABLE_MPI ON CACHE BOOL "")
+set(ERF_ENABLE_PARTICLES ON CACHE BOOL "")
+set(ERF_ENABLE_TESTS ON CACHE BOOL "")
+set(ERF_ENABLE_UNIT_TESTS ON CACHE BOOL "")
+set(ERF_ENABLE_FCOMPARE ON CACHE BOOL "")
+set(ERF_ENABLE_DOCUMENTATION OFF CACHE BOOL "")

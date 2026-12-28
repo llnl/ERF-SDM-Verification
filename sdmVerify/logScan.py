@@ -1,0 +1,99 @@
+"""! @file logScan.py
+@brief Reading ERF screen output: completion, NaN and abort markers, profiler times, memory.
+
+The patterns match the AMReX and ERF output of the commits tested so far. A run is complete
+when AMReX reports that it finalized. TinyProfiler tables give the time of each region; the
+SDM regions named in a case are compared with the recent history of that case.
+"""
+
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+## Line that AMReX prints when it finalizes; its presence marks a complete run.
+COMPLETION_PATTERN = re.compile(r"AMReX \(.*\) finalized")
+
+## Markers of a NaN, a floating-point exception or an abort.
+FAILURE_PATTERNS = (
+  re.compile(r"\bnan\b", re.IGNORECASE),
+  re.compile(r"Erroneous arithmetic operation"),
+  re.compile(r"amrex::Abort"),
+  re.compile(r"^\s*Abort", re.MULTILINE),
+  re.compile(r"Segfault|Segmentation fault|SIGSEGV"),
+  re.compile(r"out of memory|OUT_OF_MEMORY|Out of Memory", re.IGNORECASE),
+)
+
+## Line of the ERF commit, written at start-up.
+GIT_HASH_PATTERN = re.compile(r"ERF git hash:\s*(\S+)")
+
+## Row of a TinyProfiler table: region name, call count, then exclusive or inclusive times.
+PROFILER_ROW = re.compile(
+  r"^(?P<name>\S.*?)\s+(?P<calls>\d+)\s+(?P<min>[\d.eE+-]+)\s+(?P<avg>[\d.eE+-]+)\s+"
+  r"(?P<max>[\d.eE+-]+)\s+(?P<percent>[\d.]+)\s*%\s*$"
+)
+
+## AMReX arena report of the largest memory in use, in megabytes.
+MEMORY_PATTERN = re.compile(r"\[The\s+(\w+)\s+Arena\] space \(MB\) used spread across MPI: \[([^\]]*)\]")
+
+
+@dataclass
+class LogSummary:
+  """! @brief What the screen output of one run shows.
+  @arg path log file
+  @arg complete whether AMReX finalized
+  @arg failures failure markers found, with their line numbers
+  @arg erf_version ERF git hash printed at start-up, or ""
+  @arg region_times maximum over ranks of the exclusive time of each profiler region, seconds
+  @arg memory_mb largest arena use over ranks, per arena, megabytes
+  """
+
+  path: Path
+  complete: bool = False
+  failures: list = field(default_factory=list)
+  erf_version: str = ""
+  region_times: dict = field(default_factory=dict)
+  memory_mb: dict = field(default_factory=dict)
+
+  @property
+  def clean(self):
+    """! @brief Complete and free of failure markers.
+    @return True for a clean run
+    """
+    return self.complete and not self.failures
+
+
+def scanLog(path, max_failures=20):
+  """! @brief Summarize the screen output of a run.
+  @param path log file
+  @param max_failures failure lines kept
+  @return LogSummary
+  """
+  summary = LogSummary(Path(path))
+  if not summary.path.is_file():
+    summary.failures.append("log file missing")
+    return summary
+  in_exclusive_table = False
+  with summary.path.open(errors="replace") as handle:
+    for number, line in enumerate(handle, start=1):
+      if COMPLETION_PATTERN.search(line):
+        summary.complete = True
+      if len(summary.failures) < max_failures and any(p.search(line) for p in FAILURE_PATTERNS):
+        summary.failures.append(f"{number}: {line.strip()[:200]}")
+      match = GIT_HASH_PATTERN.search(line)
+      if match:
+        summary.erf_version = match.group(1)
+      if "Excl. Min" in line:
+        in_exclusive_table = True
+        continue
+      if "Incl. Min" in line:
+        in_exclusive_table = False
+      if in_exclusive_table:
+        row = PROFILER_ROW.match(line.strip())
+        if row:
+          summary.region_times[row.group("name")] = float(row.group("max"))
+      match = MEMORY_PATTERN.search(line)
+      if match:
+        values = [float(v) for v in match.group(2).replace(",", " ").split()[:3] if v]
+        if values:
+          summary.memory_mb[match.group(1)] = max(values)
+  return summary

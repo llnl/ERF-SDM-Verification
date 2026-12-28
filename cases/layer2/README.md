@@ -1,0 +1,8 @@
+# Layer 2: process cases
+
+0D and 1D cases, one per microphysical process. A deterministic process is compared with an
+analytic solution or laboratory data (`reference` tests); a stochastic one with the baseline
+ensemble of the machine (`ensemble` tests), using many independent cells per run.
+
+| Entry | Contents |
+|---|---|

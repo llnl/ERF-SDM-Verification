@@ -1,0 +1,48 @@
+# How a cycle runs
+
+A cycle tests one ERF commit on every machine. `sdmverify cycle new` resolves the ref (by
+default the `development` branch) to a commit, writes the manifest and makes the cycle the
+active one. Each tick then advances the cycle on its machine.
+
+## Steps
+
+| Step | Where | What |
+|---|---|---|
+| `source` | tick | clone ERF at the commit, with its submodules |
+| `build` | job | configure and build ERF with its tests |
+| `layer1` | job | SDM tests of the ERF test suite against the gold files |
+| `smoke/{case}` | job | a short run of each layer-3 case |
+| `run/{case}` | job | the members of a layer-2 or layer-3 case, each reduced to its metrics |
+| `accept/{case}` | tick | acceptance tests on the metrics |
+
+A step starts when every step it depends on is done. Layer-2 runs wait for `layer1`; layer-3
+runs wait for their smoke run and for every layer-2 run. A step whose dependency failed is
+skipped and shown grey.
+
+The gate between layers is completion: a layer starts on a machine once the previous one has
+built and run there without a crash or a NaN. A failed comparison does not stop the cycle; a
+layer-1 test that differs from its gold file is orange.
+
+## Members and seeds
+
+The members of a case differ by the ERF random seed `erf.random_seed`. ERF seeds rank `r` of a
+run with `seed + r + 1`, so consecutive seeds would share random streams between ranks of
+different members. Member seeds are therefore spaced by 1000, more than the rank count of any
+run, and test members use seeds that no baseline member uses.
+
+Each run job runs its members one after the other (`scripts/runMember.sh`), reduces each to an
+`.npz` file of metrics and deletes its run directory (`scripts/reduceMember.sh`). A case with `segments` larger than 1 runs each member
+as a chain of jobs that restart from the newest checkpoint.
+
+## Files
+
+| Path | Contents |
+|---|---|
+| `{results_dir}/current` | id of the active cycle |
+| `{results_dir}/cycles/{cycle}/manifest.yaml` | ERF commit, submodule commits, workflow commit, hashes of the profiles and cases |
+| `{results_dir}/cycles/{cycle}/state.{machine}.json` | steps of the machine: state, colour, jobs, message |
+| `{results_dir}/cycles/{cycle}/{machine}/{case}/` | metrics (`m000.npz`, ...), screen output (`m000.log`, ...), `accept.json` |
+| `{results_dir}/cycles/{cycle}/{machine}/jobs/` | job scripts and scheduler output |
+| `{scratch}/sources/ERF-{sha}/` | ERF clone of the commit |
+| `{scratch}/builds/{machine}/{sha}/` | ERF build |
+| `{scratch}/runs/{cycle}/` | run directories, deleted after reduction |

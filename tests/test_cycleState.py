@@ -1,0 +1,61 @@
+"""! @file test_cycleState.py
+@brief Step graph, skips, state files and the tick lock.
+"""
+
+from sdmVerify.config import loadCases
+from sdmVerify.cycleState import MachineState, Step, TickLock, worstStatus
+from sdmVerify.steps import buildGraph
+from sdmVerify.steps.common import SEED_SPACING, memberSeed
+
+
+def test_graph_order(tmp_path, case):
+  """! @brief Layer-2 runs wait for layer 1, and accept steps wait for their runs."""
+  state = MachineState(tmp_path, "dane")
+  buildGraph(state, [*loadCases(1), case], "dane")
+  assert state.steps["run/toyCase"].depends_on == ["layer1"]
+  assert state.steps["accept/toyCase"].depends_on == ["run/toyCase"]
+  assert [s.step_id for s in state.ready()] == ["source"]
+
+
+def test_failure_skips_dependents(tmp_path, case):
+  """! @brief A failed build skips every later step."""
+  state = MachineState(tmp_path, "dane")
+  buildGraph(state, [*loadCases(1), case], "dane")
+  state.steps["source"].setState("done", "green")
+  state.steps["build"].setState("failed", "red")
+  state.propagateSkips()
+  assert state.steps["accept/toyCase"].state == "skipped"
+  assert state.finished()
+
+
+def test_state_round_trip(tmp_path):
+  """! @brief A saved state reads back with the same steps."""
+  state = MachineState(tmp_path, "dane")
+  state.add(Step("build", "build", jobs=["42"]))
+  state.save()
+  again = MachineState(tmp_path, "dane")
+  assert again.steps["build"].jobs == ["42"]
+
+
+def test_lock_excludes_second_tick(tmp_path):
+  """! @brief A second tick does not get the lock while the first holds it."""
+  with TickLock(tmp_path, "dane") as first:
+    assert first.acquired
+    with TickLock(tmp_path, "dane") as second:
+      assert not second.acquired
+  with TickLock(tmp_path, "dane") as third:
+    assert third.acquired
+
+
+def test_seeds_do_not_overlap():
+  """! @brief Baseline and test seeds differ, and consecutive members are SEED_SPACING apart."""
+  baseline = {memberSeed(i, test=False) for i in range(100)}
+  test = {memberSeed(i, test=True) for i in range(100)}
+  assert not baseline & test
+  assert memberSeed(1) - memberSeed(0) == SEED_SPACING
+
+
+def test_worst_status():
+  """! @brief The worst colour wins; grey only when nothing ran."""
+  assert worstStatus(["green", "orange", "grey"]) == "orange"
+  assert worstStatus(["grey"]) == "grey"

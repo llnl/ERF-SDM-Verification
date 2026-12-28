@@ -1,0 +1,169 @@
+"""! @file cli.py
+@brief Command line of the workflow (sdmverify {command}).
+
+Commands:
+
+- info: the machine, the site and the cases as read.
+- cycle new: start a cycle on an ERF ref (test or baseline mode) and make it the active one.
+- tick: advance the active cycle on this machine (--no-submit writes the job scripts only).
+- status: the state of every step of the active cycle.
+- reduce: reduce one run to its metrics (called inside the run jobs).
+- report: write status.json and the results pages of a cycle.
+- baseline save: store the members of a baseline cycle as a new epoch (not signed off).
+"""
+
+import argparse
+import sys
+from pathlib import Path
+
+from . import __version__
+from .baselines import saveEpoch
+from .config import REPO_ROOT, SITE_VARIABLES, ConfigError, currentMachine, loadCases, loadSite, machineNames
+from .cycleState import MachineState, currentCycle, cyclesDir
+from .reduction import reduceRun
+from .report import writeReport
+from .tick import Ticker, newCycle
+
+
+def commandInfo(args):
+  """! @brief Print the environment variables, or the machine, the site and the cases.
+  @param args parsed arguments
+  """
+  if args.variables:
+    for name, required, meaning in SITE_VARIABLES:
+      print(f"{name:28s} {'required' if required else 'optional'}  {meaning}")
+    return
+  machine = currentMachine(args.machine)
+  site = loadSite()
+  print(f"sdmVerify {__version__}; machine {machine.name} ({machine.scheduler}); bank {site.bank}")
+  print(f"results {site.results_dir}; scratch {site.scratch}; gold files {site.gold_files_dir}")
+  for case in loadCases():
+    where = "runs here" if case.runsOn(machine.name) else "not on this machine"
+    print(f"  layer {case.layer}  {case.name:32s} {where}: {case.description}")
+
+
+def commandCycleNew(args):
+  """! @brief Start a cycle.
+  @param args parsed arguments
+  """
+  site = loadSite()
+  machines = args.machines.split(",") if args.machines else machineNames()
+  cycle_id = newCycle(site, args.erf_ref, machines, args.mode)
+  print(cycle_id)
+
+
+def commandTick(args):
+  """! @brief Advance the active cycle on this machine.
+  @param args parsed arguments
+  """
+  Ticker(currentMachine(args.machine), loadSite(), submit=not args.no_submit).run()
+
+
+def commandStatus(args):
+  """! @brief Print the steps of the active cycle on every machine.
+  @param args parsed arguments
+  """
+  site = loadSite()
+  cycle_id = args.cycle or currentCycle(site.results_dir)
+  if not cycle_id:
+    print("no active cycle")
+    return
+  cycle_dir = cyclesDir(site.results_dir) / cycle_id
+  print(f"cycle {cycle_id}")
+  for path in sorted(cycle_dir.glob("state.*.json")):
+    state = MachineState(cycle_dir, path.stem.split(".", 1)[1])
+    print(f"{state.machine}:")
+    for step in state.steps.values():
+      print(f"  {step.step_id:40s} {step.state:9s} {step.status:6s} {step.message}")
+
+
+def commandReduce(args):
+  """! @brief Reduce one run.
+  @param args parsed arguments
+  """
+  reduceRun(args.case_dir, args.run_dir, args.log, args.out)
+
+
+def commandReport(args):
+  """! @brief Write the results of a cycle.
+  @param args parsed arguments
+  """
+  site = loadSite()
+  cycle_id = args.cycle or currentCycle(site.results_dir)
+  out = Path(args.out) if args.out else REPO_ROOT / "docs" / "results"
+  status = writeReport(site.results_dir, cycle_id, out, logs=args.logs)
+  print(f"cycle {cycle_id}: {'running' if status['running'] else 'finished'}; pages in {out}")
+
+
+def commandBaselineSave(args):
+  """! @brief Store the members of a case from a baseline cycle as a new epoch.
+  @param args parsed arguments
+  """
+  site = loadSite()
+  machine = currentMachine(args.machine)
+  cycle_dir = cyclesDir(site.results_dir) / args.cycle
+  state = MachineState(cycle_dir, machine.name)
+  run = state.steps[f"run/{args.case}"]
+  members = run.data["members"]
+  files = [cycle_dir / machine.name / args.case / f"m{i:03d}.npz" for i, _ in members]
+  import yaml
+
+  sha = yaml.safe_load((cycle_dir / "manifest.yaml").read_text())["erf"]["sha"]
+  path = saveEpoch(machine.name, args.case, files, [s for _, s in members], sha, args.cycle)
+  print(f"wrote {path}; set signed_off_by after review")
+
+
+def parser():
+  """! @brief The argument parser.
+  @return argparse.ArgumentParser
+  """
+  top = argparse.ArgumentParser(prog="sdmverify", description="Verification of the SDM in ERF.")
+  top.add_argument("--machine", help="machine name (default: $ERF_SDM_VERIF_MACHINE, then $LCHOST)")
+  top.add_argument("--version", action="version", version=__version__)
+  sub = top.add_subparsers(dest="command", required=True)
+  info = sub.add_parser("info", help="machine, site and cases")
+  info.add_argument("--variables", action="store_true", help="list the environment variables of an installation")
+  info.set_defaults(func=commandInfo)
+  cycle = sub.add_parser("cycle", help="cycles").add_subparsers(dest="action", required=True)
+  new = cycle.add_parser("new", help="start a cycle")
+  new.add_argument("--erf-ref", default="development", help="ERF branch, tag or SHA")
+  new.add_argument("--machines", help="comma-separated machines (default: every profile)")
+  new.add_argument("--mode", choices=("test", "baseline"), default="test")
+  new.set_defaults(func=commandCycleNew)
+  tick = sub.add_parser("tick", help="advance the active cycle on this machine")
+  tick.add_argument("--no-submit", action="store_true", help="write job scripts without submitting")
+  tick.set_defaults(func=commandTick)
+  status = sub.add_parser("status", help="steps of a cycle")
+  status.add_argument("--cycle", help="cycle id (default: the active cycle)")
+  status.set_defaults(func=commandStatus)
+  reduce = sub.add_parser("reduce", help="reduce one run (inside a job)")
+  reduce.add_argument("--case-dir", required=True)
+  reduce.add_argument("--run-dir", required=True)
+  reduce.add_argument("--log", required=True)
+  reduce.add_argument("--out", required=True)
+  reduce.set_defaults(func=commandReduce)
+  report = sub.add_parser("report", help="status.json and results pages")
+  report.add_argument("--cycle", help="cycle id (default: the active cycle)")
+  report.add_argument("--out", help="output directory (default: docs/results)")
+  report.add_argument("--logs", action="store_true", help="link the screen output of the members")
+  report.set_defaults(func=commandReport)
+  baseline = sub.add_parser("baseline", help="baseline epochs").add_subparsers(dest="action", required=True)
+  save = baseline.add_parser("save", help="store a case of a baseline cycle as a new epoch")
+  save.add_argument("--cycle", required=True)
+  save.add_argument("--case", required=True)
+  save.set_defaults(func=commandBaselineSave)
+  return top
+
+
+def main(argv=None):
+  """! @brief Run a command.
+  @param argv arguments (default: sys.argv)
+  @return exit status
+  """
+  args = parser().parse_args(argv)
+  try:
+    args.func(args)
+  except ConfigError as error:
+    print(f"configuration error: {error}", file=sys.stderr)
+    return 2
+  return 0

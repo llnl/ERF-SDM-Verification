@@ -1,0 +1,12 @@
+# SDM tests of the ERF test suite, compared with the machine's gold files.
+
+layer: 1
+description: SDM regression and unit tests of the ERF test suite against machine-specific gold files
+processes: [condensation, coalescence, sedimentation, freezing, deposition, sublimation, riming, aggregation, melting]
+stochastic: false
+ctest_regex: "SDM"                     # CTest -R selection
+ctest_timeout: 1800                    # seconds per test
+resources:
+  dane: {nodes: 1, walltime: "01:00:00"}
+  matrix: {nodes: 1, walltime: "01:00:00"}
+  tuolumne: {nodes: 1, walltime: "01:00:00"}

@@ -1,0 +1,40 @@
+# Adding a case or a machine
+
+## A case
+
+1. Make `cases/layer{n}/{case}/` with the ERF input deck and the files it reads.
+2. Write `case.yaml`:
+
+   ```yaml
+   layer: 2
+   description: one line
+   processes: [coalescence]
+   stochastic: true
+   inputs: inputs                       # ERF input deck in the case directory
+   erf_options: ""                      # ERF options added to every run
+   members: {baseline: 50, test: 5, rerun: 10}
+   segments: 1                          # chained jobs per member
+   smoke_steps: 0                       # steps of the smoke run (layer 3)
+   resources:
+     dane: {nodes: 1, walltime: "00:30:00"}
+   metrics:
+     - name: mean_radius
+       kind: series                     # scalar, profile, series or spectrum
+       test: ensemble                   # reference, invariant, baseline or ensemble
+       coordinate: t
+       label: mean radius (um)
+   ```
+
+3. Write `reduce.py` with `reduce(run_dir)`, which returns a dictionary from metric name (and
+   coordinate name) to a NumPy array. `sdmVerify.reduction` has readers for plotfiles and
+   tables.
+4. Add the case to `docs/cases.md` and to the table of the layer's `README.md`.
+
+## A machine
+
+Copy the directory of a machine with the same scheduler under `machines/{name}/` and edit its
+four files: `profile.yaml` (scheduler, ranks and GPUs per node, queues and their limits, job
+options, ERF run options, build settings), `env.sh` (modules and variables), `erf.cmake` (GPU
+backend and the MPI launcher of CTest) and `launch.sh` (launch line). A machine with another
+scheduler needs a module in `sdmVerify/schedulers/` with a class `Scheduler` derived from
+`base.Scheduler`.

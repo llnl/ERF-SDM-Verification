@@ -1,0 +1,11 @@
+# Dane: Intel Sapphire Rapids, 112 cores per node, Slurm.
+
+scheduler: slurm
+ranks_per_node: 112
+gpus_per_rank: 0
+queues:
+  debug: {name: pdebug, max_nodes: 38, max_walltime: "01:00:00"}
+  batch: {name: pbatch, max_nodes: 256, max_walltime: "24:00:00"}
+job_options: ["--exclusive", "--export=ALL"]   # scheduler options of every job
+erf_run_options: ""                    # ERF options added to every run
+build: {jobs: 56, walltime: "01:00:00", test_ranks: 4}

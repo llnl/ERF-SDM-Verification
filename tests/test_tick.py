@@ -1,0 +1,81 @@
+"""! @file test_tick.py
+@brief A tick with a fake scheduler: steps advance and every job script calls the scripts/ commands.
+"""
+
+import itertools
+
+import yaml
+
+from sdmVerify import tick as tickModule
+from sdmVerify.config import loadCases, loadMachine
+from sdmVerify.cycleState import setCurrentCycle
+from sdmVerify.steps import source as sourceStep
+
+
+def makeCycle(site, cases):
+  """! @brief A cycle on Dane with the given cases, without contacting any repository."""
+  cycle_dir = site.results_dir / "cycles" / "c1"
+  cycle_dir.mkdir(parents=True)
+  manifest = {
+    "erf": {"sha": "a" * 40, "ref": "development"},
+    "mode": "test",
+    "machines": {"dane": {}},
+    "cases": {c.name: {} for c in cases},
+  }
+  (cycle_dir / "manifest.yaml").write_text(yaml.safe_dump(manifest))
+  setCurrentCycle(site.results_dir, "c1")
+  return cycle_dir
+
+
+def test_tick_flow(site, case, monkeypatch):
+  """! @brief Source, build, layer 1 (no gold files: grey) and the run step advance over two ticks."""
+  cases = [*loadCases(1), case]
+  monkeypatch.setattr(tickModule, "loadCases", lambda: cases)
+  monkeypatch.setattr(sourceStep.erfSource, "cloneCommit", lambda *a: site.scratch)
+  monkeypatch.setattr(sourceStep.erfSource, "recordSubmodules", lambda *a: None)
+  ids = itertools.count(1)
+  ticker = tickModule.Ticker(loadMachine("dane"), site, log=lambda line: None)
+  monkeypatch.setattr(ticker.scheduler, "submit", lambda path: str(next(ids)))
+  monkeypatch.setattr(ticker.scheduler, "queryStates", lambda job_ids: dict.fromkeys(job_ids, "completed"))
+  makeCycle(site, cases)
+
+  state = ticker.run()
+  assert state.steps["source"].state == "done"
+  assert state.steps["build"].state == "submitted"
+  build_script = next(ticker.paths.jobs.glob("build.*.sh")).read_text()
+  assert "scripts/buildERF.sh" in build_script and "machines/dane/env.sh" in build_script
+
+  ticker.paths.build.mkdir(parents=True, exist_ok=True)
+  (ticker.paths.build / "erf_exec.path").write_text("/bin/true\n")
+  state = ticker.run()
+  assert state.steps["build"].state == "done"
+  assert state.steps["layer1"].status == "grey"
+  assert state.steps["run/toyCase"].state == "submitted"
+  run_script = next(ticker.paths.jobs.glob("run.toyCase.*.sh")).read_text()
+  assert run_script.count("scripts/runMember.sh") == 5
+  assert "erf.random_seed=501000" in run_script
+  assert "scripts/reduceMember.sh" in run_script
+
+
+def test_rerun_after_partial_tick(site, case, monkeypatch):
+  """! @brief Members recorded as submitted are not submitted again by the next tick."""
+  cases = [case]
+  monkeypatch.setattr(tickModule, "loadCases", lambda: cases)
+  monkeypatch.setattr(sourceStep.erfSource, "cloneCommit", lambda *a: site.scratch)
+  monkeypatch.setattr(sourceStep.erfSource, "recordSubmodules", lambda *a: None)
+  ticker = tickModule.Ticker(loadMachine("dane"), site, log=lambda line: None)
+  ids = itertools.count(1)
+  monkeypatch.setattr(ticker.scheduler, "submit", lambda path: str(next(ids)))
+  monkeypatch.setattr(ticker.scheduler, "queryStates", lambda job_ids: dict.fromkeys(job_ids, "queued"))
+  makeCycle(site, cases)
+  ticker.run()
+  ticker.paths.build.mkdir(parents=True, exist_ok=True)
+  (ticker.paths.build / "erf_exec.path").write_text("/bin/true\n")
+  ticker.state.steps["build"].setState("done", "green")
+  ticker.state.save()
+  state = ticker.run()
+  run = state.steps["run/toyCase"]
+  assert run.state == "submitted" and run.data["submitted_members"] == [0, 1, 2, 3, 4]
+  jobs_before = list(run.jobs)
+  state = ticker.run()
+  assert state.steps["run/toyCase"].jobs == jobs_before

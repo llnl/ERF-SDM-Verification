@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Command line of the workflow: runs python3 -m sdmVerify from this repository.
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+export PYTHONPATH="${here}${PYTHONPATH:+:${PYTHONPATH}}"
+exec python3 -m sdmVerify "$@"
