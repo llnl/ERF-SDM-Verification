@@ -59,3 +59,20 @@ def test_worst_status():
   """! @brief The worst colour wins; grey only when nothing ran."""
   assert worstStatus(["green", "orange", "grey"]) == "orange"
   assert worstStatus(["grey"]) == "grey"
+
+
+def test_retry_resets_step_and_its_skips(tmp_path):
+  """! @brief A retried step and the steps it skipped are pending again; done steps stay done."""
+  state = MachineState(tmp_path, "dane")
+  state.add(Step("source", "source")).setState("done", "green")
+  build = state.add(Step("build", "build", depends_on=["source"]))
+  build.setState("failed", "red", "build failed")
+  build.jobs = ["1"]
+  state.add(Step("layer1", "layer1", depends_on=["build"]))
+  state.add(Step("run/a", "run", case="a", depends_on=["layer1"]))
+  state.propagateSkips()
+  assert state.steps["run/a"].state == "skipped"
+  assert sorted(state.retry("build")) == ["build", "layer1", "run/a"]
+  assert all(state.steps[s].state == "pending" for s in ("build", "layer1", "run/a"))
+  assert state.steps["build"].jobs == [] and state.steps["source"].state == "done"
+  assert [s.step_id for s in state.ready()] == ["build"]

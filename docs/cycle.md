@@ -17,7 +17,9 @@ active one. Each tick then advances the cycle on its machine.
 
 A step starts when every step it depends on is done. Layer-2 runs wait for `layer1`; layer-3
 runs wait for their smoke run and for every layer-2 run. A step whose dependency failed is
-skipped and shown grey.
+skipped and shown grey. After a fix (a module, a machine file), `sdmverify cycle retry <step>`
+makes a failed or skipped step pending again on the machine, with the steps it skipped, and the
+next tick submits it.
 
 The gate between layers is completion: a layer starts on a machine once the previous one has
 built and run there without a crash or a NaN. A failed comparison does not stop the cycle; a

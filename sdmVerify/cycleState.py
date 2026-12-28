@@ -156,6 +156,33 @@ class MachineState:
           changed = True
     return skipped
 
+  def retry(self, step_id):
+    """! @brief Make a failed or skipped step pending again, with the steps it had skipped.
+
+    The step loses its jobs and step-specific data and keeps its attempt count; each step that
+    was skipped because of it, directly or through other skipped steps, becomes pending too.
+    @param step_id id of the step
+    @return ids of the steps made pending
+    """
+    step = self.steps.get(step_id)
+    if step is None:
+      raise KeyError(f"{self.machine}: no step {step_id}")
+    if step.state not in ("failed", "skipped"):
+      raise ValueError(f"{self.machine}: step {step_id} is {step.state}, not failed or skipped")
+    reset = [step_id]
+    changed = True
+    while changed:
+      changed = False
+      for other in self.steps.values():
+        if other.step_id not in reset and other.state == "skipped" and any(d in reset for d in other.depends_on):
+          reset.append(other.step_id)
+          changed = True
+    for name in reset:
+      target = self.steps[name]
+      target.jobs, target.data = [], {}
+      target.setState("pending", GREY, "retried")
+    return reset
+
   def finished(self):
     """! @brief Whether every step has reached done, failed or skipped.
     @return True when nothing is pending or submitted

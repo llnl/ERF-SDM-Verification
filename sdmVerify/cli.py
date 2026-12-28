@@ -5,6 +5,7 @@ Commands:
 
 - info: the machine, the site and the cases as read.
 - cycle new: start a cycle on an ERF ref (test or baseline mode) and make it the active one.
+- cycle retry: make a failed or skipped step pending again on this machine (after a fix).
 - tick: advance the active cycle on this machine (--no-submit writes the job scripts only).
 - status: the state of every step of the active cycle.
 - reduce: reduce one run to its metrics (called inside the run jobs).
@@ -19,7 +20,7 @@ from pathlib import Path
 from . import __version__
 from .baselines import saveEpoch
 from .config import REPO_ROOT, SITE_VARIABLES, ConfigError, currentMachine, loadCases, loadSite, machineNames
-from .cycleState import MachineState, currentCycle, cyclesDir
+from .cycleState import MachineState, TickLock, currentCycle, cyclesDir
 from .reduction import reduceRun
 from .report import writeReport
 from .tick import Ticker, newCycle
@@ -57,6 +58,23 @@ def commandTick(args):
   @param args parsed arguments
   """
   Ticker(currentMachine(args.machine), loadSite(), submit=not args.no_submit).run()
+
+
+def commandCycleRetry(args):
+  """! @brief Make a failed or skipped step of the active cycle pending again on this machine.
+  @param args parsed arguments
+  """
+  site, machine = loadSite(), currentMachine(args.machine)
+  cycle_id = currentCycle(site.results_dir)
+  if not cycle_id:
+    raise SystemExit("no active cycle")
+  with TickLock(site.results_dir, machine.name) as lock:
+    if not lock.acquired:
+      raise SystemExit(f"a tick holds the lock of {machine.name}; try again after it")
+    state = MachineState(cyclesDir(site.results_dir) / cycle_id, machine.name)
+    reset = state.retry(args.step)
+    state.save()
+  print(f"{machine.name}: pending again: {', '.join(reset)}")
 
 
 def commandStatus(args):
@@ -130,6 +148,9 @@ def parser():
   new.add_argument("--machines", help="comma-separated machines (default: every profile)")
   new.add_argument("--mode", choices=("test", "baseline"), default="test")
   new.set_defaults(func=commandCycleNew)
+  retry = cycle.add_parser("retry", help="make a failed or skipped step pending again on this machine")
+  retry.add_argument("step", help="step id, for example build")
+  retry.set_defaults(func=commandCycleRetry)
   tick = sub.add_parser("tick", help="advance the active cycle on this machine")
   tick.add_argument("--no-submit", action="store_true", help="write job scripts without submitting")
   tick.set_defaults(func=commandTick)
