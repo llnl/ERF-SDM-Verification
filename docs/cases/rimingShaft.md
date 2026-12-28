@@ -1,4 +1,6 @@
-# rimingShaft
+# Riming: falling ice in cloud water
+
+Case `rimingShaft` (`cases/layer2/rimingShaft`).
 
 This case verifies riming together with sedimentation. Ice spheres fall through supercooled
 droplets, and we compare their mass with the continuous-collection equation.

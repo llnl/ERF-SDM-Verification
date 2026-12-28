@@ -1,4 +1,6 @@
-# coalescenceGolovin
+# Coalescence: Golovin kernel
+
+Case `coalescenceGolovin` (`cases/layer2/coalescenceGolovin`).
 
 Coalescence with the Golovin kernel in well-mixed boxes. It verifies the Monte Carlo coalescence
 algorithm against an analytic solution of the collection equation.

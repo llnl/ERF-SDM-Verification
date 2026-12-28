@@ -1,4 +1,6 @@
-# meltingLayer
+# Melting: melting layer
+
+Case `meltingLayer` (`cases/layer2/meltingLayer`).
 
 This case verifies melting together with sedimentation. Snowflakes fall through a layer that warms
 downward, and we compare their ice mass fraction with the melt-rate equation.

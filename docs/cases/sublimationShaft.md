@@ -1,4 +1,6 @@
-# sublimationShaft
+# Deposition and sublimation: falling ice
+
+Case `sublimationShaft` (`cases/layer2/sublimationShaft`).
 
 This case verifies sublimation together with sedimentation. Ice spheres fall through air that is
 subsaturated over ice, and we compare their mass with the diffusion equation of one falling sphere.

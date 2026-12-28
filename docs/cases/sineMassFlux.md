@@ -1,4 +1,6 @@
-# sineMassFlux
+# Condensation and evaporation: kinematic column
+
+Case `sineMassFlux` (`cases/layer2/sineMassFlux`).
 
 One-dimensional kinematic warm-rain column. It verifies condensation and evaporation, and then
 coalescence and sedimentation, under a prescribed updraught, against the baseline ensemble.

@@ -1,4 +1,6 @@
-# freezingBox
+# Freezing: box
+
+Case `freezingBox` (`cases/layer2/freezingBox`).
 
 This case verifies immersion freezing. We compare the frozen fraction of isothermal boxes at ten
 temperatures with the INAS curve of Niemand et al. (2012).

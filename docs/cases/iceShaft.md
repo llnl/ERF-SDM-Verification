@@ -1,4 +1,6 @@
-# iceShaft
+# Several ice processes: ice shaft
+
+Case `iceShaft` (`cases/layer2/iceShaft`).
 
 Ice falling through a one-dimensional column with a supercooled droplet layer. It verifies
 deposition, sublimation, aggregation, riming and sedimentation together, against the baseline

@@ -1,4 +1,6 @@
-# coalescenceHall
+# Coalescence: Hall kernel
+
+Case `coalescenceHall` (`cases/layer2/coalescenceHall`).
 
 Coalescence with the Hall kernel in well-mixed boxes. It verifies gravitational coalescence,
 with the droplet fall speeds, against the baseline ensemble.

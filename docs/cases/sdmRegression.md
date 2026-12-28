@@ -1,4 +1,6 @@
-# sdmRegression
+# Regression tests: the ERF test suite
+
+Case `sdmRegression` (`cases/layer1/sdmRegression`).
 
 Layer 1: the SDM tests of the ERF test suite on each machine, with the ERF build of the cycle.
 The case verifies that the process routines and short runs reproduce their reference values and

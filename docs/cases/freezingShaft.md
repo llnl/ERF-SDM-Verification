@@ -1,4 +1,6 @@
-# freezingShaft
+# Freezing: rising column
+
+Case `freezingShaft` (`cases/layer2/freezingShaft`).
 
 This case verifies immersion freezing in a moving population. Droplets rise through a column that
 cools with height, and we compare their frozen fraction with the INAS curve of Niemand et al. (2012).

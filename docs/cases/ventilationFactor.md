@@ -1,4 +1,6 @@
-# ventilationFactor
+# Condensation and evaporation: ventilation factor
+
+Case `ventilationFactor` (`cases/layer2/ventilationFactor`).
 
 This case verifies the ventilation factor of the condensation and evaporation rate. We measure it
 from drops that evaporate with and without ventilation and compare it with its fit formula.

@@ -42,8 +42,10 @@
 4. Optionally write `plot.py` with `figures(run_dir, log_path, out_dir)`, which draws the
    pictures that need the plotfiles (a time-height plot, a slice, an animation) for the first
    member of every cycle and returns a list of (file name, caption).
-5. Add the case to the table of `docs/cases.md` and to its toctree, write its page
-   `docs/cases/{case}.md`, and add it to the table of the layer's `README.md`.
+5. Add the case to the table of `docs/cases.md`, to the table and toctree of its group page
+   (`docs/cases/{group}.md`, for example `coalescence.md`; a new group also goes into the toctree of
+   `docs/cases.md`), write its page `docs/cases/{case}.md`, and add it to the table of the layer's
+   `README.md`.
 6. After a cycle has run the case, `sdmverify figures --case {case}` writes its figures and their
    figure blocks; copy them to `docs/cases/figures/` and include `figures/{case}.md` in the
    page under "Figures".

@@ -1,4 +1,6 @@
-# meltingBox
+# Melting: box
+
+Case `meltingBox` (`cases/layer2/meltingBox`).
 
 This case verifies the gradual melting of ice super-droplets. We compare the ice mass and the melt
 time of a warm box with the melt-rate equation that ERF implements.

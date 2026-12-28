@@ -1,4 +1,6 @@
-# coalescenceLong
+# Coalescence: Long kernel
+
+Case `coalescenceLong` (`cases/layer2/coalescenceLong`).
 
 Coalescence with the Long kernel in well-mixed boxes. It verifies gravitational coalescence,
 with the droplet fall speeds, against the baseline ensemble.

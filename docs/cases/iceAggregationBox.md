@@ -1,4 +1,6 @@
-# iceAggregationBox
+# Aggregation: box
+
+Case `iceAggregationBox` (`cases/layer2/iceAggregationBox`).
 
 Aggregation of ice super-particles by differential sedimentation in a well-mixed box. It verifies
 ice-ice collisions, with the ice fall speeds, against the baseline ensemble and the conservation of
