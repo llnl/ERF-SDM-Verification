@@ -23,3 +23,5 @@ Files of a machine directory:
   the MPI launcher that CTest uses.
 - `launch.sh <nodes> <ranks> <log file> <command> [arguments...]`: runs a command in parallel
   and writes its output to the log file.
+- `checkBuild.sh <ERF executable>` (optional): checks the linked libraries after the build; a
+  failure fails the build step.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Configures and builds ERF with its tests.
+# Configures and builds ERF with its tests, then runs the machine's checkBuild.sh, if it has one.
 # Usage: buildERF.sh <machine> <source dir> <build dir> <build jobs> <test ranks> [gold-file dir]
 set -euo pipefail
 machine=$1 source_dir=$2 build_dir=$3 jobs=$4 test_ranks=$5 gold_dir=${6:-}
@@ -12,5 +12,10 @@ mkdir -p "${build_dir}"
 rm -f "${build_dir}/erf_exec.path"
 cmake -S "${source_dir}" -B "${build_dir}" "${options[@]}" > "${build_dir}/configure.log" 2>&1
 cmake --build "${build_dir}" --parallel "${jobs}" > "${build_dir}/build.log" 2>&1
-find "${build_dir}" -name erf_exec -type f -perm -u+x | head -1 > "${build_dir}/erf_exec.path"
-test -s "${build_dir}/erf_exec.path"
+exe=$(find "${build_dir}" -name erf_exec -type f -perm -u+x | head -1)
+test -n "${exe}"
+check="${repo}/machines/${machine}/checkBuild.sh"
+if [[ -x "${check}" ]]; then
+  "${check}" "${exe}" > "${build_dir}/checkBuild.log" 2>&1
+fi
+echo "${exe}" > "${build_dir}/erf_exec.path"

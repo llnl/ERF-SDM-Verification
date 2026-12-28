@@ -1,6 +1,6 @@
 # Modules and variables of Tuolumne, sourced first in every job and before every command.
 module reset > /dev/null 2>&1
-module load cmake/3.29.2 rocm/7.2.1 rocmcc/7.2.1-cce-21.0.2-magic cray-mpich/9.1.0 cray-python/3.11.7
+module load cmake/4.4.3 rocm/10.2 rocmcc/10.2-cce-22.0.1d-magic cray-mpich/9.2.2 python/3.14.6
 export OMP_NUM_THREADS=1
 export CC=$(command -v mpicc) CXX=$(command -v mpicxx) HIPCXX=$(command -v mpicxx)
 export HSA_XNACK=1
