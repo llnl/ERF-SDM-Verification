@@ -1,0 +1,25 @@
+layer: 2
+description: Golovin-kernel coalescence in well-mixed boxes against the analytic solution (Shima et al. 2009, Fig. 2)
+processes: [coalescence]
+stochastic: true
+inputs: inputs
+members: {baseline: 50, test: 5, rerun: 10}
+members_per_job: 5
+resources:
+  dane: {nodes: 1, ranks: 32, walltime: "01:00:00", erf_options: "amr.max_grid_size=4"}
+  matrix: {nodes: 1, ranks: 4, walltime: "01:00:00"}
+  tuolumne: {nodes: 1, ranks: 4, walltime: "01:00:00"}
+metrics:
+  - {name: g_1200, kind: spectrum, test: ensemble, coordinate: radius_um, label: "g(ln R) at 1200 s (g m-3)"}
+  - {name: g_2400, kind: spectrum, test: ensemble, coordinate: radius_um, label: "g(ln R) at 2400 s (g m-3)"}
+  - {name: g_3600, kind: spectrum, test: ensemble, coordinate: radius_um, label: "g(ln R) at 3600 s (g m-3)"}
+  - {name: g_1200_vs_analytic, kind: spectrum, test: reference, tolerance: 0.1, reference: reference.npz,
+     coordinate: radius_um, label: "g(ln R) at 1200 s (g m-3)"}
+  - {name: g_3600_vs_analytic, kind: spectrum, test: reference, tolerance: 0.1, reference: reference.npz,
+     coordinate: radius_um, label: "g(ln R) at 3600 s (g m-3)"}
+  - {name: number_ratio_1200, kind: scalar, test: reference, tolerance: 0.05, reference: 0.16529888822158653,
+     label: "N(1200 s) / N(0)"}
+  - {name: number_ratio_3600, kind: scalar, test: reference, tolerance: 0.05, reference: 0.004516580942612666,
+     label: "N(3600 s) / N(0)"}
+  - {name: mass_ratio_3600, kind: scalar, test: invariant, tolerance: 1.0e-9, reference: 1.0,
+     label: "droplet mass (3600 s) / (0)"}

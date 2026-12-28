@@ -6,3 +6,4 @@ ensemble of the machine (`ensemble` tests), using many independent cells per run
 
 | Entry | Contents |
 |---|---|
+| `coalescenceGolovin/` | Golovin-kernel coalescence against the analytic solution |
