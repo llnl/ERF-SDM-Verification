@@ -37,8 +37,10 @@ FLATAU = (
   -0.976195544e-15,
 )
 
-## The comparison of the ice mass stops when the reference falls below this fraction of m0.
-MIN_FRACTION = 0.1
+## The comparison of the ice mass stops when the reference falls below this fraction of m0: ERF
+## integrates the melt rate with forward Euler, whose error grows as the particle vanishes (about
+## 1 % at 0.3 m0 and 4 % at 0.1 m0 for the time step of the deck).
+MIN_FRACTION = 0.3
 
 
 def saturationPressure(temperature):

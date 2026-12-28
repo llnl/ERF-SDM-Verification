@@ -1,6 +1,6 @@
 # Gradual melting of pure-ice super-droplets in a warm (about +29 C), dry, uniform box: one
 # super-droplet per cell, no transport, coalescence or gravity.
-max_step                       = 100
+max_step                       = 200
 stop_time                      = 1.0e9
 amrex.fpe_trap_invalid         = 1
 fabarray.mfiter_tile_size      = 1024 1024 1024
@@ -35,7 +35,7 @@ particles.disable_plt          = true
 super_droplets_moisture.stable_redistribute                 = true
 super_droplets_moisture.place_randomly_in_cells             = false
 super_droplets_moisture.initial_distribution_type           = "uniform"
-super_droplets_moisture.diagnostics_interval                = 1       # ice and liquid mass every step
+super_droplets_moisture.diagnostics_interval                = -1      # no spectrum files; the masses are printed every step
 super_droplets_moisture.advect_with_flow                    = false
 super_droplets_moisture.advect_with_gravity                 = false
 super_droplets_moisture.include_coalescence                 = false

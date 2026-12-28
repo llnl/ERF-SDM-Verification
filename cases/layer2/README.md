@@ -10,3 +10,4 @@ ensemble of the machine (`ensemble` tests), using many independent cells per run
 | `coalescenceHall/` | Hall-kernel coalescence against the baseline ensemble |
 | `coalescenceLong/` | Long-kernel coalescence against the baseline ensemble |
 | `meltingBox/` | gradual melting against the melt-rate equation |
+| `ventilationFactor/` | ventilation factor of evaporating drops against its fit formula |

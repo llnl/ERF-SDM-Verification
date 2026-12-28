@@ -1,0 +1,28 @@
+layer: 2
+description: Ventilation factor of evaporating drops against its fit formula, from the evaporation with and without ventilation
+processes: [condensation, ventilation]
+stochastic: false
+inputs: inputs
+members: {baseline: 1, test: 1}
+resources:
+  dane: {nodes: 1, ranks: 1, walltime: "00:15:00"}
+  matrix: {nodes: 1, ranks: 1, walltime: "00:15:00"}
+  tuolumne: {nodes: 1, ranks: 1, walltime: "00:15:00"}
+sweep:
+  R20um_off: "super_droplets_moisture.initial_species_mean_mass_H2O=3.35103216e-11 super_droplets_moisture.mass_change_ventilation=false"
+  R20um_on: "super_droplets_moisture.initial_species_mean_mass_H2O=3.35103216e-11 super_droplets_moisture.mass_change_ventilation=true"
+  R100um_off: "super_droplets_moisture.initial_species_mean_mass_H2O=4.18879020e-09 super_droplets_moisture.mass_change_ventilation=false"
+  R100um_on: "super_droplets_moisture.initial_species_mean_mass_H2O=4.18879020e-09 super_droplets_moisture.mass_change_ventilation=true"
+  R500um_off: "super_droplets_moisture.initial_species_mean_mass_H2O=5.23598776e-07 super_droplets_moisture.mass_change_ventilation=false"
+  R500um_on: "super_droplets_moisture.initial_species_mean_mass_H2O=5.23598776e-07 super_droplets_moisture.mass_change_ventilation=true"
+  R1000um_off: "super_droplets_moisture.initial_species_mean_mass_H2O=4.18879020e-06 super_droplets_moisture.mass_change_ventilation=false"
+  R1000um_on: "super_droplets_moisture.initial_species_mean_mass_H2O=4.18879020e-06 super_droplets_moisture.mass_change_ventilation=true"
+  R2000um_off: "super_droplets_moisture.initial_species_mean_mass_H2O=3.35103216e-05 super_droplets_moisture.mass_change_ventilation=false"
+  R2000um_on: "super_droplets_moisture.initial_species_mean_mass_H2O=3.35103216e-05 super_droplets_moisture.mass_change_ventilation=true"
+  R3000um_off: "super_droplets_moisture.initial_species_mean_mass_H2O=1.13097336e-04 super_droplets_moisture.mass_change_ventilation=false"
+  R3000um_on: "super_droplets_moisture.initial_species_mean_mass_H2O=1.13097336e-04 super_droplets_moisture.mass_change_ventilation=true"
+  R5000um_off: "super_droplets_moisture.initial_species_mean_mass_H2O=5.23598776e-04 super_droplets_moisture.mass_change_ventilation=false"
+  R5000um_on: "super_droplets_moisture.initial_species_mean_mass_H2O=5.23598776e-04 super_droplets_moisture.mass_change_ventilation=true"
+metrics:
+  - {name: fv_vs_formula, kind: series, test: reference, tolerance: 1.0e-3, reference: 1.0, coordinate: radius_mm,
+     label: "ventilation factor / fit formula"}
