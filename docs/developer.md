@@ -15,8 +15,8 @@
    members: {baseline: 50, test: 5, rerun: 10}
    segments: 1                          # chained jobs per member
    smoke_steps: 0                       # steps of the smoke run (layer 3)
-   resources:
-     dane: {nodes: 1, walltime: "00:30:00"}
+   resources:                           # machines without an entry skip the case
+     dane: {nodes: 1, ranks: 32, walltime: "00:30:00", erf_options: "amr.max_grid_size=4"}
    metrics:
      - name: mean_radius
        kind: series                     # scalar, profile, series or spectrum
@@ -25,6 +25,8 @@
        label: mean radius (um)
    ```
 
+   `ranks` defaults to a full node per node, and `erf_options` under a machine are added to the
+   case's `erf_options` on that machine (a domain decomposition that suits it).
 3. Write `reduce.py` with `reduce(run_dir)`, which returns a dictionary from metric name (and
    coordinate name) to a NumPy array. `sdmVerify.reduction` has readers for plotfiles and
    tables.

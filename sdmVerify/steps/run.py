@@ -53,6 +53,7 @@ def memberLines(ticker, case, member, segment=0, smoke=False):
     "erf.fix_random_seed=0",
     f"erf.random_seed={seed}",
     *case.erf_options.split(),
+    *str(resources.get("erf_options", "")).split(),
     *machine.erf_run_options.split(),
   ]
   if smoke:
