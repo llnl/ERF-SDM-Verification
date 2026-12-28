@@ -11,6 +11,7 @@
 | 2 | `freezingBox` | freezing | INAS curve (Niemand et al. 2012), sweep of 10 temperatures |
 | 2 | `freezingShaft` | freezing | INAS curve (Niemand et al. 2012) along a rising column |
 | 2 | `rimingShaft` | riming, sedimentation | continuous-collection equation with ERF's kernel and rime density, sweep of 3 water contents |
+| 2 | `sineMassFlux` | condensation, evaporation, coalescence, sedimentation | baseline ensemble (Shipway and Hill 2012 KiD column) |
 | 2 | `sublimationShaft` | deposition, sublimation, sedimentation | diffusion equation of a falling sphere, sweep of 3 humidities |
 
 GPU builds of ERF leave out the collision tests of the test suite, so on GPUs coalescence,

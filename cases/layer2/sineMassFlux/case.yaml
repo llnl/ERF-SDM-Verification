@@ -1,0 +1,30 @@
+layer: 2
+description: 1D kinematic warm-rain column (Shipway and Hill 2012) against the baseline ensemble
+processes: [condensation, evaporation, coalescence, sedimentation]
+stochastic: true
+inputs: inputs
+members: {baseline: 50, test: 5, rerun: 10}
+members_per_job: 1
+resources:
+  dane: {nodes: 1, ranks: 1, walltime: "02:00:00"}
+  matrix: {nodes: 1, ranks: 1, walltime: "00:30:00"}
+  tuolumne: {nodes: 1, ranks: 1, walltime: "00:30:00"}
+sweep:
+  cond: ""
+  coal: "stop_time=3600.0 erf.nudging_t=false super_droplets_moisture.include_coalescence=true
+         super_droplets_moisture.advect_with_gravity=true"
+metrics:
+  - {name: cwp_cond, kind: series, test: ensemble, coordinate: t_cond, label: "cloud water path, condensation (mm)"}
+  - {name: qc_cond_600, kind: profile, test: ensemble, coordinate: z,
+     label: "cloud water at 600 s, condensation (g/kg)"}
+  - {name: radius_cond_600, kind: profile, test: ensemble, coordinate: z,
+     label: "mean super-droplet radius at 600 s, condensation (um)"}
+  - {name: cwp_coal, kind: series, test: ensemble, coordinate: t_coal, label: "cloud water path, coalescence (mm)"}
+  - {name: rwp_coal, kind: series, test: ensemble, coordinate: t_coal, label: "rain water path, coalescence (mm)"}
+  - {name: qc_coal_600, kind: profile, test: ensemble, coordinate: z,
+     label: "cloud water at 600 s, coalescence (g/kg)"}
+  - {name: qr_coal_mean, kind: profile, test: ensemble, coordinate: z,
+     label: "time-mean rain water, coalescence (g/kg)"}
+  - {name: number_coal_1200, kind: profile, test: ensemble, coordinate: z,
+     label: "droplet number at 1200 s, coalescence (cm-3)"}
+  - {name: precip_coal, kind: scalar, test: ensemble, label: "surface precipitation at 3600 s, coalescence (mm)"}

@@ -1,0 +1,70 @@
+# 1D kinematic column: a half-sine mass flux of 600 s lifts moist air; this deck is the
+# condensation-only point, and the sweep of case.yaml adds coalescence and sedimentation.
+erf.prob_name                  = "SinusoidalMassFlux"   # mass flux rho w = 2 sin(pi t / 600) for t < 600 s
+max_step                       = 1000000
+stop_time                      = 1200.0
+amrex.fpe_trap_invalid         = 1
+fabarray.mfiter_tile_size      = 1024 1024 1024
+
+geometry.prob_lo               = 0.0 0.0 0.0
+geometry.prob_hi               = 400.0 400.0 2975.0       # the sounding reaches higher, to 3260 m
+amr.n_cell                     = 4 4 50
+geometry.is_periodic           = 1 1 0
+zlo.type                       = "Outflow"
+zhi.type                       = "Outflow"
+amr.max_level                  = 0
+
+erf.fixed_dt                   = 0.25
+erf.fixed_fast_dt              = 0.25
+
+erf.sum_interval               = -1
+erf.v                          = 0
+amr.v                          = 0
+erf.check_int                  = -1
+erf.plot_file_1                = plt
+erf.plot_int_1                 = 240                      # every 60 s
+erf.plot_vars_1                = density qc qrain rain_accum super_droplets_moisture_radius super_droplets_moisture_number_density
+particles.disable_plt          = true
+
+erf.use_gravity                = true
+erf.use_coriolis               = false
+erf.dycore_horiz_adv_type      = Upwind_3rd
+erf.dycore_vert_adv_type       = Upwind_3rd
+erf.dryscal_horiz_adv_type     = Upwind_3rd
+erf.dryscal_vert_adv_type      = Upwind_3rd
+erf.moistscal_horiz_adv_type   = WENO5
+erf.moistscal_vert_adv_type    = WENO5
+erf.buoyancy_type              = 1
+erf.molec_diff_type            = "None"
+erf.les_type                   = "Smagorinsky"
+erf.Cs                         = 0.17
+erf.Pr_t                       = 0.33333333333333
+erf.Sc_t                       = 0.33333333333333
+
+erf.init_type                  = input_sounding
+erf.add_custom_w_subsidence    = true                     # the prescribed mass flux
+erf.nudging_from_input_sounding = true                    # theta and the (zero) winds, not qv
+erf.tau_nudging                = 0.2
+erf.nudging_t                  = true
+erf.nudging_q                  = false
+
+erf.moisture_model             = "SuperDroplets"
+super_droplets_moisture.include_cold_processes                  = false
+super_droplets_moisture.include_coalescence                     = false
+super_droplets_moisture.coalescence_kernel                      = "Halls"   # box: one cell
+super_droplets_moisture.mass_change_ventilation                 = true
+super_droplets_moisture.prescribed_advection                    = true      # particles rise at 2 sin(pi t / 600) / rho
+super_droplets_moisture.advect_with_gravity                     = false
+super_droplets_moisture.density_scaling                         = true
+super_droplets_moisture.dimensionality                          = "one_d_z"
+super_droplets_moisture.diagnostics_interval                    = -1
+super_droplets_moisture.distribution_type                       = "uniform"
+super_droplets_moisture.aerosols                                = NH42SO4
+super_droplets_moisture.num_initializations                     = 1
+super_droplets_moisture.initial_particles_per_cell              = 128
+super_droplets_moisture.initial_number_density                  = 5.0e7     # m^-3
+super_droplets_moisture.initial_aerosol_distribution_type_NH42SO4 = "radius_log_normal"
+super_droplets_moisture.initial_aerosol_mean_radius_NH42SO4     = 80.0e-9   # m
+super_droplets_moisture.initial_aerosol_min_radius_NH42SO4      = 1.0e-9    # m
+super_droplets_moisture.initial_aerosol_max_radius_NH42SO4      = 5.0e-6    # m
+super_droplets_moisture.initial_aerosol_std_radius_NH42SO4      = 0.146     # ln of the geometric std
