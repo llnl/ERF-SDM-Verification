@@ -28,7 +28,9 @@ layer-1 test that differs from its gold file is orange.
 The members of a case differ by the ERF random seed `erf.random_seed`. ERF seeds rank `r` of a
 run with `seed + r + 1`, so consecutive seeds would share random streams between ranks of
 different members. Member seeds are therefore spaced by 1000, more than the rank count of any
-run, and test members use seeds that no baseline member uses.
+run, and test members use seeds that no baseline member uses. Every member run also sets
+`erf.fix_random_seed=0`, since a fixed seed (as in the ERF regression decks) takes precedence
+over `erf.random_seed`.
 
 Each run job runs its members one after the other (`scripts/runMember.sh`), reduces each to an
 `.npz` file of metrics and deletes its run directory (`scripts/reduceMember.sh`). A case with `segments` larger than 1 runs each member

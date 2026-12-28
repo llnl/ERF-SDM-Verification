@@ -53,7 +53,7 @@ def test_tick_flow(site, case, monkeypatch):
   assert state.steps["run/toyCase"].state == "submitted"
   run_script = next(ticker.paths.jobs.glob("run.toyCase.*.sh")).read_text()
   assert run_script.count("scripts/runMember.sh") == 5
-  assert "erf.random_seed=501000" in run_script
+  assert "erf.fix_random_seed=0 erf.random_seed=501000" in run_script
   assert "scripts/reduceMember.sh" in run_script
 
 

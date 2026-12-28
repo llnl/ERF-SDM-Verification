@@ -49,7 +49,7 @@ def memberLines(ticker, case, member, segment=0, smoke=False):
   run_dir = paths.runs / case.name / tag
   chained = case.segments > 1 and not smoke
   log = results / (f"{tag}.s{segment}.log" if chained else f"{tag}.log")
-  options = [f"erf.random_seed={seed}", *case.erf_options.split(), *machine.erf_run_options.split()]
+  options = ["erf.fix_random_seed=0", f"erf.random_seed={seed}", *case.erf_options.split(), *machine.erf_run_options.split()]
   if smoke:
     options.append(f"max_step={case.smoke_steps}")
   run = command(
