@@ -10,6 +10,7 @@ its metrics; a crash or a NaN fails it (red), a missing log fails it grey.
 """
 
 import shlex
+from pathlib import Path
 
 from ..cycleState import GREY
 from ..logScan import scanLog
@@ -101,8 +102,9 @@ def memberLines(ticker, case, member, segment=0, smoke=False):
     parts = " ".join(shlex.quote(str(part)) for part in memberLogs(case, results, tag))
     lines.append(f"cat {parts} > {shlex.quote(str(results / f'{tag}.log'))}")
   keep = 1 if case.extra.get("keep_output", False) else 0
+  figures = [results / "figures"] if index == 0 and (Path(case.directory) / "plot.py").is_file() else []
   lines.append(
-    command("reduceMember.sh", case.directory, run_dir, results / f"{tag}.log", results / f"{tag}.npz", keep)
+    command("reduceMember.sh", case.directory, run_dir, results / f"{tag}.log", results / f"{tag}.npz", keep, *figures)
     + " || true"
   )
   return lines

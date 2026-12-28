@@ -10,7 +10,8 @@ Sphinx sources of the guide (MyST Markdown); `results/` receives the generated r
 | `installation.md` | requirements, environment variables, Python, periodic trigger |
 | `cycle.md` | steps of a cycle, members and seeds, files |
 | `acceptance.md` | acceptance tests, colours, baselines, performance |
-| `cases.md` | the cases |
+| `cases.md` | table of the cases, index of the case pages |
+| `cases/` | one page per case, with its figures |
 | `developer.md` | adding a case or a machine |
 | `_static/` | style sheet and the status script |
 | `results/` | generated results pages |

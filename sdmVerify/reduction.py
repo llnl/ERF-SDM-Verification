@@ -26,18 +26,27 @@ SDM_REGION_PREFIXES = ("SuperDroplet",)
 WORKFLOW_PREFIX = "_"
 
 
+def loadCaseModule(case_dir, name):
+  """! @brief A Python module of a case directory.
+  @param case_dir case directory
+  @param name module name (reduce or plot)
+  @return the module
+  """
+  path = Path(case_dir) / f"{name}.py"
+  if not path.is_file():
+    raise FileNotFoundError(f"{path}: the case has no {name}.py")
+  spec = importlib.util.spec_from_file_location(f"{name}_{Path(case_dir).name}", path)
+  module = importlib.util.module_from_spec(spec)
+  spec.loader.exec_module(module)
+  return module
+
+
 def loadReducer(case_dir):
   """! @brief The reduce function of a case.
   @param case_dir case directory
   @return the function reduce(run_dir, log_path)
   """
-  path = Path(case_dir) / "reduce.py"
-  if not path.is_file():
-    raise FileNotFoundError(f"{path}: the case has no reducer")
-  spec = importlib.util.spec_from_file_location(f"reducer_{Path(case_dir).name}", path)
-  module = importlib.util.module_from_spec(spec)
-  spec.loader.exec_module(module)
-  return module.reduce
+  return loadCaseModule(case_dir, "reduce").reduce
 
 
 def stepCount(log_path):

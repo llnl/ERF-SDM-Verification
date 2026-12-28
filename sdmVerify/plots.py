@@ -8,6 +8,7 @@ Spreads are semi-transparent bands.
 """
 
 import matplotlib
+import matplotlib.ticker
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -130,4 +131,91 @@ def plotHistory(values, labels, quantity, path):
   axes.plot(range(len(values)), values, color=BASELINE_COLOUR, marker="o")
   axes.set_xticks(range(len(values)), labels, rotation=45, ha="right")
   axes.set_ylabel(quantity)
+  save(figure, path)
+
+
+def drawEnsemble(axes, coordinate, values, colour, label, vertical):
+  """! @brief The mean of the members as a line and two standard deviations as a band.
+  @param axes matplotlib axes
+  @param coordinate coordinate of the points
+  @param values 2-d array (members, points)
+  @param colour colour of the line and the band
+  @param label legend label
+  @param vertical True to draw the coordinate on the vertical axis
+  """
+  mean = values.mean(axis=0)
+  sd = values.std(axis=0, ddof=1) if len(values) > 1 else np.zeros_like(mean)
+  if vertical:
+    axes.fill_betweenx(coordinate, mean - 2 * sd, mean + 2 * sd, color=colour, alpha=0.25, linewidth=0)
+    axes.plot(mean, coordinate, color=colour, linewidth=1.6, label=label)
+  else:
+    axes.fill_between(coordinate, mean - 2 * sd, mean + 2 * sd, color=colour, alpha=0.25, linewidth=0)
+    axes.plot(coordinate, mean, color=colour, linewidth=1.6, label=label)
+
+
+def drawReference(axes, coordinate, reference, half_width, vertical):
+  """! @brief A reference dashed in black and its tolerance dotted.
+  @param axes matplotlib axes
+  @param coordinate coordinate of the points
+  @param reference reference value or curve
+  @param half_width half-width of the tolerance band, or None
+  @param vertical True to draw the coordinate on the vertical axis
+  """
+  reference = np.broadcast_to(np.asarray(reference, dtype=float), coordinate.shape)
+  curves = [(reference, "--", "reference")]
+  if half_width:
+    curves += [(reference - half_width, ":", "tolerance"), (reference + half_width, ":", None)]
+  for values, style, label in curves:
+    xy = (values, coordinate) if vertical else (coordinate, values)
+    axes.plot(*xy, color=REFERENCE_COLOUR, linestyle=style, linewidth=1.0, label=label)
+
+
+def plotEnsembles(coordinate, ensembles, reference, half_width, label, coordinate_label, path, vertical, log_x):
+  """! @brief A curve quantity: one mean and band per ensemble, a reference and its tolerance.
+  @param coordinate coordinate of the points
+  @param ensembles list of (legend label, colour, 2-d array (members, points))
+  @param reference reference value or curve, or None
+  @param half_width half-width of the tolerance band, or None
+  @param label label of the quantity, with units
+  @param coordinate_label label of the coordinate, with units
+  @param path output file
+  @param vertical True to draw the coordinate on the vertical axis (profiles)
+  @param log_x True for a logarithmic coordinate axis
+  """
+  figure, axes = newAxes()
+  for name, colour, values in ensembles:
+    drawEnsemble(axes, coordinate, values, colour, name, vertical)
+  if reference is not None:
+    drawReference(axes, coordinate, reference, half_width, vertical)
+  if log_x:
+    (axes.set_yscale if vertical else axes.set_xscale)("log")
+  axes.set_xlabel(label if vertical else coordinate_label)
+  axes.set_ylabel(coordinate_label if vertical else label)
+  axes.legend(loc="best")
+  save(figure, path)
+
+
+def plotScalarEnsembles(ensembles, reference, half_width, label, path):
+  """! @brief A scalar quantity: the members of each ensemble as points over a two-sigma band.
+  @param ensembles list of (name, colour, 1-d array of values)
+  @param reference reference value, or None
+  @param half_width half-width of the tolerance band, or None
+  @param label label of the quantity, with units
+  @param path output file
+  """
+  figure, axes = newAxes()
+  rng = np.random.default_rng(0)
+  for i, (_, colour, values) in enumerate(ensembles):
+    mean = values.mean()
+    sd = values.std(ddof=1) if len(values) > 1 else 0.0
+    axes.fill_between([i - 0.3, i + 0.3], mean - 2 * sd, mean + 2 * sd, color=colour, alpha=0.25, linewidth=0)
+    axes.plot([i - 0.3, i + 0.3], [mean, mean], color=colour, linewidth=1.6)
+    axes.scatter(i + rng.uniform(-0.15, 0.15, len(values)), values, s=14, color=colour)
+  if reference is not None:
+    drawReference(axes, np.array([-0.6, len(ensembles) - 0.4]), float(reference), half_width, False)
+    axes.legend(loc="best")
+  axes.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+  axes.set_xticks(range(len(ensembles)), [name for name, _, _ in ensembles])
+  axes.set_xlim(-0.6, len(ensembles) - 0.4)
+  axes.set_ylabel(label)
   save(figure, path)

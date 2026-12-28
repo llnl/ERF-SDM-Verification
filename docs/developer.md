@@ -35,8 +35,18 @@
    two) and, for a quantity whose natural reference is zero, `scale` ([acceptance](acceptance.md)).
 3. Write `reduce.py` with `reduce(run_dir, log_path)` (run directory and screen output of the run),
    which returns a dictionary from metric name (and coordinate name) to a NumPy array.
-   `sdmVerify.reduction` has readers for plotfiles, tables, spectra and input decks.
-4. Add the case to `docs/cases.md` and to the table of the layer's `README.md`.
+   `sdmVerify.reduction` has readers for plotfiles, tables, spectra and input decks. Besides the
+   metrics, it may return physical quantities for the case page (the quantity behind a deviation
+   metric and its reference curve), which the `figures` list of `case.yaml` plots
+   (`sdmVerify/caseFigures.py` gives the format).
+4. Optionally write `plot.py` with `figures(run_dir, log_path, out_dir)`, which draws the
+   pictures that need the plotfiles (a time-height plot, a slice, an animation) for the first
+   member of every cycle and returns a list of (file name, caption).
+5. Add the case to the table of `docs/cases.md` and to its toctree, write its page
+   `docs/cases/{case}.md`, and add it to the table of the layer's `README.md`.
+6. After a cycle has run the case, `sdmverify figures --case {case}` writes its figures and their
+   figure blocks; copy them to `docs/cases/figures/` and include `figures/{case}.md` in the
+   page under "Figures".
 
 ## A machine
 

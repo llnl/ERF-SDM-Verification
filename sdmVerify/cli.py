@@ -9,6 +9,8 @@ Commands:
 - tick: advance the active cycle on this machine (--no-submit writes the job scripts only).
 - status: the state of every step of the active cycle.
 - reduce: reduce one run to its metrics (called inside the run jobs).
+- plot: run plot.py of a case on one run (called inside the run jobs for the first member).
+- figures: write the figures of a case page from the members of a cycle.
 - report: write status.json and the results pages of a cycle.
 - baseline save: store the members of a baseline cycle as a new epoch (not signed off).
 - gold save: copy the plotfiles of the clean layer-1 tests of the active cycle into a new gold set.
@@ -20,6 +22,7 @@ from pathlib import Path
 
 from . import __version__
 from .baselines import saveEpoch
+from .caseFigures import writeCaseFigures, writePlotfileFigures
 from .config import REPO_ROOT, SITE_VARIABLES, ConfigError, currentMachine, loadCases, loadSite, machineNames
 from .cycleState import MachineState, TickLock, currentCycle, cyclesDir
 from .goldFiles import saveGoldFiles
@@ -131,6 +134,27 @@ def commandReduce(args):
   reduceRun(args.case_dir, args.run_dir, args.log, args.out)
 
 
+def commandPlot(args):
+  """! @brief Make the plotfile figures of one run.
+  @param args parsed arguments
+  """
+  writePlotfileFigures(args.case_dir, args.run_dir, args.log, args.out)
+
+
+def commandFigures(args):
+  """! @brief Write the figures of a case page.
+  @param args parsed arguments
+  """
+  site = loadSite()
+  cycle_id = args.cycle or currentCycle(site.results_dir)
+  cases = {c.name: c for c in loadCases()}
+  if args.case not in cases:
+    raise ConfigError(f"no case {args.case}")
+  out = Path(args.out) if args.out else site.results_dir / "caseFigures"
+  written = writeCaseFigures(cases[args.case], site.results_dir, cycle_id, out)
+  print(f"{args.case}: {len(written)} files in {out}")
+
+
 def commandReport(args):
   """! @brief Write the results of a cycle.
   @param args parsed arguments
@@ -192,6 +216,19 @@ def parser():
   reduce.add_argument("--log", required=True)
   reduce.add_argument("--out", required=True)
   reduce.set_defaults(func=commandReduce)
+  plot = sub.add_parser("plot", help="plotfile figures of one run (inside a job)")
+  plot.add_argument("--case-dir", required=True)
+  plot.add_argument("--run-dir", required=True)
+  plot.add_argument("--log", required=True)
+  plot.add_argument("--out", required=True)
+  plot.set_defaults(func=commandPlot)
+
+  figures = sub.add_parser("figures", help="figures of a case page from the members of a cycle")
+  figures.add_argument("--case", required=True, help="case name")
+  figures.add_argument("--cycle", help="cycle id (default: the active cycle)")
+  figures.add_argument("--out", help="output directory (default: $ERF_SDM_VERIF_PATH/caseFigures)")
+  figures.set_defaults(func=commandFigures)
+
   report = sub.add_parser("report", help="status.json and results pages")
   report.add_argument("--cycle", help="cycle id (default: the active cycle)")
   report.add_argument("--out", help="output directory (default: docs/results)")
