@@ -1,0 +1,36 @@
+layer: 2
+description: Ice aggregation by differential sedimentation in a well-mixed box against the baseline ensemble
+processes: [aggregation, fall speed]
+stochastic: true
+inputs: inputs
+members: {baseline: 50, test: 5, rerun: 10}
+members_per_job: 2
+resources:
+  dane: {nodes: 1, ranks: 1, walltime: "01:00:00"}
+  matrix: {nodes: 1, ranks: 1, walltime: "01:00:00"}
+  tuolumne: {nodes: 1, ranks: 1, walltime: "01:00:00"}
+sweep:
+  fast: "stop_time=15000.0"
+  slow: "max_step=30000 stop_time=300000.0 erf.fixed_dt=10.0 erf.plot_int_1=30000
+    super_droplets_moisture.diagnostics_interval=10000
+    super_droplets_moisture.initial_species_mean_mass_ice=5.0e-11
+    super_droplets_moisture.initial_number_density=2.0e5"
+metrics:
+  - {name: g_fast_2000, kind: spectrum, test: ensemble, coordinate: radius_um,
+     label: "fast: ice g(ln R) at 2000 s (g m-3)"}
+  - {name: g_fast_5000, kind: spectrum, test: ensemble, coordinate: radius_um,
+     label: "fast: ice g(ln R) at 5000 s (g m-3)"}
+  - {name: g_fast_15000, kind: spectrum, test: ensemble, coordinate: radius_um,
+     label: "fast: ice g(ln R) at 15000 s (g m-3)"}
+  - {name: number_ratio_fast_5000, kind: scalar, test: ensemble, label: "fast: N(5000 s) / N(0)"}
+  - {name: mass_ratio_fast_15000, kind: scalar, test: invariant, tolerance: 1.0e-9, reference: 1.0,
+     label: "fast: ice mass (15000 s) / (0)"}
+  - {name: g_slow_100000, kind: spectrum, test: ensemble, coordinate: radius_um,
+     label: "slow: ice g(ln R) at 1e5 s (g m-3)"}
+  - {name: g_slow_200000, kind: spectrum, test: ensemble, coordinate: radius_um,
+     label: "slow: ice g(ln R) at 2e5 s (g m-3)"}
+  - {name: g_slow_300000, kind: spectrum, test: ensemble, coordinate: radius_um,
+     label: "slow: ice g(ln R) at 3e5 s (g m-3)"}
+  - {name: number_ratio_slow_300000, kind: scalar, test: ensemble, label: "slow: N(3e5 s) / N(0)"}
+  - {name: mass_ratio_slow_300000, kind: scalar, test: invariant, tolerance: 1.0e-9, reference: 1.0,
+     label: "slow: ice mass (3e5 s) / (0)"}

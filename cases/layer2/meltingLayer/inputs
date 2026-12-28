@@ -1,0 +1,59 @@
+# Column warming downward from 0 C at its top: low-density ice flakes injected at the top fall and
+# melt; the environment is frozen (kinematic mode). The sweep sets the sounding and the flake mass.
+erf.prob_name                  = "melting layer"
+max_step                       = 1000000
+stop_time                      = 1500.0
+amrex.fpe_trap_invalid         = 1
+fabarray.mfiter_tile_size      = 1024 1024 1024
+
+geometry.prob_lo               = 0.0 0.0 0.0
+geometry.prob_hi               = 80.0 80.0 800.0
+amr.n_cell                     = 4 4 80
+geometry.is_periodic           = 1 1 0
+zlo.type                       = "SlipWall"
+zhi.type                       = "SlipWall"
+
+erf.fixed_dt                   = 0.5
+erf.init_type                  = input_sounding
+erf.input_sounding_file        = sounding_RH100_L06
+erf.use_gravity                = true
+erf.buoyancy_type              = 2
+erf.moisture_model             = "SuperDroplets"
+erf.les_type                   = "None"
+erf.pbl_type                   = "None"
+amr.max_level                  = 0
+erf.sum_interval               = -1
+erf.v                          = 0
+amr.v                          = 0
+erf.check_int                  = -1
+erf.plot_file_1                = plt
+erf.plot_int_1                 = 3000             # the last one holds the steady profile
+erf.plot_vars_1                = density temp pressure qv
+particles.disable_plt          = false            # super-droplet attributes for the melted fraction
+
+super_droplets_moisture.kinematic_mode                          = true
+super_droplets_moisture.diagnostics_interval                    = -1
+super_droplets_moisture.include_phase_change                    = true
+super_droplets_moisture.include_coalescence                     = false
+super_droplets_moisture.advect_with_flow                        = true
+super_droplets_moisture.advect_with_gravity                     = true
+super_droplets_moisture.prescribed_advection                    = false
+super_droplets_moisture.density_scaling                         = false
+super_droplets_moisture.aerosols                                = NaCl
+super_droplets_moisture.num_initializations                     = 0                  # injection only
+
+super_droplets_moisture.num_injections                          = 1
+super_droplets_moisture.injection.distribution_type             = "uniform"
+super_droplets_moisture.injection.multiplicity_type             = "constant"
+super_droplets_moisture.injection.domain_velocity               = 0.0 0.0 0.0
+super_droplets_moisture.injection.particle_box_lo               = 0.0 0.0 790.0
+super_droplets_moisture.injection.particle_box_hi               = 80.0 80.0 800.0    # top layer of cells
+super_droplets_moisture.injection.rate                          = 5.0e1              # m^-3 s^-1
+super_droplets_moisture.injection.particles_per_cell            = 1
+super_droplets_moisture.injection.ice_apparent_density          = 20.0               # kg m^-3 (snowflake)
+super_droplets_moisture.injection.species_distribution_type_ice = "mass_constant"
+super_droplets_moisture.injection.species_mean_mass_ice         = 1.047198e-05       # kg (D = 10 mm)
+super_droplets_moisture.injection.species_distribution_type_H2O = "mass_constant"
+super_droplets_moisture.injection.species_mean_mass_H2O         = 0.0
+super_droplets_moisture.injection.aerosol_distribution_type_NaCl= "mass_constant"
+super_droplets_moisture.injection.aerosol_mean_mass_NaCl        = 1.0e-19            # kg

@@ -16,3 +16,5 @@ ensemble of the machine (`ensemble` tests), using many independent cells per run
 | `freezingShaft/` | immersion freezing of droplets rising through a cooling column against the INAS curve |
 | `rimingShaft/` | riming of ice spheres falling through supercooled droplets against continuous collection |
 | `sineMassFlux/` | 1D kinematic warm-rain column against the baseline ensemble |
+| `iceAggregationBox/` | ice aggregation in a well-mixed box, fast and slow regimes, against the baseline ensemble |
+| `meltingLayer/` | snowflakes melting in a warming layer against the melt-rate equation |

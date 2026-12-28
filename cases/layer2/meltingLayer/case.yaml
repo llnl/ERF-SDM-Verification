@@ -1,0 +1,30 @@
+layer: 2
+description: Melting of snowflakes falling through a warming layer against the melt-rate equation
+processes: [melting, sedimentation]
+stochastic: false
+inputs: inputs
+members: {baseline: 1, test: 1}
+resources:
+  dane: {nodes: 1, ranks: 1, walltime: "00:30:00"}
+  matrix: {nodes: 1, ranks: 1, walltime: "00:30:00"}
+  tuolumne: {nodes: 1, ranks: 1, walltime: "00:30:00"}
+sweep:
+  D10_RH100_L10: "erf.input_sounding_file=sounding_RH100_L10 super_droplets_moisture.injection.species_mean_mass_ice=1.047198e-05"
+  D5_RH100_L10: "erf.input_sounding_file=sounding_RH100_L10 super_droplets_moisture.injection.species_mean_mass_ice=1.308997e-06"
+  D5_RH100_L06: "erf.input_sounding_file=sounding_RH100_L06 super_droplets_moisture.injection.species_mean_mass_ice=1.308997e-06"
+  D10_RH100_L06: "erf.input_sounding_file=sounding_RH100_L06 super_droplets_moisture.injection.species_mean_mass_ice=1.047198e-05"
+  D10_RH95_L06: "erf.input_sounding_file=sounding_RH95_L06 super_droplets_moisture.injection.species_mean_mass_ice=1.047198e-05"
+  D10_RH90_L06: "erf.input_sounding_file=sounding_RH90_L06 super_droplets_moisture.injection.species_mean_mass_ice=1.047198e-05"
+metrics:
+  - {name: ice_fraction_minus_ode_D10_RH100_L10, kind: series, test: reference, tolerance: 0.01, reference: 0.0, scale: 1.0,
+     coordinate: depth_D10_RH100_L10, label: "ice mass fraction - melt equation, 10 mm, RH 100 %, 1.0 K/100 m"}
+  - {name: ice_fraction_minus_ode_D5_RH100_L10, kind: series, test: reference, tolerance: 0.01, reference: 0.0, scale: 1.0,
+     coordinate: depth_D5_RH100_L10, label: "ice mass fraction - melt equation, 5 mm, RH 100 %, 1.0 K/100 m"}
+  - {name: ice_fraction_minus_ode_D5_RH100_L06, kind: series, test: reference, tolerance: 0.01, reference: 0.0, scale: 1.0,
+     coordinate: depth_D5_RH100_L06, label: "ice mass fraction - melt equation, 5 mm, RH 100 %, 0.6 K/100 m"}
+  - {name: ice_fraction_minus_ode_D10_RH100_L06, kind: series, test: reference, tolerance: 0.01, reference: 0.0, scale: 1.0,
+     coordinate: depth_D10_RH100_L06, label: "ice mass fraction - melt equation, 10 mm, RH 100 %, 0.6 K/100 m"}
+  - {name: ice_fraction_minus_ode_D10_RH95_L06, kind: series, test: reference, tolerance: 0.01, reference: 0.0, scale: 1.0,
+     coordinate: depth_D10_RH95_L06, label: "ice mass fraction - melt equation, 10 mm, RH 95 %, 0.6 K/100 m"}
+  - {name: ice_fraction_minus_ode_D10_RH90_L06, kind: series, test: reference, tolerance: 0.01, reference: 0.0, scale: 1.0,
+     coordinate: depth_D10_RH90_L06, label: "ice mass fraction - melt equation, 10 mm, RH 90 %, 0.6 K/100 m"}
