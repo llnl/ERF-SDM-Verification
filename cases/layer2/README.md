@@ -12,3 +12,4 @@ ensemble of the machine (`ensemble` tests), using many independent cells per run
 | `meltingBox/` | gradual melting against the melt-rate equation |
 | `ventilationFactor/` | ventilation factor of evaporating drops against its fit formula |
 | `freezingBox/` | immersion freezing against the INAS curve |
+| `sublimationShaft/` | sublimation of falling ice spheres against the diffusion equation |

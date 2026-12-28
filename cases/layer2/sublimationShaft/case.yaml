@@ -1,0 +1,21 @@
+layer: 2
+description: Sublimation of ice spheres falling through a subsaturated column against the diffusion equation
+processes: [deposition, sublimation, sedimentation]
+stochastic: false
+inputs: inputs
+members: {baseline: 1, test: 1}
+resources:
+  dane: {nodes: 1, ranks: 1, walltime: "00:30:00"}
+  matrix: {nodes: 1, ranks: 1, walltime: "00:30:00"}
+  tuolumne: {nodes: 1, ranks: 1, walltime: "00:30:00"}
+sweep:
+  RH75: "erf.input_sounding_file=sounding_RH75"
+  RH82: "erf.input_sounding_file=sounding_RH82"
+  RH90: "erf.input_sounding_file=sounding_RH90"
+metrics:
+  - {name: ice_fraction_minus_ode_RH75, kind: series, test: reference, tolerance: 0.01, reference: 0.0, scale: 1.0,
+     coordinate: z_RH75, label: "ice mass fraction - diffusion equation, RH_i 75 %"}
+  - {name: ice_fraction_minus_ode_RH82, kind: series, test: reference, tolerance: 0.01, reference: 0.0, scale: 1.0,
+     coordinate: z_RH82, label: "ice mass fraction - diffusion equation, RH_i 82 %"}
+  - {name: ice_fraction_minus_ode_RH90, kind: series, test: reference, tolerance: 0.01, reference: 0.0, scale: 1.0,
+     coordinate: z_RH90, label: "ice mass fraction - diffusion equation, RH_i 90 %"}
