@@ -1,0 +1,18 @@
+layer: 2
+description: Gradual melting of ice super-droplets in a warm dry box against the melt-rate equation (Seifert and Beheng 2006)
+processes: [melting]
+stochastic: false
+inputs: inputs
+members: {baseline: 1, test: 1}
+resources:
+  dane: {nodes: 1, ranks: 1, walltime: "00:10:00"}
+  matrix: {nodes: 1, ranks: 1, walltime: "00:10:00"}
+  tuolumne: {nodes: 1, ranks: 1, walltime: "00:10:00"}
+metrics:
+  - {name: ice_mass_vs_theory, kind: series, test: reference, tolerance: 0.02, reference: 1.0, coordinate: time_ms,
+     label: "ice mass / melt-rate equation"}
+  - {name: melt_time_vs_theory, kind: scalar, test: reference, tolerance: 0.05, reference: 1.0,
+     label: "melt time / melt-rate equation"}
+  - {name: total_mass_ratio, kind: series, test: invariant, tolerance: 1.0e-6, reference: 1.0,
+     label: "(ice + liquid) / initial ice mass during melting"}
+  - {name: box_temperature_c, kind: scalar, test: baseline, tolerance: 1.0e-6, label: "box temperature (C)"}

@@ -6,6 +6,7 @@
 | 2 | `coalescenceGolovin` | coalescence (Golovin kernel) | Golovin (1963) analytic solution; baseline ensemble |
 | 2 | `coalescenceHall` | coalescence (Hall kernel), fall speed | baseline ensemble |
 | 2 | `coalescenceLong` | coalescence (Long kernel), fall speed | baseline ensemble |
+| 2 | `meltingBox` | melting | melt-rate equation (Seifert and Beheng 2006) |
 
 GPU builds of ERF leave out the collision tests of the test suite, so on GPUs coalescence,
 aggregation and riming are verified by the layer-2 cases only.

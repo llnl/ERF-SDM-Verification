@@ -244,3 +244,23 @@ def coalescenceBoxMetrics(run_dir, steps, radius_um, name="super_droplets_moistu
     metrics[f"number_ratio_{time}"] = np.array(number / number0)
     metrics[f"mass_ratio_{time}"] = np.array(mass / mass0)
   return metrics
+
+
+def diagnosticSeries(log_path, label, column=2):
+  """! @brief One column of a per-step SDM diagnostic line, in the order printed.
+
+  The SDM diagnostics print lines "{label}: min, max, avg" (for example "ice", "H2O",
+  "terminal velocity [m/s]") at every diagnostics interval.
+  @param log_path screen output of the run
+  @param label text before the colon, without the indentation
+  @param column 0 for the minimum, 1 for the maximum, 2 for the mean
+  @return array, one value per print
+  """
+  values = []
+  prefix = f"{label}:"
+  with Path(log_path).open(errors="replace") as handle:
+    for line in handle:
+      text = line.strip()
+      if text.startswith(prefix):
+        values.append(float(text[len(prefix) :].split(",")[column]))
+  return np.array(values)
