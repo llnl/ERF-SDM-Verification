@@ -12,7 +12,7 @@ sweep:
   SDA01: "stop_time=54000.0"
   SDA10: "stop_time=69000.0 super_droplets_moisture.ice_aggregation_efficiency=1.0"
 resources:
-  dane: {nodes: 1, ranks: 8, walltime: "24:00:00"}
+  dane: {nodes: 1, ranks: 32, walltime: "24:00:00", erf_options: "amr.max_grid_size_x=4 amr.max_grid_size_y=4 amr.max_grid_size_z=8"}
   matrix: {nodes: 1, ranks: 1, walltime: "06:00:00"}
   tuolumne: {nodes: 1, ranks: 1, walltime: "20:00:00"}
 metrics:
