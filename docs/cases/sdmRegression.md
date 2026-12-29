@@ -1,10 +1,11 @@
-# Regression tests: the ERF test suite
+# Overview of the ERF test suite
 
 Case `sdmRegression` (`cases/layer1/sdmRegression`).
 
 Layer 1: the SDM tests of the ERF test suite on each machine, with the ERF build of the cycle.
 The case verifies that the process routines and short runs reproduce their reference values and
-the gold files of the machine.
+the gold files of the machine. The [group pages](regressionTests.md) list the tests, with a page per
+regression test and per group of unit tests.
 
 ## Physics
 
@@ -58,6 +59,20 @@ the gold files of the machine.
   unit test makes the step red, but layers 2 and 3 still run: a unit test exercises one function,
   and the layer-2 cases test the processes themselves.
 - Orange tests do not stop the cycle.
+
+## Curves of the unit tests
+
+Three unit tests write curves when the layer-1 job sets their variables (`ctest_environment` in
+`case.yaml`); otherwise they are skipped:
+
+| Test | Variables | Curves | Page |
+|---|---|---|---|
+| `IceDepositionScalar.DumpCurvesForPlotting` | `ERF_ICEDEP_CURVES` | mass, semi-axes, aspect ratio and apparent density of a single crystal grown for 10 min at water saturation, from -23 C to -3 C, against Takahashi et al. (1991) | [Ice deposition](sdmRegression/unitIceDeposition.md) |
+| `TerminalVelocityScalar.DumpCurvesForPlotting` | `ERF_TV_CURVES` | fall speed of drops and ice habits against maximum dimension, against Böhm (1989) and Stokes' law | [Terminal velocity](sdmRegression/unitTerminalVelocity.md) |
+| `TerminalVelocityScalar.EvalFromCsv` | `ERF_TV_EVAL_IN`, `ERF_TV_EVAL_OUT` | fall speed of two melting particles of equal mass against melt fraction (`meltingFallSpeedInput.csv`) | [Terminal velocity](sdmRegression/unitTerminalVelocity.md) |
+
+The pages show the curves of one machine and the largest relative difference of the other
+machines from it.
 
 ## Members and cost
 

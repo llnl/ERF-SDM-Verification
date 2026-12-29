@@ -15,7 +15,15 @@ myst_enable_extensions = ["dollarmath", "amsmath", "html_image"]
 source_suffix = {".md": "markdown"}
 
 ## Files that are not pages.
-exclude_patterns = ["_build", "README.md", "**/README.md", "cases/figures/*.md", "results/summary.md"]
+exclude_patterns = [
+  "_build",
+  "README.md",
+  "**/README.md",
+  "cases/figures/*.md",
+  "results/summary.md",
+  "cases/sdmRegression/summary.md",
+  "cases/sdmRegression/toc.md",
+]
 
 ## Theme.
 html_theme = "sphinx_rtd_theme"
@@ -30,4 +38,4 @@ html_css_files = ["custom.css"]
 html_js_files = ["status.js"]
 
 ## Complete navigation column on every page.
-html_theme_options = {"collapse_navigation": False, "navigation_depth": 3}
+html_theme_options = {"collapse_navigation": False, "navigation_depth": 5}

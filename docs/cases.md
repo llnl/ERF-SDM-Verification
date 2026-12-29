@@ -5,7 +5,7 @@ of its members. The figures show the ensembles of the machines, not a test again
 
 | Group | Layer | Case | Processes | Compared with |
 |---|---|---|---|---|
-| [Regression tests](cases/regressionTests.md) | 1 | [`sdmRegression`](cases/sdmRegression.md) | all SDM processes in the ERF test suite | gold files of each machine |
+| [ERF test suite](cases/regressionTests.md) | 1 | [`sdmRegression`](cases/sdmRegression.md) | all SDM processes in the ERF test suite | gold files of each machine; laboratory data for deposition and fall speed |
 | [Coalescence](cases/coalescence.md) | 2 | [`coalescenceGolovin`](cases/coalescenceGolovin.md) | coalescence (Golovin kernel) | Golovin (1963) analytic solution; baseline ensemble |
 | [Coalescence](cases/coalescence.md) | 2 | [`coalescenceHall`](cases/coalescenceHall.md) | coalescence (Hall kernel), fall speed | baseline ensemble |
 | [Coalescence](cases/coalescence.md) | 2 | [`coalescenceLong`](cases/coalescenceLong.md) | coalescence (Long kernel), fall speed | baseline ensemble |
@@ -25,7 +25,7 @@ aggregation and riming are verified by the layer-2 cases only.
 ```{toctree}
 :hidden:
 
-Regression tests <cases/regressionTests>
+ERF test suite <cases/regressionTests>
 Coalescence <cases/coalescence>
 Condensation and evaporation <cases/condensation>
 Freezing <cases/freezing>
