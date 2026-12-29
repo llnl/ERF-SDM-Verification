@@ -20,8 +20,11 @@ only when a regression test crashes; a failed unit test makes it red but done); 
 runs wait for their smoke run and for every layer-2 run. A step whose dependency failed is
 skipped and shown grey. After a fix (a module, a machine file), `sdmverify cycle retry <step>`
 makes a failed or skipped step pending again on the machine, with the steps it skipped, and the
-next tick submits it. With `--redo`, a done step is redone too, with every step after it (for
-example the build after a change of the CTest launcher in the machine file). `sdmverify cycle cancel <step>` cancels
+next tick submits it. With `--keep-points`, a run step of a case with `split_sweep` keeps the points
+of each member that ran cleanly and whose run directories are still there (a member whose
+reduction failed keeps its run directory); use it only when the deck of those points has not
+changed. With `--redo`, a done step is redone too, with every step after it (for example the build
+after a change of the CTest launcher in the machine file). `sdmverify cycle cancel <step>` cancels
 the jobs of a submitted step and marks it failed, for a step whose jobs run an outdated deck; a
 `retry` then submits it again.
 

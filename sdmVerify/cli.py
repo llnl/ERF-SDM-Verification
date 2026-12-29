@@ -104,7 +104,7 @@ def commandCycleRetry(args):
     if not lock.acquired:
       raise SystemExit(f"a tick holds the lock of {machine.name}; try again after it")
     state = MachineState(cyclesDir(site.results_dir) / cycle_id, machine.name)
-    reset = state.retry(args.step, redo=args.redo)
+    reset = state.retry(args.step, redo=args.redo, keep_points=args.keep_points)
     state.save()
   print(f"{machine.name}: pending again: {', '.join(reset)}")
 
@@ -232,7 +232,11 @@ def parser():
   cancel.set_defaults(func=commandCycleCancel)
   retry = cycle.add_parser("retry", help="make a failed or skipped step pending again on this machine")
   retry.add_argument("step", help="step id, for example build")
-  retry.add_argument("--redo", action="store_true", help="also redo a done step and every step after it")
+  retry_mode = retry.add_mutually_exclusive_group()
+  retry_mode.add_argument("--redo", action="store_true", help="also redo a done step and every step after it")
+  retry_mode.add_argument(
+    "--keep-points", action="store_true", help="keep the sweep points that ran cleanly (split_sweep run steps)"
+  )
   retry.set_defaults(func=commandCycleRetry)
   tick = sub.add_parser("tick", help="advance the active cycle on this machine")
   tick.add_argument("--no-submit", action="store_true", help="write job scripts without submitting")

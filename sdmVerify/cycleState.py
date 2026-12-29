@@ -157,15 +157,18 @@ class MachineState:
           changed = True
     return skipped
 
-  def retry(self, step_id, redo=False):
+  def retry(self, step_id, redo=False, keep_points=False):
     """! @brief Make a failed or skipped step pending again, with the steps it had skipped.
 
     The step loses its jobs and step-specific data and keeps its attempt count; each step that
     was skipped because of it, directly or through other skipped steps, becomes pending too.
+    With keep_points the step's data marks it resumed, so that a run step keeps the sweep points that
+    ran cleanly.
     With redo, a done step may be retried as well, and every step that depends on it, directly or
     not, becomes pending whatever its state (after a fix that changes what the step produced).
     @param step_id id of the step
     @param redo True to also retry a done step and everything after it
+    @param keep_points True to keep the sweep points of a split_sweep run step that ran cleanly
     @return ids of the steps made pending
     """
     step = self.steps.get(step_id)
@@ -188,7 +191,7 @@ class MachineState:
       raise ValueError(f"{self.machine}: {', '.join(running)} still running; wait for the jobs or cancel them")
     for name in reset:
       target = self.steps[name]
-      target.jobs, target.data = [], {}
+      target.jobs, target.data = [], ({"resume": True} if name == step_id and keep_points else {})
       target.setState("pending", GREY, "retried")
     return reset
 

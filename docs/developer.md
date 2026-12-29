@@ -33,7 +33,11 @@
    directory and screen output of each point. With `split_sweep: true` each point of a member
    runs as its own job, all at once, for points too long to share one job, and a one-node job
    that starts when they have all ended reduces the member (`reduce_walltime` under the machine,
-   default 1 h). A case with a sweep has one segment. A metric with
+   default 1 h). Under the machine, `point_walltime` maps a point to its own walltime, and
+   `point_segments` maps a point that needs more than one job to a count of chained jobs; such a
+   point writes a checkpoint every `checkpoint_interval` steps (default 1000), and each later job
+   restarts from the newest checkpoint that the job before finished writing. A case with a sweep
+   has one segment. A metric with
    a `reference`, `invariant` or `baseline` test also gives `tolerance`, `reference` (the first
    two) and, for a quantity whose natural reference is zero, `scale` ([acceptance](acceptance.md)).
 3. Write `reduce.py` with `reduce(run_dir, log_path)` (run directory and screen output of the run),

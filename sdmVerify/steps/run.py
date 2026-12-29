@@ -4,11 +4,15 @@
 Each job runs its members one after the other (scripts/runMember.sh), reduces each to an .npz
 file of metrics and deletes its run directory (scripts/reduceMember.sh). A case with a sweep and
 split_sweep true runs each point of a member as its own job, all at once, and a one-node job
-that starts when they have all ended reduces the member. A case with segments
-larger than 1 runs each member as a chain of jobs; each later segment restarts from the newest
-checkpoint, and the last one reduces. Each segment starts when the one before ends in any state,
-since a segment normally ends at its time limit. The step is done when every member ran clean and wrote
-its metrics; a crash or a NaN fails it (red), a missing log fails it grey.
+that starts when they have all ended reduces the member. A point longer than one job runs as a
+chain of point_segments jobs, each with its own point_walltime, that write checkpoints every
+checkpoint_interval steps (all three under the machine in resources). A case with segments
+larger than 1 runs each member as a chain of jobs, and the last one reduces. A later segment
+restarts from the newest checkpoint that the segment before finished writing; it starts when that
+segment ends in any state, since a segment normally ends at its time limit. A step retried with
+--keep-points keeps the points that ran cleanly and whose run directories are still there (a failed
+reduction keeps the run directory). The step is done when every
+member ran clean and wrote its metrics; a crash or a NaN fails it (red), a missing log fails it grey.
 """
 
 import shlex
@@ -49,6 +53,51 @@ def memberLogs(case, results, tag):
   return [results / f"{tag}.log"]
 
 
+def pointSegments(ticker, case, point):
+  """! @brief Number of chained jobs of a sweep point of a split_sweep case on the machine (point_segments).
+  @param ticker Ticker
+  @param case Case
+  @param point name of the sweep point
+  @return segment count, 1 unless the machine's resources give more
+  """
+  if not case.extra.get("split_sweep", False):
+    return 1
+  return int(case.resources[ticker.machine.name].get("point_segments", {}).get(point, 1))
+
+
+def pointLogs(ticker, case, results, tag, point):
+  """! @brief The screen-output files of the segments of a sweep point, before they are joined into {tag}.{point}.log.
+  @param ticker Ticker
+  @param case Case
+  @param results results directory of the case
+  @param tag member tag
+  @param point name of the sweep point
+  @return list of Paths
+  """
+  segments = pointSegments(ticker, case, point)
+  if segments == 1:
+    return [results / f"{tag}.{point}.log"]
+  return [results / f"{tag}.{point}.s{k}.log" for k in range(segments)]
+
+
+def pointComplete(ticker, case, results, tag, point):
+  """! @brief Whether a sweep point of a member ran cleanly and its run directory is still there.
+
+  The logs of the point (its segment logs, for a point with segments) must hold no failure marker,
+  and one of them must be complete.
+  @param ticker Ticker
+  @param case Case
+  @param results results directory of the case
+  @param tag member tag
+  @param point name of the sweep point
+  @return True for a point that need not run again
+  """
+  if not (ticker.paths.runs / case.name / tag / point).is_dir():
+    return False
+  summaries = [scanLog(path) for path in pointLogs(ticker, case, results, tag, point) if path.is_file()]
+  return any(s.complete for s in summaries) and not any(s.failures for s in summaries)
+
+
 def memberLines(ticker, case, member, segment=0, smoke=False, points=None, reduce=True):
   """! @brief Job lines of one member, or of one segment or sweep point of a member.
   @param ticker Ticker
@@ -83,7 +132,16 @@ def memberLines(ticker, case, member, segment=0, smoke=False, points=None, reduc
     options.append(f"max_step={case.smoke_steps}")
   sweep = {} if smoke else case.extra.get("sweep") or {}
   chosen = sweep if points is None else {p: sweep[p] for p in points}
-  runs = [(run_dir / p, results / f"{tag}.{p}.log", str(o).split()) for p, o in chosen.items()] or [(run_dir, log, [])]
+  runs = []
+  for point, point_options in chosen.items():
+    point_options = str(point_options).split()
+    if pointSegments(ticker, case, point) > 1:
+      point_log = results / f"{tag}.{point}.s{segment}.log"
+      point_options.append(f"erf.check_int={int(resources.get('checkpoint_interval', 1000))}")
+    else:
+      point_log = results / f"{tag}.{point}.log"
+    runs.append((run_dir / point, point_log, point_options))
+  runs = runs or [(run_dir, log, [])]
   lines = []
   for point_dir, point_log, point_options in runs:
     run = command(
@@ -118,6 +176,12 @@ def reduceLines(ticker, case, index):
   results = paths.caseResults(case.name)
   run_dir = paths.runs / case.name / tag
   lines = []
+  for point in case.extra.get("sweep") or {}:
+    if pointSegments(ticker, case, point) > 1:
+      logs = pointLogs(ticker, case, results, tag, point)
+      parts = " ".join(shlex.quote(str(part)) for part in logs)
+      joined = shlex.quote(str(results / f"{tag}.{point}.log"))
+      lines.append(f"if [[ -f {shlex.quote(str(logs[0]))} ]]; then cat {parts} > {joined} || true; fi")
   if case.segments > 1 or case.extra.get("sweep"):
     parts = " ".join(shlex.quote(str(part)) for part in memberLogs(case, results, tag))
     lines.append(f"cat {parts} > {shlex.quote(str(results / f'{tag}.log'))}")
@@ -130,7 +194,7 @@ def reduceLines(ticker, case, index):
   return lines
 
 
-def job(ticker, case, lines, label, smoke=False, reduce_only=False):
+def job(ticker, case, lines, label, smoke=False, reduce_only=False, point=None):
   """! @brief A job of a case.
   @param ticker Ticker
   @param case Case
@@ -138,6 +202,7 @@ def job(ticker, case, lines, label, smoke=False, reduce_only=False):
   @param label label of the job in its name and output file
   @param smoke True for the smoke run
   @param reduce_only True for the one-node job that only reduces a member (reduce_walltime, default 1 h)
+  @param point sweep point that the job runs, whose point_walltime replaces the walltime when given
   @return JobSpec
   """
   machine = ticker.machine
@@ -145,8 +210,10 @@ def job(ticker, case, lines, label, smoke=False, reduce_only=False):
   nodes = 1 if reduce_only else int(resources["nodes"])
   if reduce_only:
     walltime = resources.get("reduce_walltime", "01:00:00")
+  elif smoke:
+    walltime = resources.get("smoke_walltime", "00:30:00")
   else:
-    walltime = resources.get("smoke_walltime", "00:30:00") if smoke else resources["walltime"]
+    walltime = resources.get("point_walltime", {}).get(point, resources["walltime"])
   results = ticker.paths.caseResults(case.name)
   return JobSpec(
     name=f"sdmv-{case.name}-{label}",
@@ -162,6 +229,9 @@ def job(ticker, case, lines, label, smoke=False, reduce_only=False):
 
 def start(ticker, step):
   """! @brief Submit the jobs of the members that have not run yet, after deleting their old logs and metrics.
+
+  A step retried with --keep-points (data resume) keeps the sweep points of a split_sweep case that
+  ran cleanly.
   @param ticker Ticker
   @param step Step
   """
@@ -173,27 +243,48 @@ def start(ticker, step):
   submitted = set(step.data.get("submitted_members", []))
   todo = [m for m in members if m[0] not in submitted]
   results = ticker.paths.caseResults(case.name)
+  sweep = list(case.extra.get("sweep") or {})
+  split = bool(sweep) and case.extra.get("split_sweep", False)
+  resume = step.data.get("resume", False)
+  kept = set()
   for index, _ in todo:
     tag = f"m{index:03d}"
-    for stale in [results / f"{tag}.log", results / f"{tag}.npz", *memberLogs(case, results, tag)]:
-      stale.unlink(missing_ok=True)
+    stale = [results / f"{tag}.log", results / f"{tag}.npz"]
+    if split:
+      for point in sweep:
+        if resume and pointComplete(ticker, case, results, tag, point):
+          kept.add((index, point))
+        else:
+          stale += [results / f"{tag}.{point}.log", *pointLogs(ticker, case, results, tag, point)]
+    else:
+      stale += memberLogs(case, results, tag)
+    for path in stale:
+      path.unlink(missing_ok=True)
   jobs = []
-  sweep = list(case.extra.get("sweep") or {})
-  if sweep and case.extra.get("split_sweep", False):
+  if split:
     for member in todo:
-      for k, point in enumerate(sweep):
-        lines = memberLines(ticker, case, member, points=[point], reduce=False)
-        spec = job(ticker, case, lines, f"m{member[0]:03d}.{point}")
-        spec.covers = [member[0]] if k == 0 else []
-        jobs.append(spec)
-      spec = job(ticker, case, reduceLines(ticker, case, member[0]), f"m{member[0]:03d}.reduce", reduce_only=True)
-      spec.wait_for = len(sweep)
+      tag = f"m{member[0]:03d}"
+      first, waits = len(jobs), []
+      for point in sweep:
+        if (member[0], point) in kept:
+          continue
+        segments = pointSegments(ticker, case, point)
+        for segment in range(segments):
+          lines = memberLines(ticker, case, member, segment=segment, points=[point], reduce=False)
+          label = f"{tag}.{point}" + (f".s{segment}" if segments > 1 else "")
+          spec = job(ticker, case, lines, label, point=point)
+          spec.wait_on = [len(jobs) - 1] if segment > 0 else None
+          jobs.append(spec)
+        waits.append(len(jobs) - 1)
+      spec = job(ticker, case, reduceLines(ticker, case, member[0]), f"{tag}.reduce", reduce_only=True)
+      spec.wait_on = waits or None
       jobs.append(spec)
+      jobs[first].covers = [member[0]]
   elif case.segments > 1:
     for member in todo:
       for segment in range(case.segments):
         spec = job(ticker, case, memberLines(ticker, case, member, segment), f"m{member[0]:03d}.s{segment}")
-        spec.wait_for = 1 if segment > 0 else 0
+        spec.wait_on = [len(jobs) - 1] if segment > 0 else None
         spec.covers = [member[0]] if segment == 0 else []
         jobs.append(spec)
   else:

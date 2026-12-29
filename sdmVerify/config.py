@@ -356,6 +356,14 @@ def loadCase(directory):
     metrics.append(Metric(**entry))
   for machine, entry in data["resources"].items():
     requireKeys(entry, ["nodes", "walltime"], f"{path} (resources.{machine})")
+    for key in ("point_walltime", "point_segments"):
+      if entry.get(key) and not data.get("split_sweep"):
+        raise ConfigError(f"{path}: resources.{machine}.{key} needs split_sweep")
+      unknown = sorted(set(entry.get(key) or {}) - set(data.get("sweep") or {}))
+      if unknown:
+        raise ConfigError(f"{path}: resources.{machine}.{key} names no sweep point: {', '.join(unknown)}")
+    if any(int(count) < 1 for count in (entry.get("point_segments") or {}).values()):
+      raise ConfigError(f"{path}: resources.{machine}.point_segments must be at least 1")
   if data.get("sweep") and int(data.get("segments", 1)) > 1:
     raise ConfigError(f"{path}: a case with a sweep cannot have segments")
   return Case(

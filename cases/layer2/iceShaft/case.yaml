@@ -13,8 +13,14 @@ sweep:
   SDA10: "stop_time=69000.0 super_droplets_moisture.ice_aggregation_efficiency=1.0"
 resources:
   dane: {nodes: 1, ranks: 32, walltime: "24:00:00", reduce_walltime: "02:00:00", erf_options: "amr.max_grid_size_x=4 amr.max_grid_size_y=4 amr.max_grid_size_z=8"}
-  matrix: {nodes: 1, ranks: 1, walltime: "06:00:00", reduce_walltime: "02:00:00"}
-  tuolumne: {nodes: 1, ranks: 1, walltime: "20:00:00", reduce_walltime: "02:00:00"}
+  matrix:
+    {nodes: 1, ranks: 1, walltime: "24:00:00", reduce_walltime: "02:00:00", checkpoint_interval: 3000,
+     point_walltime: {S: "05:00:00", SD: "02:30:00", SDA01: "16:00:00", SDA10: "20:00:00"},
+     point_segments: {SDA01: 2, SDA10: 2}}
+  tuolumne:
+    {nodes: 1, ranks: 1, walltime: "24:00:00", reduce_walltime: "02:00:00", checkpoint_interval: 3000,
+     point_walltime: {S: "06:00:00", SD: "03:00:00", SDA01: "18:00:00", SDA10: "22:00:00"},
+     point_segments: {SDA01: 2, SDA10: 2}}
 metrics:
   - {name: Ni_S, kind: profile, test: ensemble, coordinate: z, label: "ice number density, S (m-3)"}
   - {name: Mi_S, kind: profile, test: ensemble, coordinate: z, label: "ice mass density, S (kg m-3)"}
