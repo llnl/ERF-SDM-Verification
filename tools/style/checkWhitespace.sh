@@ -39,7 +39,7 @@ while IFS= read -r -d '' file; do
       status=1
     fi
   fi
-done < <(git ls-files -z --cached --others --exclude-standard -- . ':!:thirdParty/' ':!:*.png' ':!:*.pdf' ':!:*.npy')
+done < <(git ls-files -z --cached --others --exclude-standard -- . ':!:thirdParty/' ':!:*.png' ':!:*.pdf' ':!:*.npy' ':!:*.svg' ':!:*.gif')
 
 [[ ${status} -eq 0 ]] && echo "whitespace: clean"
 exit ${status}
