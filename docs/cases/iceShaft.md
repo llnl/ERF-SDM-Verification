@@ -32,29 +32,27 @@ ensemble.
 | grid | 4 x 4 x 250 cells (dz = 20 m) |
 | mode | kinematic: the super-droplets do not change the flow state |
 | collision box | 4 x 4 x 1 cells, one box per level |
-| injected ice | top level (4980 to 5000 m), 1000 m$^{-3}$ s$^{-1}$, 4 super-droplets per second |
+| time step | 1 s |
+| injected ice | top level (4980 to 5000 m), 1000 m$^{-3}$ s$^{-1}$, 8 super-droplets per cell and step (128 per second) |
 | injected masses | exponential, mean 1e-9 kg, minimum 3.8e-11 kg, apparent density 100 kg m$^{-3}$ |
 | output | plotfiles every 3000 s with the super-droplet attributes |
 
 Sweep points:
 
-| Point | Processes | Aggregation efficiency | Time step (s) | Duration (s) | Steady window (s) |
-|---|---|---|---|---|---|
-| `S` | sedimentation | - | 5 | 180000 | 174000-180000 |
-| `SD` | + deposition and sublimation | - | 1 | 39000 | 33000-39000 |
-| `SDA01` | + aggregation | 0.1 | 1 | 54000 | 48000-54000 |
-| `SDA10` | + aggregation | 1.0 | 1 | 69000 | 63000-69000 |
+| Point | Processes | Aggregation efficiency | Duration (s) | Steady window (s) |
+|---|---|---|---|---|
+| `S` | sedimentation | - | 180000 | 174000-180000 |
+| `SD` | + deposition and sublimation | - | 39000 | 33000-39000 |
+| `SDA01` | + aggregation | 0.1 | 54000 | 48000-54000 |
+| `SDA10` | + aggregation | 1.0 | 69000 | 63000-69000 |
 
 - The environment (`input_sounding`, written by `makeSoundings.py`) has a temperature of 273.15 K
   at the surface with a lapse rate of 6.2 K km$^{-1}$, a surface pressure of 1000 hPa, 2 %
   supersaturation over ice above 2 km, saturation over water from 1 to 2 km, and a relative
   humidity over water that falls downward from 100 % by 0.05 % per m below 1 km.
-- `S` has no growth, so the time step changes only its top level, which the injected ice leaves
-  partly within its first step (about 6 % fewer particles there at 5 s than at 1 s for a fall speed
-  of 0.5 m s$^{-1}$). The step of 5 s cuts the cost of its long spin-up (the slowest ice takes about
-  50 h to settle).
-- The physical injection rate is that of Brdar and Seifert (2018); the number of super-droplets
-  injected per second sets the noise and the super-droplet count, not the expected profiles.
+- `S` needs the longest spin-up: its slowest ice takes about 50 h to settle.
+- Each point stops at the end of its window; the profiles in the window do not depend on a later
+  stop time.
 
 ## Metrics
 
@@ -81,15 +79,14 @@ Sweep points:
 
 ## Members and cost
 
-- Stochastic: 10 baseline members, 3 test members, 6 rerun members, 1 member per job.
-- One node and one rank per job; walltime limits 16 h on Dane, 5 h on Matrix and Tuolumne.
-- A member runs 198000 steps over the four points. The shorter version of the case (18000 steps,
-  4 super-droplets per second) took 55 min on Dane and 12 min on Matrix.
-
-## Notes
-
-- The super-droplet count per level (figure `Ns`) is lower than in Brdar and Seifert (2018) by the
-  ratio of the injected super-droplet numbers; the other profiles compare directly.
+- Stochastic: 8 baseline members, 3 test members, 4 rerun members.
+- Each point of a member runs as its own job, after the point before it; the job of the last point
+  reduces the member.
+- One node per job: 8 ranks on Dane, one GPU on Matrix and Tuolumne; walltime limits 24 h on Dane,
+  6 h on Matrix and 20 h on Tuolumne.
+- A member runs 342000 steps over the four points. Run to 180000 s, the points took about 3.5 h
+  (`S`), 1.3 h (`SD`) and 12 h (each aggregation point) on one Matrix GPU, and over 10 h (`S`) and
+  about 22 h (each aggregation point) on one Tuolumne GPU.
 
 ## References
 
