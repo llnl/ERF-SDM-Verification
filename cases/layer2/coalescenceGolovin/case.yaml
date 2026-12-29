@@ -33,6 +33,13 @@ figures:
   - name: spectra
     x: radius_um
     log_x: true
-    curves: [{key: g_1200, label: "1200 s"}, {key: g_2400, label: "2400 s"}, {key: g_3600, label: "3600 s"}]
+    curves:
+      - {key: g_1200, label: "1200 s"}
+      - {key: g_analytic_1200, label: "Golovin (1963)", reference: true}
+      - {key: g_2400, label: "2400 s"}
+      - {key: g_analytic_2400, label: null, reference: true}
+      - {key: g_3600, label: "3600 s"}
+      - {key: g_analytic_3600, label: null, reference: true}
     ylabel: "g(ln R) (g m-3)"
-    caption: "Droplet mass-density spectrum at three times."
+    caption: "Droplet mass-density spectrum at three times, with the Golovin (1963) solution dashed (smoothed with the
+      kernel width of ERF's spectrum diagnostic)."

@@ -71,8 +71,7 @@ def main():
   sigma = SIGMA0 * (np.prod(cells) * per_cell) ** (-0.2)
   np.savez(
     here / "reference.npz",
-    g_1200_vs_analytic=smoothed(reducer.RADIUS_UM, 1200.0, sigma),
-    g_3600_vs_analytic=smoothed(reducer.RADIUS_UM, 3600.0, sigma),
+    **{f"g_{t}_vs_analytic": smoothed(reducer.RADIUS_UM, float(t), sigma) for t in reducer.STEPS},
   )
 
 
