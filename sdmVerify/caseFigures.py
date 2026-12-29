@@ -207,9 +207,10 @@ def listedFigure(case, entry, machine, runs, out_dir):
   Entry keys: name, x (coordinate key), curves, ylabel, caption, and optionally xlabel, vertical
   (coordinate on the y axis), log_x (logarithmic coordinate), log_values, coordinate_limits and
   value_limits ([low, high] of each axis), invert_coordinate and secondary (see addSecondaryAxis).
-  Curve keys: key, label (none for no legend entry), and optionally x (its own coordinate key), reference (drawn from the first member, dashed), file (a .npz file of the
-  case directory that holds a reference curve instead of the members), style ("points" for a reference
-  drawn as open squares) and colour (see curveColour).
+  Curve keys: key, label (none for no legend entry), and optionally x (its own coordinate key),
+  reference (drawn from the first member, dashed), file (a .npz file of the case directory that holds
+  a reference curve instead of the members), style ("points" for a reference drawn as open squares)
+  and colour (see curveColour).
   @param case Case
   @param entry dictionary of the entry
   @param machine machine the members come from
