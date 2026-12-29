@@ -16,9 +16,9 @@ Frozen fraction of the super-droplets in 100 m bins against temperature, with th
 
 ```{figure} figures/freezingShaft_frozen_fraction_height.svg
 :width: 480px
-:alt: Frozen fraction against height in the column, with the INAS curve
+:alt: Frozen fraction against height in the column, with the INAS curve at the temperature of each height (right axis)
 
-Frozen fraction against height in the column, with the INAS curve. dane, 1 member: mean (line) and two standard deviations (band).
+Frozen fraction against height in the column, with the INAS curve at the temperature of each height (right axis). dane, 1 member: mean (line) and two standard deviations (band).
 ```
 
 ```{figure} figures/freezingShaft_temperature.svg

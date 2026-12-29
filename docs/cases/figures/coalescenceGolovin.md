@@ -60,12 +60,12 @@ droplet mass (3600 s) / (0) minus 1, invariant test: mean of the members of each
 :width: 480px
 :alt: Droplet number relative to its initial value against time, with the Golovin (1963) solution dashed
 
-Droplet number relative to its initial value against time, with the Golovin (1963) solution dashed. dane, 4 members: mean (line) and two standard deviations (band).
+Droplet number relative to its initial value against time, with the Golovin (1963) solution dashed. dane, 5 members: mean (line) and two standard deviations (band).
 ```
 
 ```{figure} figures/coalescenceGolovin_spectra.svg
 :width: 480px
-:alt: Droplet mass-density spectrum at three times
+:alt: Droplet mass-density spectrum at four times, with the Golovin (1963) solution black dashed (smoothed with the kernel width of ERF's spectrum diagnostic)
 
-Droplet mass-density spectrum at three times. dane, 4 members: mean (line) and two standard deviations (band).
+Droplet mass-density spectrum at four times, with the Golovin (1963) solution black dashed (smoothed with the kernel width of ERF's spectrum diagnostic). dane, 5 members: mean (line) and two standard deviations (band).
 ```

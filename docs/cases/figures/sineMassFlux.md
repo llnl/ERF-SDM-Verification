@@ -67,7 +67,7 @@ surface precipitation at 3600 s, coalescence (mm), ensemble test: mean of the me
 :width: 480px
 :alt: Accumulated surface precipitation of the point with coalescence against time
 
-Accumulated surface precipitation of the point with coalescence against time. dane, 1 member: mean (line) and two standard deviations (band).
+Accumulated surface precipitation of the point with coalescence against time. dane, 5 members: mean (line) and two standard deviations (band).
 ```
 
 ```{figure} figures/sineMassFlux_qc_cond.png

@@ -44,7 +44,7 @@ Droplet number relative to its initial value against time. dane, 5 members: mean
 
 ```{figure} figures/coalescenceLong_spectra.svg
 :width: 480px
-:alt: Droplet mass-density spectrum at three times
+:alt: Droplet mass-density spectrum at 0, 600, 1200 and 1800 s, with the Bott (1998) bin-model solution black dashed
 
-Droplet mass-density spectrum at three times. dane, 5 members: mean (line) and two standard deviations (band).
+Droplet mass-density spectrum at 0, 600, 1200 and 1800 s, with the Bott (1998) bin-model solution black dashed. dane, 5 members: mean (line) and two standard deviations (band).
 ```

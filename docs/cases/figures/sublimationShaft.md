@@ -21,23 +21,9 @@ ice mass fraction - diffusion equation, RH_i 82 %, reference test: mean of the m
 ice mass fraction - diffusion equation, RH_i 90 %, reference test: mean of the members of each machine (line), two standard deviations (band); reference dashed; tolerance dotted.
 ```
 
-```{figure} figures/sublimationShaft_ice_fraction_RH75.svg
+```{figure} figures/sublimationShaft_ice_fraction.svg
 :width: 480px
-:alt: Ice mass fraction against height, relative humidity over ice 75 %
+:alt: Ice mass fraction against height at relative humidities over ice of 75, 82 and 90 %, with the diffusion-growth equation (dashed)
 
-Ice mass fraction against height, relative humidity over ice 75 %. dane, 1 member: mean (line) and two standard deviations (band).
-```
-
-```{figure} figures/sublimationShaft_ice_fraction_RH82.svg
-:width: 480px
-:alt: Ice mass fraction against height, relative humidity over ice 82 %
-
-Ice mass fraction against height, relative humidity over ice 82 %. dane, 1 member: mean (line) and two standard deviations (band).
-```
-
-```{figure} figures/sublimationShaft_ice_fraction_RH90.svg
-:width: 480px
-:alt: Ice mass fraction against height, relative humidity over ice 90 %
-
-Ice mass fraction against height, relative humidity over ice 90 %. dane, 1 member: mean (line) and two standard deviations (band).
+Ice mass fraction against height at relative humidities over ice of 75, 82 and 90 %, with the diffusion-growth equation (dashed). dane, 1 member: mean (line) and two standard deviations (band).
 ```
