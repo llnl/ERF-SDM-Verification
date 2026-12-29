@@ -8,4 +8,5 @@ queues:
   batch: {name: pbatch, max_nodes: 256, max_walltime: "24:00:00"}
 job_options: ["--exclusive"]
 erf_run_options: "amrex.use_gpu_aware_mpi=1"
+arena_safety: 4                        # amrex.the_arena_init_size from the deck; the default reserves 96 GiB per APU
 build: {jobs: 96, walltime: "01:00:00", test_ranks: 4}

@@ -3,6 +3,7 @@
 judged on every point; restarts of a later segment.
 """
 
+import dataclasses
 import itertools
 import re
 import shutil
@@ -17,7 +18,7 @@ from sdmVerify.config import ConfigError, loadCase, loadMachine
 from sdmVerify.cycleState import MachineState, Step
 from sdmVerify.reduction import sweepRuns
 from sdmVerify.steps import source as sourceStep
-from sdmVerify.steps.run import judgeMembers, memberLogs
+from sdmVerify.steps.run import arenaOption, judgeMembers, memberLogs
 
 from .test_tick import makeCycle
 
@@ -264,3 +265,46 @@ def test_sweep_runs(tmp_path):
   (member / "warm").mkdir()
   points = sweepRuns(member, tmp_path / "results" / "m000.log")
   assert points["warm"] == (member / "warm", tmp_path / "results" / "m000.warm.log")
+
+
+def test_points_per_job_packs_members(site, tmp_path, monkeypatch):
+  """! @brief points_per_job runs one point of several members in one job; each reduction waits for its jobs."""
+  resources = {"dane": {"nodes": 1, "ranks": 1, "walltime": "00:10:00", "points_per_job": 2}}
+  ticker, _, _ = splitTicker(site, tmp_path, monkeypatch, resources=resources, members={"test": 3})
+  ticker.run()
+  scripts = runScripts(ticker)
+  assert len(scripts) == 7
+  cold01, cold2, warm01, warm2, *reduces = scripts
+  assert "#SBATCH -J sdmv-sweepCase-m000-m001.cold" in cold01 and "#SBATCH -J sdmv-sweepCase-m002.cold" in cold2
+  assert cold01.count("runMember.sh") == 2 and cold01.count("|| true; } &") == 2 and cold01.rstrip().endswith("wait")
+  assert "m000.warm.log" in warm01 and "m001.warm.log" in warm01 and warm2.count("runMember.sh") == 1
+  assert "&" not in cold2.split("runMember.sh", 1)[1]
+  first = int(jobId(reduces[0])[0])
+  assert [sorted(int(i) for i in jobId(r)) for r in reduces] == [
+    [first, first + 2],
+    [first, first + 2],
+    [first + 1, first + 3],
+  ]
+  state = MachineState(site.results_dir / "cycles" / "c1", "dane")
+  assert state.steps["run/sweepCase"].data["submitted_members"] == [0, 1, 2]
+
+
+def test_points_per_job_needs_split_sweep(tmp_path):
+  """! @brief points_per_job is a setting of split_sweep cases."""
+  dane = {"nodes": 1, "ranks": 1, "walltime": "00:10:00", "points_per_job": 4}
+  with pytest.raises(ConfigError, match="points_per_job needs split_sweep"):
+    sweepCase(tmp_path, resources={"dane": dane})
+
+
+def test_arena_size_from_the_deck(tmp_path):
+  """! @brief The arena size follows the cells and super-droplets of the case on a machine with arena_safety only."""
+  case = sweepCase(tmp_path, peak_super_droplets=8.0e6)
+  (case.directory / "inputs").write_text("amr.n_cell = 4 4 250\n")
+  machine = dataclasses.replace(loadMachine("dane"), arena_safety=4.0)
+  assert arenaOption(machine, case, 1) == f"amrex.the_arena_init_size={16 * 2**30}"
+  assert arenaOption(machine, case, 4) == f"amrex.the_arena_init_size={4 * 2**30}"
+  assert arenaOption(loadMachine("dane"), case, 1) is None
+  (case.directory / "inputs").write_text(
+    "amr.n_cell = 64 64 64\nsuper_droplets_moisture.initial_particles_per_cell = 64\n"
+  )
+  assert arenaOption(machine, case, 4) == f"amrex.the_arena_init_size={9 * 2**30}"

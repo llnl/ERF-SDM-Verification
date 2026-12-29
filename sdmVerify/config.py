@@ -105,6 +105,7 @@ class Machine:
   @arg job_options scheduler options of every job
   @arg erf_run_options ERF options added to every run on this machine
   @arg build build settings: jobs, walltime, test_ranks
+  @arg arena_safety safety factor of the amrex.the_arena_init_size of every run, sized from its deck (0: none)
   """
 
   name: str
@@ -116,6 +117,7 @@ class Machine:
   job_options: list
   erf_run_options: str
   build: dict
+  arena_safety: float = 0.0
 
   @property
   def envScript(self):
@@ -164,7 +166,7 @@ def loadMachine(name):
   data = loadYaml(path)
   keys = ["scheduler", "ranks_per_node", "gpus_per_rank", "queues", "job_options", "erf_run_options", "build"]
   requireKeys(data, keys, path)
-  unknown = sorted(set(data) - set(keys))
+  unknown = sorted(set(data) - set(keys) - {"arena_safety"})
   if unknown:
     raise ConfigError(f"{path}: unknown key(s) {', '.join(unknown)}")
   queues = {}
@@ -188,6 +190,7 @@ def loadMachine(name):
     job_options=list(data["job_options"] or []),
     erf_run_options=data["erf_run_options"] or "",
     build=data["build"],
+    arena_safety=float(data.get("arena_safety", 0.0)),
   )
 
 
@@ -364,6 +367,13 @@ def loadCase(directory):
         raise ConfigError(f"{path}: resources.{machine}.{key} names no sweep point: {', '.join(unknown)}")
     if any(int(count) < 1 for count in (entry.get("point_segments") or {}).values()):
       raise ConfigError(f"{path}: resources.{machine}.point_segments must be at least 1")
+    if "points_per_job" in entry:
+      if not data.get("split_sweep"):
+        raise ConfigError(f"{path}: resources.{machine}.points_per_job needs split_sweep")
+      if int(entry["points_per_job"]) < 1:
+        raise ConfigError(f"{path}: resources.{machine}.points_per_job must be at least 1")
+  if float(data.get("peak_super_droplets", 0)) < 0:
+    raise ConfigError(f"{path}: peak_super_droplets must not be negative")
   if data.get("sweep") and int(data.get("segments", 1)) > 1:
     raise ConfigError(f"{path}: a case with a sweep cannot have segments")
   environment = data.get("ctest_environment") or {}

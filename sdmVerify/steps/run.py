@@ -4,7 +4,9 @@
 Each job runs its members one after the other (scripts/runMember.sh), reduces each to an .npz
 file of metrics and deletes its run directory (scripts/reduceMember.sh). A case with a sweep and
 split_sweep true runs each point of a member as its own job, all at once, and a one-node job
-that starts when they have all ended reduces the member. A point longer than one job runs as a
+that starts when they have all ended reduces the member; points_per_job (under the machine in
+resources) runs one point of that many members side by side in one job, each on its own share of
+the node, so that a one-GPU point does not hold a whole GPU node alone. A point longer than one job runs as a
 chain of point_segments jobs, each with its own point_walltime, that write checkpoints every
 checkpoint_interval steps (all three under the machine in resources). A case with segments
 larger than 1 runs each member as a chain of jobs, and the last one reduces. A later segment
@@ -15,13 +17,48 @@ reduction keeps the run directory). The step is done when every
 member ran clean and wrote its metrics; a crash or a NaN fails it (red), a missing log fails it grey.
 """
 
+import math
 import shlex
 from pathlib import Path
 
 from ..cycleState import GREY
 from ..logScan import scanLog
+from ..reduction import inputValues
 from ..schedulers import JobSpec
 from .common import SEED_SPACING, command, memberSeed
+
+## Bytes of mesh data per cell (the fields of ERF and of the super-droplet model, ghost cells included).
+CELL_BYTES = 4096
+
+## Bytes per super-droplet (its attributes and the buffers of redistribution and sorting).
+SUPER_DROPLET_BYTES = 512
+
+
+def arenaOption(machine, case, ranks):
+  """! @brief amrex.the_arena_init_size of a run on a machine with arena_safety, from the deck of the case.
+
+  The estimate is the cells of amr.n_cell times CELL_BYTES plus the super-droplets times
+  SUPER_DROPLET_BYTES (the larger of the initial ones of the deck and peak_super_droplets of
+  case.yaml), divided among the ranks, times the machine's safety factor, in whole GiB (at least 1).
+  The arena grows past it when a run needs more; the size keeps AMReX from reserving three quarters
+  of an APU's memory, which leaves MPI and the network short.
+  @param machine Machine
+  @param case Case
+  @param ranks MPI ranks of the run
+  @return ERF option, or None on a machine without arena_safety
+  """
+  if not machine.arena_safety:
+    return None
+  deck = Path(case.directory) / case.inputs
+  cells = math.prod(inputValues(deck, "amr.n_cell"))
+  try:
+    initial = cells * inputValues(deck, "super_droplets_moisture.initial_particles_per_cell")[0]
+  except KeyError:
+    initial = 0
+  peak = max(initial, float(case.extra.get("peak_super_droplets", 0)))
+  total = cells * CELL_BYTES + peak * SUPER_DROPLET_BYTES
+  gib = max(1, math.ceil(machine.arena_safety * total / ranks / 2**30))
+  return f"amrex.the_arena_init_size={gib * 2**30}"
 
 
 def memberList(case, mode, start, count):
@@ -128,6 +165,9 @@ def memberLines(ticker, case, member, segment=0, smoke=False, points=None, reduc
     *str(resources.get("erf_options", "")).split(),
     *machine.erf_run_options.split(),
   ]
+  arena = arenaOption(machine, case, ranks)
+  if arena:
+    options.append(arena)
   if smoke:
     options.append(f"max_step={case.smoke_steps}")
   sweep = {} if smoke else case.extra.get("sweep") or {}
@@ -262,24 +302,30 @@ def start(ticker, step):
       path.unlink(missing_ok=True)
   jobs = []
   if split:
-    for member in todo:
-      tag = f"m{member[0]:03d}"
-      first, waits = len(jobs), []
-      for point in sweep:
-        if (member[0], point) in kept:
-          continue
-        segments = pointSegments(ticker, case, point)
+    per_job = int(case.resources[ticker.machine.name].get("points_per_job", 1))
+    waits = {member[0]: [] for member in todo}
+    for point in sweep:
+      members = [m for m in todo if (m[0], point) not in kept]
+      segments = pointSegments(ticker, case, point)
+      for first in range(0, len(members), per_job):
+        chunk = members[first : first + per_job]
+        tags = f"m{chunk[0][0]:03d}" + (f"-m{chunk[-1][0]:03d}" if len(chunk) > 1 else "")
         for segment in range(segments):
-          lines = memberLines(ticker, case, member, segment=segment, points=[point], reduce=False)
-          label = f"{tag}.{point}" + (f".s{segment}" if segments > 1 else "")
+          lines = [line for m in chunk for line in memberLines(ticker, case, m, segment, points=[point], reduce=False)]
+          if len(chunk) > 1:
+            lines = [f"{{ {line}; }} &" for line in lines] + ["wait"]
+          label = f"{tags}.{point}" + (f".s{segment}" if segments > 1 else "")
           spec = job(ticker, case, lines, label, point=point)
           spec.wait_on = [len(jobs) - 1] if segment > 0 else None
           jobs.append(spec)
-        waits.append(len(jobs) - 1)
-      spec = job(ticker, case, reduceLines(ticker, case, member[0]), f"{tag}.reduce", reduce_only=True)
-      spec.wait_on = waits or None
+        for member in chunk:
+          waits[member[0]].append(len(jobs) - 1)
+    for member in todo:
+      spec = job(ticker, case, reduceLines(ticker, case, member[0]), f"m{member[0]:03d}.reduce", reduce_only=True)
+      spec.wait_on = waits[member[0]] or None
       jobs.append(spec)
-      jobs[first].covers = [member[0]]
+    if jobs:
+      jobs[0].covers = [member[0] for member in todo]
   elif case.segments > 1:
     for member in todo:
       for segment in range(case.segments):

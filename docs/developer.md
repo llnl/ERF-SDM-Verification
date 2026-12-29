@@ -36,8 +36,12 @@
    default 1 h). Under the machine, `point_walltime` maps a point to its own walltime, and
    `point_segments` maps a point that needs more than one job to a count of chained jobs; such a
    point writes a checkpoint every `checkpoint_interval` steps (default 1000), and each later job
-   restarts from the newest checkpoint that the job before finished writing. A case with a sweep
-   has one segment. A metric with
+   restarts from the newest checkpoint that the job before finished writing. `points_per_job`
+   under the machine runs one point of that many members side by side in one job, each run on its
+   own share of the node, so that a run on one GPU does not hold a four-GPU node alone. A case with
+   a sweep has one segment. `peak_super_droplets` gives the largest super-droplet count of a run
+   (for a case whose injection outgrows its initial super-droplets); with the machine's
+   `arena_safety` it sizes the AMReX arena of every run. A metric with
    a `reference`, `invariant` or `baseline` test also gives `tolerance`, `reference` (the first
    two) and, for a quantity whose natural reference is zero, `scale` ([acceptance](acceptance.md)).
 3. Write `reduce.py` with `reduce(run_dir, log_path)` (run directory and screen output of the run),
