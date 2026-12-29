@@ -7,7 +7,9 @@ fabarray.mfiter_tile_size      = 1024 1024 1024
 
 geometry.prob_lo               = 0. 0. 0.
 geometry.prob_hi               = 100. 100. 100.
-geometry.is_periodic           = 1 1 1
+geometry.is_periodic           = 1 1 0
+zlo.type                       = "SlipWall"
+zhi.type                       = "SlipWall"
 amr.n_cell                     = 4 4 4
 amr.max_level                  = 0
 amr.v                          = 0

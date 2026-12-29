@@ -33,7 +33,7 @@ ice mass.
 
 | Quantity | Value |
 |---|---|
-| domain | 100 m x 100 m x 100 m, periodic |
+| domain | 100 m x 100 m x 100 m, periodic in x and y, slip walls at the bottom and top |
 | grid | 4 x 4 x 4 cells of 25 m |
 | coalescence box | the whole domain ($10^6$ m$^3$) |
 | super-droplets | 128 per cell, 8192 in the box, constant multiplicity |
@@ -81,6 +81,9 @@ Sweep points:
 
 ## Notes
 
+- The super-droplets do not move, so the walls do not change the result. With a periodic z
+  direction, the deposition of the super-droplets onto this one-box mesh fails an assertion in
+  ERF (`ERFPCParticleToMesh.H`) on Dane and gives NaN on Matrix.
 - The aggregation efficiency of 0.1 is constant, so the times are longer than in the box test of
   Brdar and Seifert (2018).
 
