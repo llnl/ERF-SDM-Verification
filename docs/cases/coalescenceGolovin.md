@@ -54,7 +54,7 @@ algorithm against an analytic solution of the collection equation.
 | duration | 3600 s |
 | switches | coalescence only: no phase change, no motion of the super-droplets, no Brownian collisions |
 
-The set-up is that of Fig. 2 of Shima et al. (2009).
+The set-up is that of Fig. 2a of Shima et al. (2009).
 
 ## Metrics
 
