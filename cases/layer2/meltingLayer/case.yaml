@@ -32,6 +32,7 @@ figures:
   - name: melted_percent
     x: depth_D10_RH100_L10
     legend: lower left
+    coordinate_limits: [0, 1300]
     curves:
       - {key: melted_percent_D10_RH100_L10, label: "10 mm, 100 %, 1.0 K"}
       - {key: melted_percent_ode_D10_RH100_L10, label: melt-rate equation, reference: true, x: depth_D10_RH100_L10}
