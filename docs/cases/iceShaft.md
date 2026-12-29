@@ -74,6 +74,11 @@ Super-droplets:
 - Ensemble tests compare the test members with the baseline members
   ([acceptance](../acceptance.md)).
 
+## Figures
+
+```{include} figures/iceShaft.md
+```
+
 ## Members and cost
 
 - Stochastic: 20 baseline members, 5 test members, 10 rerun members, 1 member per job.

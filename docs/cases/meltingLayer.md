@@ -72,6 +72,11 @@ $$
   the equation, which is the error of forward Euler at 0.5 s.
 - The environment is frozen, so the profile is steady once the first flakes have crossed the column.
 
+## Figures
+
+```{include} figures/meltingLayer.md
+```
+
 ## Members and cost
 
 - Deterministic. One baseline and one test member.

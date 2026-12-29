@@ -79,6 +79,11 @@ Sweep points:
 - Ensemble tests compare the test members with the baseline members
   ([acceptance](../acceptance.md)).
 
+## Figures
+
+```{include} figures/sineMassFlux.md
+```
+
 ## Members and cost
 
 - Stochastic: 50 baseline members, 5 test members, 10 rerun members, 1 member per job; each

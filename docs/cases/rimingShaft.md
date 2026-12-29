@@ -61,6 +61,11 @@ $$
   1700 collision steps per fall, the sampling noise of $m/m_0$ is below 0.005.
 - The environment is frozen, so all spheres follow the same reference curve.
 
+## Figures
+
+```{include} figures/rimingShaft.md
+```
+
 ## Members and cost
 
 - Stochastic. One baseline and one test member. An orange result is rerun with 4 more test members.

@@ -58,6 +58,11 @@ $$
 - The tolerance is an absolute difference of the fraction.
 - The environment is frozen, so the profile is steady once the first spheres have crossed the column.
 
+## Figures
+
+```{include} figures/sublimationShaft.md
+```
+
 ## Members and cost
 
 - Deterministic. One baseline and one test member.
