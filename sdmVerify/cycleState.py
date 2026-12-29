@@ -191,6 +191,20 @@ class MachineState:
       target.setState("pending", GREY, "retried")
     return reset
 
+  def cancel(self, step_id):
+    """! @brief Mark a submitted step failed after its jobs were cancelled; the next tick skips the steps after it.
+    @param step_id id of the step
+    @return job ids of the step
+    """
+    step = self.steps.get(step_id)
+    if step is None:
+      raise KeyError(f"{self.machine}: no step {step_id}")
+    if step.state != "submitted":
+      raise ValueError(f"{self.machine}: step {step_id} is {step.state}, not submitted")
+    jobs = list(step.jobs)
+    step.setState("failed", GREY, "cancelled")
+    return jobs
+
   def finished(self):
     """! @brief Whether every step has reached done, failed or skipped.
     @return True when nothing is pending or submitted

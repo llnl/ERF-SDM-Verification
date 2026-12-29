@@ -92,3 +92,17 @@ def test_redo_done_step(tmp_path):
   with pytest.raises(ValueError):
     state.retry("build")
   assert sorted(state.retry("build", redo=True)) == ["build", "layer1", "run/a"]
+
+
+def test_cancel_submitted_step(tmp_path):
+  """! @brief Cancelling marks a submitted step failed and returns its jobs; a done step is refused."""
+  state = MachineState(tmp_path, "dane")
+  state.add(Step("run/a", "run", case="a"))
+  state.add(Step("run/b", "run", case="b"))
+  state.steps["run/a"].setState("submitted", "grey", "job(s) 7, 8")
+  state.steps["run/a"].jobs = ["7", "8"]
+  state.steps["run/b"].setState("done", "green", "clean")
+  assert state.cancel("run/a") == ["7", "8"]
+  assert state.steps["run/a"].state == "failed"
+  with pytest.raises(ValueError):
+    state.cancel("run/b")

@@ -28,6 +28,7 @@ from .cycleState import MachineState, TickLock, currentCycle, cyclesDir
 from .goldFiles import saveGoldFiles
 from .reduction import reduceRun
 from .report import writeReport
+from .schedulers import schedulerFor
 from .steps.build import goldDirectory
 from .tick import Ticker, newCycle
 
@@ -64,6 +65,29 @@ def commandTick(args):
   @param args parsed arguments
   """
   Ticker(currentMachine(args.machine), loadSite(), submit=not args.no_submit).run()
+
+
+def commandCycleCancel(args):
+  """! @brief Cancel the jobs of a submitted step of the active cycle on this machine and mark it failed.
+  @param args parsed arguments
+  """
+  site, machine = loadSite(), currentMachine(args.machine)
+  cycle_id = currentCycle(site.results_dir)
+  if not cycle_id:
+    raise SystemExit("no active cycle")
+  with TickLock(site.results_dir, machine.name) as lock:
+    if not lock.acquired:
+      raise SystemExit(f"a tick holds the lock of {machine.name}; try again after it")
+    state = MachineState(cyclesDir(site.results_dir) / cycle_id, machine.name)
+    step = state.steps.get(args.step)
+    if step is None or step.state != "submitted":
+      raise SystemExit(f"{machine.name}: step {args.step} is not submitted")
+    code, output = schedulerFor(machine, site).cancel(list(step.jobs))
+    if code != 0:
+      raise SystemExit(f"{machine.name}: cancelling {', '.join(step.jobs)} failed: {output}")
+    jobs = state.cancel(args.step)
+    state.save()
+  print(f"{machine.name}: cancelled {args.step} (jobs {', '.join(jobs)})")
 
 
 def commandCycleRetry(args):
@@ -201,6 +225,9 @@ def parser():
   new.add_argument("--machines", help="comma-separated machines (default: every profile)")
   new.add_argument("--mode", choices=("test", "baseline"), default="test")
   new.set_defaults(func=commandCycleNew)
+  cancel = cycle.add_parser("cancel", help="cancel the jobs of a submitted step on this machine and mark it failed")
+  cancel.add_argument("step", help="step id, for example run/iceShaft")
+  cancel.set_defaults(func=commandCycleCancel)
   retry = cycle.add_parser("retry", help="make a failed or skipped step pending again on this machine")
   retry.add_argument("step", help="step id, for example build")
   retry.add_argument("--redo", action="store_true", help="also redo a done step and every step after it")

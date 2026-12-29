@@ -21,7 +21,9 @@ runs wait for their smoke run and for every layer-2 run. A step whose dependency
 skipped and shown grey. After a fix (a module, a machine file), `sdmverify cycle retry <step>`
 makes a failed or skipped step pending again on the machine, with the steps it skipped, and the
 next tick submits it. With `--redo`, a done step is redone too, with every step after it (for
-example the build after a change of the CTest launcher in the machine file).
+example the build after a change of the CTest launcher in the machine file). `sdmverify cycle cancel <step>` cancels
+the jobs of a submitted step and marks it failed, for a step whose jobs run an outdated deck; a
+`retry` then submits it again.
 
 The gold files of layer 1 come from `ERF_SDM_VERIF_GOLD_FILES`. After a cycle whose layer-1 tests
 all ran cleanly, and whose layer-2 cases pass, `sdmverify gold save` copies the plotfile of each

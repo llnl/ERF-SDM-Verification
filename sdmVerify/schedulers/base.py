@@ -77,6 +77,22 @@ class Scheduler:
     """
     raise NotImplementedError
 
+  def cancelCommand(self):
+    """! @brief The scheduler's command that cancels the jobs given after it.
+    @return list of command words
+    """
+    raise NotImplementedError
+
+  def cancel(self, job_ids):
+    """! @brief Cancel jobs.
+    @param job_ids job ids
+    @return (return code, combined output of the command)
+    """
+    if not job_ids:
+      return 0, ""
+    result = subprocess.run([*self.cancelCommand(), *job_ids], capture_output=True, text=True, check=False)
+    return result.returncode, (result.stdout + result.stderr).strip()
+
   def script(self, job):
     """! @brief The full job script.
     @param job JobSpec

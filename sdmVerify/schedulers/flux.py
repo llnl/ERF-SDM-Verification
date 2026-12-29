@@ -62,6 +62,12 @@ class Scheduler(BaseScheduler):
     """
     return [*fluxCommand(), "batch"]
 
+  def cancelCommand(self):
+    """! @brief flux cancel.
+    @return list of command words
+    """
+    return [*fluxCommand(), "cancel"]
+
   def queryStates(self, job_ids):
     """! @brief Job states from flux jobs.
     @param job_ids job ids

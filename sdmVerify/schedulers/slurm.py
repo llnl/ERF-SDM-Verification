@@ -56,6 +56,12 @@ class Scheduler(BaseScheduler):
     """
     return ["sbatch", "--parsable"]
 
+  def cancelCommand(self):
+    """! @brief scancel.
+    @return list of command words
+    """
+    return ["scancel"]
+
   def queryStates(self, job_ids):
     """! @brief Job states from sacct.
     @param job_ids job ids
