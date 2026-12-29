@@ -16,6 +16,9 @@ amr.v                          = 0
 
 erf.prob_name                  = "Bubble"
 erf.init_type                  = "uniform"
+prob.rho_0                     = 1.204328   # sea-level air: 1013.25 hPa and 293.15 K
+prob.T_0                       = 292.0496   # potential temperature, K
+prob.T_pert                    = 0.0        # no cooling by the "Bubble" problem
 erf.fixed_dt                   = 0.05
 erf.timestepping_type          = "RK3_NoSubstepping"
 erf.vert_implicit              = false

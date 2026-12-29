@@ -57,13 +57,18 @@ with the droplet fall speeds, against the baseline ensemble.
 | solute | NaCl, 1e-22 kg per particle |
 | time step | 0.05 s |
 | duration | 1800 s |
+| air | 1013.25 hPa and 293.15 K (`prob.rho_0`, `prob.T_0`, `prob.T_pert = 0`) |
 | switches | coalescence only: no phase change, no motion of the super-droplets, no Brownian collisions |
 
 - The kernel is `coalescence_kernel = "Halls"`, with `kernel_relative_velocity = "absolute_velocity"`.
 - `include_advection = true` gives each droplet its fall speed (ERF's default droplet fall-speed
   model, `CloudRainShima`). `advect_with_flow` and `advect_with_gravity` are false, so positions
   stay fixed and the boxes stay well mixed.
-- The set-up is that of Fig. 4 of Shima et al. (2009).
+- The "Bubble" problem of the uniform initial state cools the air by 15 K unless `prob.T_pert = 0`,
+  and the uniform state has a density of 1 kg m$^{-3}$ unless `prob.rho_0` is set. The air state
+  sets the fall speeds and so the kernel.
+- The set-up is that of Fig. 2b of Shima et al. (2009). The bin-model reference agrees with its
+  flux-method solution (peak of 1.15 g m$^{-3}$ near 1.7 mm at 1800 s).
 
 ## Metrics
 

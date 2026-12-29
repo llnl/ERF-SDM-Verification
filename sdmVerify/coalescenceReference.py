@@ -6,9 +6,9 @@ The bin model of binModel.py is run with the kernel and fall speed of ERF at com
 - TerminalVelocity::CloudRainShima (Source/MaterialProperties/ERF_TerminalVelocity.H);
 - water density rhor = 1000 kg m-3 (Source/Microphysics/ERF_MicrophysicsConstants.H).
 With no flow and "absolute_velocity", |v1 - v2| is the difference of the fall speeds. The air state
-of the fall speed is that of the decks: init_type "uniform" with rho_0 = 1 kg m-3 and theta = 300 K
-(Exec/ERF_Prob.cpp), to which the "Bubble" problem adds -15 K everywhere at constant pressure
-(Source/Prob/ERF_InitCustomPert_Bubble.H, all bubble radii zero).
+of the fall speed is that of the deck: init_type "uniform" with prob.rho_0 and prob.T_0
+(Exec/ERF_Prob.cpp), to which the "Bubble" problem adds prob.T_pert everywhere at constant pressure
+(Source/Prob/ERF_InitCustomPert_Bubble.H, all bubble radii zero). The decks set sea-level air.
 
 The spectra are convolved with the Gaussian kernel of ERF's spectrum diagnostic, of width
 sigma = 0.62 Np^(-1/5) in ln R (Np super-droplets in the domain), as the ERF spectra are.
@@ -71,12 +71,24 @@ HALL_EFFICIENCIES = np.loadtxt(
 )
 
 
-def airState():
-  """! @brief Density, pressure and temperature of the air of the coalescence decks.
+def airState(inputs):
+  """! @brief Density, pressure and temperature of the air of a coalescence deck.
+
+  ERF's uniform initial state has the density prob.rho_0 and the potential temperature prob.T_0; the
+  "Bubble" problem adds prob.T_pert (default -15 K) to the air temperature at constant pressure.
+  @param inputs path of the deck
   @return (kg m-3, Pa, K)
   """
-  pressure = P_REFERENCE * (R_DRY * 1.0 * 300.0 / P_REFERENCE) ** GAMMA
-  temperature = pressure / (R_DRY * 1.0) - 15.0
+  defaults = {"prob.rho_0": 1.0, "prob.T_0": 300.0, "prob.T_pert": -15.0}
+  values = {}
+  for key, default in defaults.items():
+    try:
+      values[key] = inputValues(inputs, key)[0]
+    except KeyError:
+      values[key] = default
+  rho, theta = values["prob.rho_0"], values["prob.T_0"]
+  pressure = P_REFERENCE * (R_DRY * rho * theta / P_REFERENCE) ** GAMMA
+  temperature = pressure / (R_DRY * rho) + values["prob.T_pert"]
   return pressure / (R_DRY * temperature), pressure, temperature
 
 
@@ -152,13 +164,14 @@ def longEfficiency(large, small):
 EFFICIENCIES = {"Hall": hallEfficiency, "Long": longEfficiency}
 
 
-def gravitationalKernel(name):
+def gravitationalKernel(name, inputs):
   """! @brief The kernel E pi (r1 + r2)^2 |v1 - v2| of ERF as a function of drop masses.
   @param name Hall or Long
+  @param inputs path of the deck, for the air state of the fall speed
   @return function K(m1, m2), masses in kg, K in m3 s-1
   """
   efficiency = EFFICIENCIES[name]
-  state = airState()
+  state = airState(inputs)
 
   def kernel(mass_1, mass_2):
     """! @brief Kernel values, m3 s-1."""
@@ -181,7 +194,7 @@ def main():
   per_cell = inputValues(inputs, f"{prefix}initial_particles_per_cell")[0]
   sigma = SIGMA0 * (np.prod(inputValues(inputs, "amr.n_cell")) * per_cell) ** (-0.2)
   spectra = solveCollection(
-    gravitationalKernel(name),
+    gravitationalKernel(name, inputs),
     inputValues(inputs, f"{prefix}initial_number_density")[0],
     inputValues(inputs, f"{prefix}initial_species_mean_mass_H2O")[0],
     list(reducer.STEPS),
