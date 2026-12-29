@@ -1,28 +1,107 @@
 layer: 2
-description: Deposition, aggregation and riming of ice falling through a 1D column (Brdar and Seifert 2018, Sec. 2.4.2)
-processes: [deposition, sublimation, aggregation, riming, sedimentation]
+description: Sedimentation, deposition and aggregation of ice falling through a 1D column, four process levels (Brdar and Seifert 2018, Sec. 2.4.2 and Fig. 7)
+processes: [deposition, sublimation, aggregation, sedimentation]
 stochastic: true
 inputs: inputs
-members: {baseline: 20, test: 5, rerun: 10}
+members: {baseline: 10, test: 3, rerun: 6}
 members_per_job: 1
+sweep:
+  S: "stop_time=180000.0 erf.fixed_dt=5.0 erf.plot_int_1=600
+    super_droplets_moisture.include_phase_change=false super_droplets_moisture.include_coalescence=false"
+  SD: "stop_time=39000.0 super_droplets_moisture.include_coalescence=false"
+  SDA01: "stop_time=54000.0"
+  SDA10: "stop_time=69000.0 super_droplets_moisture.ice_aggregation_efficiency=1.0"
 resources:
-  dane: {nodes: 1, ranks: 1, walltime: "01:00:00"}
-  matrix: {nodes: 1, ranks: 1, walltime: "01:00:00"}
-  tuolumne: {nodes: 1, ranks: 1, walltime: "01:00:00"}
+  dane: {nodes: 1, ranks: 1, walltime: "16:00:00"}
+  matrix: {nodes: 1, ranks: 1, walltime: "05:00:00"}
+  tuolumne: {nodes: 1, ranks: 1, walltime: "05:00:00"}
 metrics:
-  - {name: ice_mass_density, kind: profile, test: ensemble, coordinate: z,
-     label: "ice mass density, 12000-18000 s (kg m-3)"}
-  - {name: ice_number_density, kind: profile, test: ensemble, coordinate: z,
-     label: "ice number density, 12000-18000 s (m-3)"}
-  - {name: mean_monomers, kind: profile, test: ensemble, coordinate: z,
-     label: "monomers per ice particle, 12000-18000 s"}
-  - {name: ice_mass_flux, kind: profile, test: ensemble, coordinate: z,
-     label: "downward ice mass flux, 12000-18000 s (kg m-2 s-1)"}
+  - {name: Ni_S, kind: profile, test: ensemble, coordinate: z, label: "ice number density, S (m-3)"}
+  - {name: Mi_S, kind: profile, test: ensemble, coordinate: z, label: "ice mass density, S (kg m-3)"}
+  - {name: FN_S, kind: profile, test: ensemble, coordinate: z, label: "downward ice number flux, S (m-2 s-1)"}
+  - {name: FM_S, kind: profile, test: ensemble, coordinate: z, label: "downward ice mass flux, S (kg m-2 s-1)"}
+  - {name: Ni_SD, kind: profile, test: ensemble, coordinate: z, label: "ice number density, SD (m-3)"}
+  - {name: Mi_SD, kind: profile, test: ensemble, coordinate: z, label: "ice mass density, SD (kg m-3)"}
+  - {name: FN_SD, kind: profile, test: ensemble, coordinate: z, label: "downward ice number flux, SD (m-2 s-1)"}
+  - {name: FM_SD, kind: profile, test: ensemble, coordinate: z, label: "downward ice mass flux, SD (kg m-2 s-1)"}
+  - {name: Ni_SDA01, kind: profile, test: ensemble, coordinate: z, label: "ice number density, SDA, E = 0.1 (m-3)"}
+  - {name: Mi_SDA01, kind: profile, test: ensemble, coordinate: z, label: "ice mass density, SDA, E = 0.1 (kg m-3)"}
+  - {name: FN_SDA01, kind: profile, test: ensemble, coordinate: z, label: "downward ice number flux, SDA, E = 0.1 (m-2 s-1)"}
+  - {name: FM_SDA01, kind: profile, test: ensemble, coordinate: z, label: "downward ice mass flux, SDA, E = 0.1 (kg m-2 s-1)"}
+  - {name: Ni_SDA10, kind: profile, test: ensemble, coordinate: z, label: "ice number density, SDA, E = 1.0 (m-3)"}
+  - {name: Mi_SDA10, kind: profile, test: ensemble, coordinate: z, label: "ice mass density, SDA, E = 1.0 (kg m-3)"}
+  - {name: FN_SDA10, kind: profile, test: ensemble, coordinate: z, label: "downward ice number flux, SDA, E = 1.0 (m-2 s-1)"}
+  - {name: FM_SDA10, kind: profile, test: ensemble, coordinate: z, label: "downward ice mass flux, SDA, E = 1.0 (kg m-2 s-1)"}
+  - {name: mean_monomers, kind: profile, test: ensemble, coordinate: z, label: "monomers per ice particle, SDA, E = 1.0"}
   - {name: mass_spectrum_2250, kind: spectrum, test: ensemble, coordinate: log10_mass,
-     label: "dN/dlog10(m) at 2000-2500 m, 12000-18000 s (m-3)"}
+     label: "dN/dlog10(m) at 2000-2500 m, SDA, E = 1.0 (m-3)"}
   - {name: mass_spectrum_1250, kind: spectrum, test: ensemble, coordinate: log10_mass,
-     label: "dN/dlog10(m) at 1000-1500 m, 12000-18000 s (m-3)"}
-  - {name: rime_mass_density, kind: profile, test: ensemble, coordinate: z_rime,
-     label: "rime mass density, 6000-12000 s (kg m-3)"}
-  - {name: liquid_water_path, kind: series, test: ensemble, coordinate: t,
-     label: "liquid water path of the droplets (kg m-2)"}
+     label: "dN/dlog10(m) at 1000-1500 m, SDA, E = 1.0 (m-3)"}
+figures:
+  - name: temperature
+    x: z_column
+    curves: [{key: temperature_c, label: ERF}]
+    ylabel: 'temperature ($^\circ$C)'
+    vertical: true
+    caption: "Temperature of the column (the prescribed environment)."
+  - name: relative_humidity
+    x: z_column
+    curves: [{key: relative_humidity, label: ERF}]
+    ylabel: "relative humidity over water (%)"
+    vertical: true
+    caption: "Relative humidity over water of the column (the prescribed environment)."
+  - name: Ni
+    x: z
+    curves:
+      - {key: Ni_S, label: "S"}
+      - {key: Ni_SD, label: "SD"}
+      - {key: Ni_SDA01, label: "SDA, E = 0.1"}
+      - {key: Ni_SDA10, label: "SDA, E = 1.0"}
+    ylabel: "ice number density (m-3)"
+    vertical: true
+    caption: "Steady profile of the ice number density for the four process levels: sedimentation (S), with deposition
+      (SD), and with aggregation at collection efficiencies 0.1 and 1.0 (SDA)."
+  - name: FN
+    x: z
+    curves:
+      - {key: FN_S, label: "S"}
+      - {key: FN_SD, label: "SD"}
+      - {key: FN_SDA01, label: "SDA, E = 0.1"}
+      - {key: FN_SDA10, label: "SDA, E = 1.0"}
+    ylabel: "downward ice number flux (m-2 s-1)"
+    vertical: true
+    caption: "Steady profile of the downward ice number flux for the four process levels: sedimentation (S), with deposition
+      (SD), and with aggregation at collection efficiencies 0.1 and 1.0 (SDA)."
+  - name: Mi
+    x: z
+    curves:
+      - {key: Mi_S, label: "S"}
+      - {key: Mi_SD, label: "SD"}
+      - {key: Mi_SDA01, label: "SDA, E = 0.1"}
+      - {key: Mi_SDA10, label: "SDA, E = 1.0"}
+    ylabel: "ice mass density (kg m-3)"
+    vertical: true
+    caption: "Steady profile of the ice mass density for the four process levels: sedimentation (S), with deposition
+      (SD), and with aggregation at collection efficiencies 0.1 and 1.0 (SDA)."
+  - name: FM
+    x: z
+    curves:
+      - {key: FM_S, label: "S"}
+      - {key: FM_SD, label: "SD"}
+      - {key: FM_SDA01, label: "SDA, E = 0.1"}
+      - {key: FM_SDA10, label: "SDA, E = 1.0"}
+    ylabel: "downward ice mass flux (kg m-2 s-1)"
+    vertical: true
+    caption: "Steady profile of the downward ice mass flux for the four process levels: sedimentation (S), with deposition
+      (SD), and with aggregation at collection efficiencies 0.1 and 1.0 (SDA)."
+  - name: Ns
+    x: z
+    curves:
+      - {key: Ns_S, label: "S"}
+      - {key: Ns_SD, label: "SD"}
+      - {key: Ns_SDA01, label: "SDA, E = 0.1"}
+      - {key: Ns_SDA10, label: "SDA, E = 1.0"}
+    ylabel: "super-droplets per 20 m level"
+    vertical: true
+    caption: "Steady profile of the super-droplets per 20 m level for the four process levels: sedimentation (S), with deposition
+      (SD), and with aggregation at collection efficiencies 0.1 and 1.0 (SDA)."

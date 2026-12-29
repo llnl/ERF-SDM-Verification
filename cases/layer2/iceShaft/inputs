@@ -1,8 +1,8 @@
-# Ice injected at the top of a 5 km column falls through a frozen environment (kinematic mode) and
-# grows by deposition, aggregation and riming on a droplet reservoir at 1-2 km (input_sounding).
+# Ice injected at the top of a 5 km column falls through a frozen environment (kinematic mode,
+# input_sounding); the sweep of case.yaml adds deposition and then aggregation.
 erf.prob_name                  = "ice shaft"
 max_step                       = 1000000
-stop_time                      = 18000.0
+stop_time                      = 39000.0
 amrex.fpe_trap_invalid         = 1
 fabarray.mfiter_tile_size      = 1024 1024 1024
 
@@ -26,8 +26,8 @@ erf.v                          = 0
 amr.v                          = 0
 erf.check_int                  = -1
 erf.plot_file_1                = plt
-erf.plot_int_1                 = 1000             # every 1000 s
-erf.plot_vars_1                = density
+erf.plot_int_1                 = 3000             # every 3000 s
+erf.plot_vars_1                = density temp rel_humidity
 particles.disable_plt          = false            # super-droplet attributes for every metric
 
 super_droplets_moisture.kinematic_mode                          = true
@@ -36,26 +36,15 @@ super_droplets_moisture.diagnostics_interval                    = -1
 super_droplets_moisture.include_phase_change                    = true
 super_droplets_moisture.include_coalescence                     = true
 super_droplets_moisture.coalescence_bin_size                    = 4 4 1        # one box per level
-super_droplets_moisture.ice_aggregation_efficiency              = 1.0
+super_droplets_moisture.ice_aggregation_efficiency              = 0.1
 super_droplets_moisture.advect_with_flow                        = true
 super_droplets_moisture.advect_with_gravity                     = true
 super_droplets_moisture.prescribed_advection                    = false
 super_droplets_moisture.density_scaling                         = false
 super_droplets_moisture.aerosols                                = NaCl
 
-# cloud-droplet reservoir at 1-2 km (D = 20 um, about 0.3 g m^-3), set once
-super_droplets_moisture.num_initializations                     = 1
+super_droplets_moisture.num_initializations                     = 0
 super_droplets_moisture.multiplicity_type                       = "constant"
-super_droplets_moisture.particle_box_lo                         = 0.0 0.0 1000.0
-super_droplets_moisture.particle_box_hi                         = 80.0 80.0 2000.0
-super_droplets_moisture.initial_species_distribution_type_H2O   = "mass_constant"
-super_droplets_moisture.initial_species_mean_mass_H2O           = 4.19e-12     # kg
-super_droplets_moisture.initial_species_distribution_type_ice   = "mass_constant"
-super_droplets_moisture.initial_species_mean_mass_ice           = 0.0
-super_droplets_moisture.initial_aerosol_distribution_type_NaCl  = "mass_constant"
-super_droplets_moisture.initial_aerosol_mean_mass_NaCl          = 1.0e-19      # kg
-super_droplets_moisture.initial_number_density                  = 7.2e7        # m^-3
-super_droplets_moisture.initial_particles_per_cell              = 8
 
 # ice flux into the top cell, exponential distribution of mass, 4 super-droplets per second
 super_droplets_moisture.num_injections                          = 1

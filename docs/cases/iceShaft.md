@@ -2,8 +2,10 @@
 
 Case `iceShaft` (`cases/layer2/iceShaft`).
 
-Ice falling through a one-dimensional column with a supercooled droplet layer. It verifies
-deposition, sublimation, aggregation, riming and sedimentation together, against the baseline
+Ice injected at the top of a 5 km column falls through a prescribed frozen environment until its
+profiles are steady. Four sweep points add processes in turn, as in Fig. 7 of Brdar and Seifert
+(2018): sedimentation (S), with deposition and sublimation (SD), and with aggregation at collection
+efficiencies of 0.1 and 1.0 (SDA). The case verifies these processes together against the baseline
 ensemble.
 
 ## Physics
@@ -17,11 +19,10 @@ ensemble.
   with the capacitance $C$ of the spheroid, the saturation ratio over ice $S_i$, the ventilation
   factor $f_v$, and the heat and vapour diffusion terms $F_k$ and $F_d$.
 - Aggregation of ice pairs uses the kernel
-  $E_{\mathrm{agg}} (\sqrt{A_i} + \sqrt{A_j})^2 |v_i - v_j|$ with $E_{\mathrm{agg}}$ = 1.
-- Riming: ice particles collect cloud droplets with ERF's collision-riming efficiencies.
+  $E_{\mathrm{agg}} (\sqrt{A_i} + \sqrt{A_j})^2 |v_i - v_j|$, with $E_{\mathrm{agg}}$ = 0.1 or 1.0.
 - Sedimentation: each super-droplet falls with its terminal velocity.
-- Reference: none, the baseline ensemble. The case follows the column of Brdar and Seifert (2018),
-  Sec. 2.4.2.
+- Reference: none, the baseline ensemble. Brdar and Seifert (2018) show the same profiles from
+  McSnow; the figures below follow their Fig. 7.
 
 ## Set-up
 
@@ -29,48 +30,45 @@ ensemble.
 |---|---|
 | domain | 80 m x 80 m x 5000 m, periodic in x and y, slip walls at bottom and top |
 | grid | 4 x 4 x 250 cells (dz = 20 m) |
-| time step | 1 s |
-| duration | 18000 s |
 | mode | kinematic: the super-droplets do not change the flow state |
 | collision box | 4 x 4 x 1 cells, one box per level |
+| injected ice | top level (4980 to 5000 m), 1000 m$^{-3}$ s$^{-1}$, 4 super-droplets per second |
+| injected masses | exponential, mean 1e-9 kg, minimum 3.8e-11 kg, apparent density 100 kg m$^{-3}$ |
+| output | plotfiles every 3000 s with the super-droplet attributes |
 
-The environment (`input_sounding`, written by `makeSoundings.py`) has a temperature of 273.15 K at
-the surface with a lapse rate of 6.2 K km$^{-1}$, a surface pressure of 1000 hPa and three zones of
-humidity:
+Sweep points:
 
-| Height (km) | Humidity |
-|---|---|
-| above 2 | 2 % supersaturated over ice |
-| 1 to 2 | saturated over water |
-| below 1 | relative humidity over water falls downward from 100 % by 0.05 % per m |
+| Point | Processes | Aggregation efficiency | Time step (s) | Duration (s) | Steady window (s) |
+|---|---|---|---|---|---|
+| `S` | sedimentation | - | 5 | 180000 | 174000-180000 |
+| `SD` | + deposition and sublimation | - | 1 | 39000 | 33000-39000 |
+| `SDA01` | + aggregation | 0.1 | 1 | 54000 | 48000-54000 |
+| `SDA10` | + aggregation | 1.0 | 1 | 69000 | 63000-69000 |
 
-Super-droplets:
-
-| Population | Where | Number | Mass | Super-droplets |
-|---|---|---|---|---|
-| cloud droplets (set once) | 1 to 2 km | 7.2e7 m$^{-3}$ (0.3 g m$^{-3}$) | 4.19e-12 kg (diameter 20 um) | 8 per cell |
-| ice (injected) | 4980 to 5000 m | rate of 1000 m$^{-3}$ s$^{-1}$ | exponential, mean 1e-9 kg, minimum 3.8e-11 kg | 4 per second |
-
-- The injected ice has an apparent density of 100 kg m$^{-3}$; all particles carry NaCl (1e-19 kg).
+- The environment (`input_sounding`, written by `makeSoundings.py`) has a temperature of 273.15 K
+  at the surface with a lapse rate of 6.2 K km$^{-1}$, a surface pressure of 1000 hPa, 2 %
+  supersaturation over ice above 2 km, saturation over water from 1 to 2 km, and a relative
+  humidity over water that falls downward from 100 % by 0.05 % per m below 1 km.
+- `S` has no growth, so its profiles do not depend on the time step; the step of 5 s cuts the cost
+  of its long spin-up (the slowest ice takes about 50 h to settle).
+- The physical injection rate is that of Brdar and Seifert (2018); the number of super-droplets
+  injected per second sets the noise and the super-droplet count, not the expected profiles.
 
 ## Metrics
 
-| Metric | Kind | Test | Tolerance | Quantity |
-|---|---|---|---|---|
-| `ice_mass_density` | profile | ensemble | - | ice mass density, 12000-18000 s (kg m$^{-3}$) |
-| `ice_number_density` | profile | ensemble | - | ice number density, 12000-18000 s (m$^{-3}$) |
-| `mean_monomers` | profile | ensemble | - | monomers per ice particle, 12000-18000 s |
-| `ice_mass_flux` | profile | ensemble | - | downward ice mass flux, 12000-18000 s (kg m$^{-2}$ s$^{-1}$) |
-| `mass_spectrum_2250` | spectrum | ensemble | - | $dN/d\log_{10} m$ at 2000-2500 m, 12000-18000 s (m$^{-3}$) |
-| `mass_spectrum_1250` | spectrum | ensemble | - | $dN/d\log_{10} m$ at 1000-1500 m, 12000-18000 s (m$^{-3}$) |
-| `rime_mass_density` | profile | ensemble | - | rime mass density, 6000-12000 s (kg m$^{-3}$) |
-| `liquid_water_path` | series | ensemble | - | liquid water path of the droplets (kg m$^{-2}$) |
+| Metric | Kind | Test | Quantity |
+|---|---|---|---|
+| `Ni_{point}` | profile | ensemble | ice number density (m$^{-3}$) |
+| `Mi_{point}` | profile | ensemble | ice mass density (kg m$^{-3}$) |
+| `FN_{point}` | profile | ensemble | downward ice number flux (m$^{-2}$ s$^{-1}$) |
+| `FM_{point}` | profile | ensemble | downward ice mass flux (kg m$^{-2}$ s$^{-1}$) |
+| `mean_monomers` | profile | ensemble | monomers per ice particle, `SDA10` |
+| `mass_spectrum_2250` | spectrum | ensemble | $dN/d\log_{10} m$ at 2000-2500 m, `SDA10` (m$^{-3}$) |
+| `mass_spectrum_1250` | spectrum | ensemble | $dN/d\log_{10} m$ at 1000-1500 m, `SDA10` (m$^{-3}$) |
 
-- The metrics come from the super-droplet attributes in the plotfiles, every 1000 s.
-- Ice profiles use height bins of 100 m from 500 to 5000 m; the ice has sublimated below 300 m.
-  The rime profile covers 500 to 2000 m.
-- The ice profiles and spectra are means over the quasi-steady window, the rime mass over the
-  earlier window in which the ice collects the droplets.
+- `{point}` is each of `S`, `SD`, `SDA01` and `SDA10`: 16 profile metrics.
+- The profiles sum the live super-droplets (ice mass above 3.9e-23 kg) of each 20 m level and
+  average three plotfiles, 3000 s apart, over the steady window of the point.
 - Ensemble tests compare the test members with the baseline members
   ([acceptance](../acceptance.md)).
 
@@ -81,15 +79,15 @@ Super-droplets:
 
 ## Members and cost
 
-- Stochastic: 20 baseline members, 5 test members, 10 rerun members, 1 member per job.
-- One node and one rank per job on Dane, Matrix and Tuolumne; walltime limit 1 h.
-- Each member runs 18000 steps. No measured timings are recorded in the case; the job limit bounds
-  a member.
+- Stochastic: 10 baseline members, 3 test members, 6 rerun members, 1 member per job.
+- One node and one rank per job; walltime limits 16 h on Dane, 5 h on Matrix and Tuolumne.
+- A member runs 198000 steps over the four points. The shorter version of the case (18000 steps,
+  4 super-droplets per second) took 55 min on Dane and 12 min on Matrix.
 
 ## Notes
 
-- Droplet-droplet collisions are on as well, with ERF's default `sedimentation` kernel.
-- The droplets are set once, so the reservoir is not replenished.
+- The super-droplet count per level (figure `Ns`) is lower than in Brdar and Seifert (2018) by the
+  ratio of the injected super-droplet numbers; the other profiles compare directly.
 
 ## References
 

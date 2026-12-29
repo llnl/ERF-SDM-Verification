@@ -18,7 +18,7 @@ of its members. The figures show the ensembles of the machines, not a test again
 | [Deposition and sublimation](cases/depositionSublimation.md) | 2 | [`sublimationShaft`](cases/sublimationShaft.md) | deposition, sublimation, sedimentation | diffusion equation of a falling sphere, sweep of 3 humidities |
 | [Riming](cases/riming.md) | 2 | [`rimingShaft`](cases/rimingShaft.md) | riming, sedimentation | continuous-collection equation with ERF's kernel and rime density, sweep of 3 water contents |
 | [Aggregation](cases/aggregation.md) | 2 | [`iceAggregationBox`](cases/iceAggregationBox.md) | aggregation, fall speed | baseline ensemble; conserved ice mass |
-| [Several ice processes](cases/iceProcesses.md) | 2 | [`iceShaft`](cases/iceShaft.md) | deposition, sublimation, aggregation, riming, sedimentation | baseline ensemble (Brdar and Seifert 2018 column) |
+| [Several ice processes](cases/iceProcesses.md) | 2 | [`iceShaft`](cases/iceShaft.md) | deposition, sublimation, aggregation, sedimentation | baseline ensemble (Brdar and Seifert 2018 column, Fig. 7) |
 
 GPU builds of ERF leave out the collision tests of the test suite, so on GPUs coalescence,
 aggregation and riming are verified by the layer-2 cases only.
