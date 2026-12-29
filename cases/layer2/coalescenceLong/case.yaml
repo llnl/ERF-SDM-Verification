@@ -25,6 +25,15 @@ figures:
   - name: spectra
     x: radius_um
     log_x: true
-    curves: [{key: g_600, label: "600 s"}, {key: g_1200, label: "1200 s"}, {key: g_1800, label: "1800 s"}]
-    ylabel: "g(ln R) (g m-3)"
-    caption: "Droplet mass-density spectrum at three times."
+    curves: [{key: g_0, label: "0 s"},
+             {key: g_bin_0, label: "bin model (Bott 1998)", reference: true, colour: black},
+             {key: g_600, label: "600 s"},
+             {key: g_bin_600, label: null, reference: true, colour: black},
+             {key: g_1200, label: "1200 s"},
+             {key: g_bin_1200, label: null, reference: true, colour: black},
+             {key: g_1800, label: "1800 s"},
+             {key: g_bin_1800, label: null, reference: true, colour: black}]
+    ylabel: "g(ln R) (g m-3 per unit ln R)"
+    coordinate_limits: [10, 5000]
+    value_limits: [0, 1.8]
+    caption: "Droplet mass-density spectrum at 0, 600, 1200 and 1800 s, with the Bott (1998) bin-model solution black dashed."

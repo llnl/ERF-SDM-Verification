@@ -31,7 +31,12 @@ with the droplet fall speeds, against the baseline ensemble.
   1, & R > 50\ \mu\mathrm{m}.
   \end{cases}
   $$
-- Reference: none, the baseline ensemble. The kernel has no analytic solution.
+- Reference: the baseline ensemble. The kernel has no analytic solution. The spectra figure also
+  compares with a bin-model solution of the collection equation, the flux method of Bott (1998),
+  computed with ERF's kernel and droplet fall speed (`sdmVerify/coalescenceReference.py`) and
+  convolved with the Gaussian kernel of the spectrum below, so that it is what ERF's diagnostic
+  would show for the exact solution. The figure starts from the initial spectrum at 0 s. No metric
+  is tested against the bin model.
 - ERF samples super-droplet pairs with the linear sampling of Shima et al. (2009).
 - ERF writes the droplet mass-density spectrum with a Gaussian kernel in $\ln R$,
 
@@ -101,6 +106,9 @@ with the droplet fall speeds, against the baseline ensemble.
 
 ## References
 
+- Bott, A. (1998). A flux method for the numerical solution of the stochastic collection
+  equation. J. Atmos. Sci. 55, 2284-2293.
+  <https://doi.org/10.1175/1520-0469(1998)055%3C2284:AFMFTN%3E2.0.CO;2>
 - Long, A. B. (1974). Solutions to the droplet collection equation for polynomial kernels.
   J. Atmos. Sci. 31, 1040-1052.
   <https://doi.org/10.1175/1520-0469(1974)031%3C1040:STTDCE%3E2.0.CO;2>
