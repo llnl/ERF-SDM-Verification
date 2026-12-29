@@ -78,7 +78,7 @@ The set-up is that of Fig. 2 of Shima et al. (2009).
 
 ## Members and cost
 
-- Stochastic: 50 baseline members, 5 test members, 10 rerun members, 5 members per job.
+- Stochastic: 50 baseline members, 5 test members, 10 rerun members, 2 members per job (a member takes about 14 min on Matrix: 72000 steps of 0.05 s).
 - One node per job: 32 ranks on Dane, 4 ranks on Matrix and Tuolumne; walltime limit 1 h.
 - Dane runs with `amr.max_grid_size=4` (32 grids); the deck uses 8 (4 grids).
 - Each member advances 262144 super-droplets over 72000 steps. No measured timings are recorded

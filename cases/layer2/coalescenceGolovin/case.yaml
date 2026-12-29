@@ -4,7 +4,7 @@ processes: [coalescence]
 stochastic: true
 inputs: inputs
 members: {baseline: 50, test: 5, rerun: 10}
-members_per_job: 5
+members_per_job: 2
 resources:
   dane: {nodes: 1, ranks: 32, walltime: "01:00:00", erf_options: "amr.max_grid_size=4"}
   matrix: {nodes: 1, ranks: 4, walltime: "01:00:00"}
