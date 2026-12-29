@@ -10,7 +10,7 @@ Commands:
 - status: the state of every step of the active cycle.
 - reduce: reduce one run to its metrics (called inside the run jobs).
 - plot: run plot.py of a case on one run (called inside the run jobs for the first member).
-- figures: write the figures of a case page from the members of a cycle.
+- figures: write the figures of a case page from the members of a cycle (layer 1: its test pages).
 - report: write status.json and the results pages of a cycle.
 - baseline save: store the members of a baseline cycle as a new epoch (not signed off).
 - gold save: copy the plotfiles of the clean layer-1 tests of the active cycle into a new gold set.
@@ -20,16 +20,20 @@ import argparse
 import sys
 from pathlib import Path
 
+import yaml
+
 from . import __version__
 from .baselines import saveEpoch
 from .caseFigures import writeCaseFigures, writePlotfileFigures
 from .config import REPO_ROOT, SITE_VARIABLES, ConfigError, currentMachine, loadCases, loadSite, machineNames
 from .cycleState import MachineState, TickLock, currentCycle, cyclesDir
 from .goldFiles import saveGoldFiles
+from .layer1Pages import writeLayer1Pages
 from .reduction import reduceRun
 from .report import writeReport
 from .schedulers import FINAL_STATES, schedulerFor
 from .steps.build import goldDirectory
+from .steps.common import Paths
 from .tick import Ticker, newCycle
 
 
@@ -104,7 +108,7 @@ def commandCycleRetry(args):
     if not lock.acquired:
       raise SystemExit(f"a tick holds the lock of {machine.name}; try again after it")
     state = MachineState(cyclesDir(site.results_dir) / cycle_id, machine.name)
-    reset = state.retry(args.step, redo=args.redo, keep_points=args.keep_points)
+    reset = state.retry(args.step, redo=args.redo, keep_points=args.keep_points, alone=args.alone)
     state.save()
   print(f"{machine.name}: pending again: {', '.join(reset)}")
 
@@ -177,7 +181,15 @@ def commandFigures(args):
   if args.case not in cases:
     raise ConfigError(f"no case {args.case}")
   out = Path(args.out) if args.out else site.results_dir / "caseFigures"
-  written = writeCaseFigures(cases[args.case], site.results_dir, cycle_id, out)
+  case = cases[args.case]
+  if case.layer == 1:
+    out = out / case.name
+    manifest = cyclesDir(site.results_dir) / cycle_id / "manifest.yaml"
+    sha = yaml.safe_load(manifest.read_text())["erf"]["sha"]
+    source = Paths(site, currentMachine(None).name, cycle_id, sha).source
+    written = writeLayer1Pages(case, site.results_dir, cycle_id, source, out, hidden=[site.bank])
+  else:
+    written = writeCaseFigures(case, site.results_dir, cycle_id, out)
   print(f"{args.case}: {len(written)} files in {out}")
 
 
@@ -203,8 +215,6 @@ def commandBaselineSave(args):
   run = state.steps[f"run/{args.case}"]
   members = run.data["members"]
   files = [cycle_dir / machine.name / args.case / f"m{i:03d}.npz" for i, _ in members]
-  import yaml
-
   sha = yaml.safe_load((cycle_dir / "manifest.yaml").read_text())["erf"]["sha"]
   path = saveEpoch(machine.name, args.case, files, [s for _, s in members], sha, args.cycle)
   print(f"wrote {path}; set signed_off_by after review")
@@ -237,6 +247,9 @@ def parser():
   retry_mode.add_argument(
     "--keep-points", action="store_true", help="keep the sweep points that ran cleanly (split_sweep run steps)"
   )
+  retry_mode.add_argument(
+    "--alone", action="store_true", help="redo a done step alone; the steps after it keep their state"
+  )
   retry.set_defaults(func=commandCycleRetry)
   tick = sub.add_parser("tick", help="advance the active cycle on this machine")
   tick.add_argument("--no-submit", action="store_true", help="write job scripts without submitting")
@@ -257,7 +270,7 @@ def parser():
   plot.add_argument("--out", required=True)
   plot.set_defaults(func=commandPlot)
 
-  figures = sub.add_parser("figures", help="figures of a case page from the members of a cycle")
+  figures = sub.add_parser("figures", help="figures of a case page (layer 1: its test pages)")
   figures.add_argument("--case", required=True, help="case name")
   figures.add_argument("--cycle", help="cycle id (default: the active cycle)")
   figures.add_argument("--out", help="output directory (default: $ERF_SDM_VERIF_PATH/caseFigures)")

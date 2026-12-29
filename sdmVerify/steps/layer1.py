@@ -5,8 +5,13 @@ A passed test is green. A failed test whose ERF log is clean differs from its go
 orange. A failed test whose ERF log is incomplete or has a NaN or abort marker is red. A red
 regression test (an ERF run) fails the step, which stops layers 2 and 3 on the machine; a red
 unit test (a GoogleTest name, Suite.Test) makes the step red but lets layers 2 and 3 run.
+The job exports the ctest_environment of the case first ({results} and {case} stand for the
+results and case directories), so that unit tests that write curves for the docs pages run too,
+and removes the files of the variables in the results directory, so that no curve of an earlier
+run is left.
 """
 
+import shlex
 import xml.etree.ElementTree as ElementTree
 
 from ..cycleState import GREY, worstStatus
@@ -30,6 +35,11 @@ def start(ticker, step):
   out_dir = paths.caseResults(case.name)
   regex = case.extra.get("ctest_regex", "SDM")
   timeout = case.extra.get("ctest_timeout", 1800)
+  places = {"results": str(out_dir), "case": str(case.directory)}
+  environment = case.extra.get("ctest_environment") or {}
+  exports = [f"export {name}={shlex.quote(value.format(**places))}" for name, value in environment.items()]
+  outputs = [shlex.quote(v.format(**places)) for v in environment.values() if v.startswith("{results}")]
+  exports += [f"rm -f {' '.join(outputs)}"] if outputs else []
   job = JobSpec(
     name=f"sdmv-layer1-{ticker.cycle_id}",
     nodes=nodes,
@@ -38,7 +48,7 @@ def start(ticker, step):
     queue=machine.queueFor(nodes, walltime).name,
     workdir=paths.build,
     output=paths.jobs / "layer1.out",
-    body=[command("runCtests.sh", paths.build, regex, timeout, out_dir)],
+    body=[*exports, command("runCtests.sh", paths.build, regex, timeout, out_dir)],
   )
   ticker.submitJobs(step, [job])
 

@@ -96,6 +96,23 @@ def test_redo_done_step(tmp_path):
   assert sorted(state.retry("build", redo=True)) == ["build", "layer1", "run/a"]
 
 
+def test_alone_redoes_done_step_only(tmp_path):
+  """! @brief With alone, a done step is pending again and the steps after it keep their state, even a running one."""
+  state = MachineState(tmp_path, "dane")
+  state.add(Step("build", "build")).setState("done", "green", "built")
+  state.add(Step("layer1", "layer1", depends_on=["build"])).setState("done", "red", "1 unit test failed")
+  state.add(Step("run/a", "run", case="a", depends_on=["layer1"])).setState("done", "green", "clean")
+  state.add(Step("run/b", "run", case="b", depends_on=["layer1"])).setState("submitted", "grey", "job(s) 7")
+  state.steps["layer1"].data = {"tests": {"SDM_Box": "green"}}
+  assert state.retry("layer1", alone=True) == ["layer1"]
+  assert state.steps["layer1"].state == "pending" and state.steps["layer1"].data == {}
+  assert (state.steps["run/a"].state, state.steps["run/b"].state) == ("done", "submitted")
+  assert [s.step_id for s in state.ready()] == ["layer1"]
+  state.steps["run/a"].setState("failed", "red", "crashed")
+  with pytest.raises(ValueError):
+    state.retry("run/a", alone=True)
+
+
 def test_cancel_submitted_step(tmp_path):
   """! @brief Cancelling marks a submitted step failed and returns its jobs; a done step is refused."""
   state = MachineState(tmp_path, "dane")

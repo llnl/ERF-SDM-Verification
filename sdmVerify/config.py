@@ -366,6 +366,9 @@ def loadCase(directory):
       raise ConfigError(f"{path}: resources.{machine}.point_segments must be at least 1")
   if data.get("sweep") and int(data.get("segments", 1)) > 1:
     raise ConfigError(f"{path}: a case with a sweep cannot have segments")
+  environment = data.get("ctest_environment") or {}
+  if not isinstance(environment, dict) or not all(isinstance(v, str) for v in environment.values()):
+    raise ConfigError(f"{path}: ctest_environment must map variable names to strings")
   return Case(
     name=directory.name,
     layer=int(data["layer"]),

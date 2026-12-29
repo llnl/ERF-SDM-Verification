@@ -7,6 +7,13 @@ stochastic: false
 # CTest -R selection: the SDM regression tests and the GoogleTest suites of SDM processes.
 ctest_regex: 'SDM|^(Coalescence|Condensation|Freezing|IceDeposition|Melting|Riming|TerminalVelocity)(Kernel|Scalar)\.|^(MaterialProperties|SpeciesProjection)\.'
 ctest_timeout: 1800                    # seconds per test
+# Curves that unit tests write when these variables are set, plotted on the unit-test pages;
+# {results} is the results directory of the case, {case} this directory.
+ctest_environment:
+  ERF_ICEDEP_CURVES: "{results}/iceDepositionCurves.csv"
+  ERF_TV_CURVES: "{results}/terminalVelocityCurves.csv"
+  ERF_TV_EVAL_IN: "{case}/meltingFallSpeedInput.csv"
+  ERF_TV_EVAL_OUT: "{results}/meltingFallSpeedCurves.csv"
 resources:
   dane: {nodes: 1, walltime: "01:00:00"}
   matrix: {nodes: 1, walltime: "01:00:00"}

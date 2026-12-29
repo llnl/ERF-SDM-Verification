@@ -1,0 +1,713 @@
+# Descriptions of the SDM tests of the ERF test suite (ERF 5a8145e3f), for the docs pages of case sdmRegression.
+groups:
+  box: {title: Box tests, description: "Three-dimensional boxes for single microphysical processes."}
+  bubble: {title: Bubble tests, description: "Warm bubbles for transport, injection, refinement and moist processes."}
+  column: {title: Column tests, description: "Columns for ice processes and condensation."}
+  cloud: {title: Cloud cases, description: "Three-dimensional cloud cases driven by soundings and large-scale forcing."}
+  species: {title: Species diffusion and anelastic tests, description: "Vapor diffusion, anelastic and restart tests."}
+  statistical: {title: Statistical checks, description: "A script checks particle statistics; no gold file."}
+regression:
+  SDM_Anelastic_AMRRestart:
+    group: species
+    processes: [condensation, species diffusion, restart, regridding]
+    description: >-
+      The column is three-dimensional, 8 m x 4 m x 16 m with 1 m cells, with two vapor species and one
+      super-droplet per cell, and uses `erf.compressibility_type=Anelastic`. Phase change with 2 substeps and an
+      initial relaxation of 0.02 s is on, with `erf.c_p = 1200` and `erf.Cs = 2`. One refined level (ratio 2)
+      covers the lower half of the column, with `erf.regrid_int = 1`. A checkpoint written on one MPI rank at
+      step 2 is restarted on the test rank count and run to step 4.
+    compared: >-
+      The plotfile of the restarted run at step 4 against that of the uninterrupted run with fcompare (relative
+      tolerance 2e-11, absolute tolerance 2e-14 in double precision).
+  SDM_Anelastic_BoxParity:
+    group: species
+    processes: [condensation, species diffusion]
+    description: >-
+      The column is three-dimensional, 8 m x 4 m x 16 m with 1 m cells, with two vapor species and one
+      super-droplet per cell, and uses `erf.compressibility_type=Anelastic`. Phase change with 2 substeps and an
+      initial relaxation of 0.02 s is on, with `erf.c_p = 1200` and `erf.Cs = 2`. The same 4-step case runs on a
+      single box on one rank and on boxes split with `amr.max_grid_size_x=4`.
+    compared: >-
+      The step 4 plotfiles of the single-box and split-box runs against each other with fcompare (relative
+      tolerance 2e-11, absolute tolerance 2e-14 in double precision); no gold file.
+  SDM_Anelastic_initialization:
+    group: species
+    processes: [condensation]
+    description: >-
+      The column is three-dimensional, 8 m x 4 m x 16 m with 1 m cells, with two vapor species and one
+      super-droplet per cell, and uses `erf.compressibility_type=Anelastic`. It takes no time step and repeats
+      the initialization with and without a refined level, with and without `split_merge_amr`, and with and
+      without the initial phase relaxation.
+    compared: >-
+      The check script requires conserved species mass, agreement of the mesh condensate with the particle
+      masses, evaporation and latent cooling on every level under relaxation, and an initial checkpoint
+      independent of plot output (relative tolerance 2e-11 in double precision and 2e-5 in single precision).
+  SDM_Anelastic_Mixed01Restart:
+    group: species
+    processes: [condensation, species diffusion, restart, regridding]
+    description: >-
+      A three-dimensional 8 m x 4 m x 16 m column with two vapor species and one super-droplet per cell has a
+      fully compressible level 0 and an anelastic refined level. Phase change with 2 substeps and an initial
+      relaxation of 0.02 s is on, with `erf.c_p = 1200` and `erf.Cs = 2`. One refined level (ratio 2) covers the
+      lower half of the column, with `erf.regrid_int = 1`. The run restarts from the step 2 checkpoint and
+      continues to step 4.
+    compared: >-
+      The plotfile of the restarted run at step 4 against that of the uninterrupted run with fcompare (relative
+      tolerance 2e-11, absolute tolerance 2e-14 in double precision).
+  SDM_Anelastic_Mixed10Restart:
+    group: species
+    processes: [condensation, species diffusion, restart, regridding]
+    description: >-
+      A three-dimensional 8 m x 4 m x 16 m column with two vapor species and one super-droplet per cell has a
+      anelastic level 0 and a fully compressible refined level. Phase change with 2 substeps and an initial
+      relaxation of 0.02 s is on, with `erf.c_p = 1200` and `erf.Cs = 2`. One refined level (ratio 2) covers the
+      lower half of the column, with `erf.regrid_int = 1`. The run restarts from the step 2 checkpoint and
+      continues to step 4.
+    compared: >-
+      The plotfile of the restarted run at step 4 against that of the uninterrupted run with fcompare (relative
+      tolerance 2e-11, absolute tolerance 2e-14 in double precision).
+  SDM_Anelastic_phase:
+    group: species
+    processes: [condensation, species diffusion]
+    description: >-
+      The column is three-dimensional, 8 m x 4 m x 16 m with 1 m cells, with two vapor species and one
+      super-droplet per cell, and uses `erf.compressibility_type=Anelastic`. Phase change with 2 substeps
+      exchanges mass between vapor and particles while the vapor slab diffuses, over 160 steps of 0.0005 s.
+    compared: >-
+      The check script requires conserved vapor plus particle mass of each species, mesh condensate equal to the
+      particle projection and a particle water mass that falls below 90% of its initial value (relative
+      tolerance 2e-11 in double precision and 2e-5 in single precision).
+  SDM_Anelastic_regrid_splitmerge:
+    group: species
+    processes: [species diffusion, regridding]
+    description: >-
+      The column is three-dimensional, 8 m x 4 m x 16 m with 1 m cells, with two vapor species and one
+      super-droplet per cell, and uses `erf.compressibility_type=Anelastic`. A refined region in the lower half
+      of the column is removed and a region in the upper half is created during 160 steps of 0.0005 s, with
+      `erf.regrid_int = 1` and `super_droplets_moisture.split_merge_amr = true`.
+    compared: >-
+      The check script requires a fine level that disappears and reappears elsewhere, conserved vapor plus
+      particle mass and unchanged particle species mass (relative tolerance 2e-11 in double precision and 2e-5
+      in single precision).
+  SDM_Anelastic_Restart:
+    group: species
+    processes: [condensation, species diffusion, restart]
+    description: >-
+      The column is three-dimensional, 8 m x 4 m x 16 m with 1 m cells, with two vapor species and one
+      super-droplet per cell, and uses `erf.compressibility_type=Anelastic`. Phase change with 2 substeps and an
+      initial relaxation of 0.02 s is on, with `erf.c_p = 1200` and `erf.Cs = 2`. The run restarts from the step
+      2 checkpoint and continues to step 4.
+    compared: >-
+      The plotfile of the restarted run at step 4 against that of the uninterrupted run with fcompare (relative
+      tolerance 2e-11, absolute tolerance 2e-14 in double precision).
+  SDM_Box3D_Coal_Golovin:
+    group: box
+    processes: [coalescence]
+    description: >-
+      A three-dimensional periodic box of 200 m x 200 m x 100 m (8 x 8 x 4 cells) without flow or gravity holds
+      64 super-droplets per cell with exponentially distributed water mass (number density 8.39e6 m^-3).
+      Coalescence with the Golovin kernel runs for 4000 steps of 0.05 s with coalescence bins of 4 x 4 x 4
+      cells.
+    compared: >-
+      Plotfile plt04000 against the machine's gold file with fcompare (relative tolerance 1e-12, absolute
+      tolerance 1e-12).
+  SDM_Box3D_Coal_Halls:
+    group: box
+    processes: [coalescence]
+    description: >-
+      A three-dimensional periodic box of 200 m x 200 m x 100 m (8 x 8 x 4 cells) without flow or gravity holds
+      64 super-droplets per cell with exponentially distributed water mass (number density 8.39e6 m^-3).
+      Coalescence with the Hall kernel runs for 4000 steps of 0.05 s with coalescence bins of 4 x 4 x 4 cells.
+    compared: >-
+      Plotfile plt04000 against the machine's gold file with fcompare (relative tolerance 1e-12, absolute
+      tolerance 1e-12).
+  SDM_Box3D_Coal_Longs:
+    group: box
+    processes: [coalescence]
+    description: >-
+      A three-dimensional periodic box of 200 m x 200 m x 100 m (8 x 8 x 4 cells) without flow or gravity holds
+      64 super-droplets per cell with exponentially distributed water mass (number density 8.39e6 m^-3).
+      Coalescence with the Long kernel runs for 4000 steps of 0.05 s with coalescence bins of 4 x 4 x 4 cells.
+    compared: >-
+      Plotfile plt04000 against the machine's gold file with fcompare (relative tolerance 1e-12, absolute
+      tolerance 1e-12).
+  SDM_Box3D_Coal_Sedimentation:
+    group: box
+    processes: [coalescence]
+    description: >-
+      A three-dimensional periodic box of 200 m x 200 m x 100 m (8 x 8 x 4 cells) without flow or gravity holds
+      64 super-droplets per cell with exponentially distributed water mass (number density 8.39e6 m^-3).
+      Coalescence with the sedimentation kernel runs for 4000 steps of 0.05 s with coalescence bins of 4 x 4 x 4
+      cells.
+    compared: >-
+      Plotfile plt04000 against the machine's gold file with fcompare (relative tolerance 1e-12, absolute
+      tolerance 1e-12).
+  SDM_Box3D_Cond:
+    group: box
+    processes: [condensation]
+    description: >-
+      A three-dimensional periodic box of 0.8 m side (8^3 cells) holds one NaCl super-droplet per cell (number
+      density 1e7 m^-3) in a moist environment (`prob.qt_init = 0.02`). Particle motion, gravity and coalescence
+      are off, and phase change runs for 10 steps of 2e-4 s.
+    compared: >-
+      Plotfile plt00010 against the machine's gold file with fcompare (relative tolerance 2e-12, absolute
+      tolerance 3e-13).
+  SDM_Box3D_IceAgg:
+    group: box
+    processes: [aggregation]
+    description: >-
+      A three-dimensional periodic box of 200 m x 200 m x 100 m (8 x 8 x 4 cells) holds 64 ice super-droplets
+      per cell with exponentially distributed mass (number density 8.4e5 m^-3, apparent density 100 kg m^-3).
+      Ice-ice collection runs for 4500 steps of 1 s without flow, gravity or phase change.
+    compared: >-
+      Plotfile plt04500 against the machine's gold file with fcompare (relative tolerance 1e-12, absolute
+      tolerance 1e-12). Where the gold file is not enabled, the test only has to run to completion.
+  SDM_Box3D_IceFrzDep:
+    group: box
+    processes: [freezing, deposition]
+    description: >-
+      A three-dimensional box of 0.04 m side (4^3 cells), periodic in x and y, holds one super-droplet per cell
+      with 1e-14 kg of water in a cold environment (`prob.theta_pert = -60`). Phase change runs for 10 steps of
+      1e-5 s without particle motion or coalescence.
+    compared: >-
+      Plotfile plt00010 against the machine's gold file with fcompare (relative tolerance 1e-14, absolute
+      tolerance 1e-12).
+  SDM_Box3D_Recycling:
+    group: box
+    processes: [sedimentation]
+    description: >-
+      A three-dimensional 8 m x 8 m x 4 m box (8 x 8 x 4 cells) holds super-droplets with a water mass of 1e-3
+      kg that fall under gravity for 60 steps of 0.0025 s. Particle recycling is on
+      (`super_droplets_moisture.recycle_particles = true`), and phase change and coalescence are off.
+    compared: >-
+      Plotfile plt00060 against the machine's gold file with fcompare (relative tolerance 5e-13, absolute
+      tolerance 1e-14). Where the gold file is not enabled, the test only has to run to completion.
+  SDM_Box3D_SampledMultiplicity:
+    group: statistical
+    processes: [coalescence]
+    description: >-
+      A three-dimensional 400 m box (8^3 cells) initializes two super-droplet modes with 128 super-droplets per
+      cell each and `multiplicity_type = sampled`: a soil core with a coating of NH4HSO4 (two log-normal
+      aerosols), and exponentially distributed water on a constant aerosol mass. No time step is taken, so the
+      test checks the initialization; coalescence is left at its default (on).
+    compared: >-
+      The check script requires the weighted mean (0.05) and standard deviation (5%) of the logarithm of each
+      sampled component to match its distribution, uncorrelated core and coating (0.05) and the number density
+      of each mode.
+  SDM_Box3D_VTerm:
+    group: box
+    processes: [sedimentation]
+    description: >-
+      A three-dimensional 8 m x 8 m x 4 m box (8 x 8 x 4 cells) holds super-droplets with a water mass of
+      4.19e-6 kg (1 mm radius). One step of 0.00125 s under gravity, without phase change or coalescence,
+      exercises the terminal velocity.
+    compared: >-
+      Plotfile plt00001 against the machine's gold file with fcompare (relative tolerance 5e-13, absolute
+      tolerance 1e-14).
+  SDM_Bubble2D_Adv:
+    group: bubble
+    processes: [advection]
+    description: >-
+      A two-dimensional 20 km x 10 km domain (100 x 50 cells in x and z, 4 cells in y) with a warm bubble
+      carries NaCl super-droplets, one per cell, advected by the flow without gravity, phase change or
+      coalescence for 50 steps of 0.5 s. The bubble perturbation is 2 K.
+    compared: >-
+      Plotfile plt00050 against the machine's gold file with fcompare (relative tolerance 1e-12, absolute
+      tolerance 1e-12).
+  SDM_Bubble2D_Adv_AMR1:
+    group: bubble
+    processes: [advection, regridding]
+    description: >-
+      A two-dimensional 20 km x 10 km domain (100 x 50 base cells) with a 20 K warm bubble carries NaCl
+      super-droplets seeded inside a 1 km radius region, 4 per cell, advected without gravity, phase change or
+      coalescence. One refined level follows the super-droplet count (`sdm_count_refine`), with regridding every
+      10 steps, for 50 steps of 0.5 s.
+    compared: >-
+      Plotfile plt00050 against the machine's gold file with fcompare (relative tolerance 1e-12, absolute
+      tolerance 1e-12).
+  SDM_Bubble2D_Adv_AMR2:
+    group: bubble
+    processes: [advection, regridding]
+    description: >-
+      A two-dimensional 20 km x 10 km domain (100 x 50 base cells) with a 20 K warm bubble carries NaCl
+      super-droplets seeded inside a 1 km radius region, 4 per cell, advected without gravity, phase change or
+      coalescence. Two refined levels follow the super-droplet count (`sdm_count_refine`), with regridding every
+      10 steps, for 25 steps of 1 s.
+    compared: >-
+      Plotfile plt00025 against the machine's gold file with fcompare (relative tolerance 1e-12, absolute
+      tolerance 1e-12).
+  SDM_Bubble2D_Adv_InitSampling:
+    group: bubble
+    processes: [advection]
+    description: >-
+      A two-dimensional 20 km x 10 km domain (100 x 50 cells in x and z, 4 cells in y) with a warm bubble
+      carries NaCl super-droplets, 8 per cell, with the aerosol mass drawn from an exponential distribution
+      (`mass_exponential`). No time step is taken, so the test checks the sampled initial state.
+    compared: >-
+      Plotfile plt00000 against the machine's gold file with fcompare (relative tolerance 1e-14, absolute
+      tolerance 1e-14). Where the gold file is not enabled, the test only has to run to completion.
+  SDM_Bubble2D_Adv_TfzINAS:
+    group: bubble
+    processes: [advection]
+    description: >-
+      A two-dimensional 20 km x 10 km warm-bubble domain carries 8 super-droplets per cell with soil aerosol of
+      exponentially distributed mass, which act as ice-nucleating particles. No time step is taken, so the test
+      checks the initial state, including the sampled freezing temperatures.
+    compared: >-
+      Plotfile plt00000 against the machine's gold file with fcompare (relative tolerance 1e-14, absolute
+      tolerance 1e-14). Where the gold file is not enabled, the test only has to run to completion.
+  SDM_Bubble2D_Adv_wInjection:
+    group: bubble
+    processes: [advection, injection]
+    description: >-
+      A two-dimensional 20 km x 10 km moist warm-bubble domain (200 x 100 cells in x and z) starts without
+      super-droplets and runs 50 steps of 0.5 s with particle advection and no gravity, phase change or
+      coalescence. Three injections add NaCl super-droplets: two uniform boxes with opposite inflow velocities,
+      one of them limited to 10-15 s, and one bubble-shaped region active for 0-20 s.
+    compared: >-
+      Plotfile plt00050 against the machine's gold file with fcompare (relative tolerance 5e-12, absolute
+      tolerance 5e-12). Where the gold file is not enabled, the test only has to run to completion.
+  SDM_Bubble2D_FracInjection:
+    group: bubble
+    processes: [advection, injection]
+    description: >-
+      A two-dimensional 20 km x 10 km moist warm-bubble domain (200 x 100 cells in x and z) starts without
+      super-droplets and runs 50 steps of 0.5 s with particle advection and no gravity, phase change or
+      coalescence. One injection with `particles_per_cell = 1` requests 0.1 super-droplet per cell per step, so
+      the fractional amounts accumulate to one super-droplet per cell every 10 steps.
+    compared: >-
+      Plotfile plt00050 against the machine's gold file with fcompare (relative tolerance 5e-12, absolute
+      tolerance 5e-12).
+  SDM_Bubble2D_PerBoxInjection:
+    group: bubble
+    processes: [advection, injection]
+    description: >-
+      A two-dimensional 20 km x 10 km moist warm-bubble domain (200 x 100 cells in x and z) starts without
+      super-droplets and runs 50 steps of 0.5 s with particle advection and no gravity, phase change or
+      coalescence. One injection omits `particles_per_cell` and scatters about 10 super-droplets per step over
+      the injection box, with a multiplicity of about 100 set by `min_multiplicity`.
+    compared: >-
+      Plotfile plt00050 against the machine's gold file with fcompare (relative tolerance 5e-12, absolute
+      tolerance 5e-12). Where the gold file is not enabled, the test only has to run to completion.
+  SDM_Bubble2D_Tiled:
+    group: bubble
+    processes: [advection]
+    description: >-
+      A two-dimensional 20 km x 10 km domain (100 x 50 cells in x and z, 4 cells in y) with a warm bubble
+      carries NaCl super-droplets, one per cell, advected by the flow without gravity, phase change or
+      coalescence for 50 steps of 0.5 s. The deck of SDM_Bubble2D_Adv is run with MFIter tiling forced on
+      (`fabarray.mfiter_tile_size=8 8 8`).
+    compared: >-
+      Plotfile plt00050 against the machine's gold file with fcompare (relative tolerance 1e-12, absolute
+      tolerance 1e-12).
+  SDM_Bubble2D_WoA:
+    group: bubble
+    processes: [advection]
+    description: >-
+      A two-dimensional 20 km x 10 km domain (100 x 50 cells in x and z, 4 cells in y) with a warm bubble
+      carries NaCl super-droplets, one per cell, advected by the flow without gravity, phase change or
+      coalescence for 50 steps of 0.5 s. The mesh is terrain-fitted (`erf.terrain_type = StaticFittedMesh`,
+      `prob.custom_terrain_type = WoA`), which exercises the particle vertical-coordinate conversion.
+    compared: >-
+      Plotfile plt00050 against the machine's gold file with fcompare (relative tolerance 1e-12, absolute
+      tolerance 1e-12).
+  SDM_Bubble3D_Adv:
+    group: bubble
+    processes: [advection]
+    description: >-
+      A three-dimensional 9.6 km x 9.6 km x 4.8 km closed domain (48 x 48 x 24 base cells) with a 100 K warm
+      bubble carries 4 NaCl super-droplets per cell inside a 480 m radius sphere, advected without gravity,
+      phase change or coalescence for 20 steps of 1 s.
+    compared: >-
+      Plotfile plt00020 against the machine's gold file with fcompare (relative tolerance 1e-12, absolute
+      tolerance 1e-12).
+  SDM_Bubble3D_Adv_AMR1:
+    group: bubble
+    processes: [advection, regridding]
+    description: >-
+      A three-dimensional 9.6 km x 9.6 km x 4.8 km closed domain (48 x 48 x 24 base cells) with a 100 K warm
+      bubble carries 4 NaCl super-droplets per cell inside a 480 m radius sphere, advected without gravity,
+      phase change or coalescence for 20 steps of 1 s. One refined level follows the super-droplet count, with
+      regridding every step.
+    compared: >-
+      Plotfile plt00020 against the machine's gold file with fcompare (relative tolerance 1e-12, absolute
+      tolerance 1e-12).
+  SDM_Bubble3D_Adv_AMR2:
+    group: bubble
+    processes: [advection, regridding]
+    description: >-
+      A three-dimensional 9.6 km x 9.6 km x 4.8 km closed domain (48 x 48 x 24 base cells) with a 100 K warm
+      bubble carries 4 NaCl super-droplets per cell inside a 480 m radius sphere, advected without gravity,
+      phase change or coalescence for 20 steps of 1 s. Two refined levels follow the super-droplet count, with
+      regridding every step.
+    compared: >-
+      Plotfile plt00020 against the machine's gold file with fcompare (relative tolerance 1e-12, absolute
+      tolerance 1e-12).
+  SDM_Congestus3D:
+    group: cloud
+    processes: [condensation, coalescence, advection, sedimentation]
+    description: >-
+      A three-dimensional 6.4 km x 6.4 km x 10 km congestus domain (32 x 32 x 50 cells) is initialized from a
+      sounding, with a surface layer and spatially varying heating and moistening. Ammonium sulfate
+      super-droplets undergo phase change, Hall coalescence, advection and sedimentation for 20 steps of 0.5 s.
+    compared: >-
+      Plotfile plt00020 against the machine's gold file with fcompare (relative tolerance 5e-13, absolute
+      tolerance 5e-13).
+  SDM_DiagnosticsRestart:
+    group: species
+    processes: [condensation, species diffusion, restart]
+    description: >-
+      The species diffusion column runs 6 steps with phase change, with diagnostics and plotfiles every 2 steps,
+      and is restarted from the checkpoints at steps 2 and 3. The test exercises the step and time labels of the
+      super-droplet diagnostics.
+    compared: >-
+      The check script requires the expected set of g(ln R) files, restarted values equal to those of the
+      uninterrupted run (relative 1e-5) and, in builds that write binned distributions, their time and step
+      equal to those of the plotfile.
+  SDM_FreezingShaft:
+    group: column
+    processes: [freezing]
+    description: >-
+      A three-dimensional 4 km column (100 levels) is horizontally periodic on 8 x 8 cells of 20 m, with the air
+      state held fixed (`kinematic_mode`). Supercooled droplets of 20 um diameter, each with a soil
+      ice-nucleating particle, lie in air that cools from -8 C to -40 C with height. One step of 0.5 s freezes
+      each droplet whose sampled INAS freezing temperature exceeds the local temperature.
+    compared: >-
+      Plotfile plt00001 against the machine's gold file with fcompare (relative tolerance 1e-12, absolute
+      tolerance 1e-12). Where the gold file is not enabled, the test only has to run to completion.
+  SDM_MeltingLayer:
+    group: column
+    processes: [melting, sedimentation, injection]
+    description: >-
+      A three-dimensional 800 m column (80 levels) is horizontally periodic on 8 x 8 cells of 20 m, with the air
+      state held fixed (`kinematic_mode`). Low-density ice flakes of 10 mm diameter are injected at the top, at
+      0 C, and fall into air that warms to +4.8 C at the surface. The 300 steps of 0.5 s exercise melting and
+      the terminal velocity of mixed ice-water particles.
+    compared: >-
+      Plotfile plt00300 against the machine's gold file with fcompare (relative tolerance 1e-12, absolute
+      tolerance 1e-12).
+  SDM_MoistBubble2D_AMR1:
+    group: bubble
+    processes: [condensation, advection, sedimentation, regridding]
+    description: >-
+      A two-dimensional 20 km x 10 km moist warm-bubble domain (50 x 25 base cells, 8 NaCl super-droplets per
+      cell) has one refined level that follows cloud water (`qc_refine`). It runs 20 steps of 0.5 s with
+      condensation, particle advection and sedimentation, two-way coupling between levels, and no coalescence or
+      cold processes.
+    compared: >-
+      Plotfile plt00020 against the machine's gold file with fcompare (relative tolerance 1e-12, absolute
+      tolerance 1e-12).
+  SDM_MoistBubble3D_AMR1:
+    group: bubble
+    processes: [condensation, advection, sedimentation, regridding]
+    description: >-
+      A three-dimensional 9.6 km x 9.6 km x 4.8 km moist warm-bubble domain (48 x 48 x 24 base cells, 4 NaCl
+      super-droplets per cell) has one refined level that follows cloud water. It runs 20 steps of 1 s with
+      condensation, particle advection and sedimentation, two-way coupling between levels, and no coalescence or
+      cold processes.
+    compared: >-
+      Plotfile plt00020 against the machine's gold file with fcompare (relative tolerance 1e-12, absolute
+      tolerance 1e-12).
+  SDM_MoistBubble3D_AMR2:
+    group: bubble
+    processes: [condensation, advection, sedimentation, regridding]
+    description: >-
+      A three-dimensional 9.6 km x 9.6 km x 4.8 km moist warm-bubble domain (48 x 48 x 24 base cells, 4 NaCl
+      super-droplets per cell) has two refined levels that follow cloud water. It runs 20 steps of 1 s with
+      condensation, particle advection and sedimentation, two-way coupling between levels, and no coalescence or
+      cold processes.
+    compared: >-
+      Plotfile plt00020 against the machine's gold file with fcompare (relative tolerance 1e-12, absolute
+      tolerance 1e-12).
+  SDM_MultiSpecies_Bubble2D:
+    group: bubble
+    processes: [condensation, coalescence, advection, sedimentation]
+    description: >-
+      A two-dimensional 20 km x 10 km moist warm-bubble domain (100 x 50 cells) carries super-droplets with two
+      additional condensable species, `water` and `agua`, and NaCl aerosol. One step of 0.5 s runs with phase
+      change, Hall coalescence, advection and sedimentation.
+    compared: >-
+      Plotfile plt00001 against the machine's gold file with fcompare (relative tolerance 5e-12, absolute
+      tolerance 1e-12).
+  SDM_RICO3D:
+    group: cloud
+    processes: [condensation, coalescence, advection, sedimentation]
+    description: >-
+      A three-dimensional 12.8 km x 12.8 km x 4 km RICO domain (32 x 32 x 25 cells), periodic horizontally, uses
+      the `rico` surface layer, Smagorinsky diffusion, subsidence and large-scale forcing. NH4HSO4
+      super-droplets undergo phase change, Hall coalescence, advection and sedimentation for 10 steps of 2.5 s.
+    compared: >-
+      Plotfile plt00010 against the machine's gold file with fcompare (relative tolerance 5e-13, absolute
+      tolerance 5e-13).
+  SDM_RICO3D_InitSampling:
+    group: cloud
+    processes: [condensation, coalescence, advection, sedimentation]
+    description: >-
+      A three-dimensional 12.8 km x 12.8 km x 4 km RICO domain (32 x 32 x 25 cells), periodic horizontally,
+      initializes two log-normal NH4HSO4 aerosol modes (mean radii 30 nm and 140 nm, 4 super-droplets per cell
+      each). No time step is taken, so the test checks the sampled initial state.
+    compared: >-
+      Plotfile plt00000 against the machine's gold file with fcompare (relative tolerance 1e-14, absolute
+      tolerance 2e-13). Where the gold file is not enabled, the test only has to run to completion.
+  SDM_RimingShaft:
+    group: column
+    processes: [riming, coalescence, sedimentation, injection]
+    description: >-
+      A three-dimensional 1 km column (100 levels) is horizontally periodic on 8 x 8 cells of 20 m, with the air
+      state held fixed (`kinematic_mode`). Solid ice spheres of 2 mm diameter are injected at the top and fall
+      through a supercooled cloud of 10 um radius droplets at -10 C, growing by collection for 400 steps of 0.25
+      s with phase change off.
+    compared: >-
+      Plotfile plt00400 against the machine's gold file with fcompare (relative tolerance 1e-12, absolute
+      tolerance 1e-12). Where the gold file is not enabled, the test only has to run to completion.
+  SDM_SineMassFlux:
+    group: column
+    processes: [condensation, advection]
+    description: >-
+      A column of 400 m x 400 m x 2975 m (4 x 4 x 50 cells) uses a prescribed sinusoidal mass flux
+      (`prescribed_advection`, `dimensionality = one_d_z`). Log-normal ammonium sulfate super-droplets, 128 per
+      cell, undergo condensation and advection for 50 steps of 0.25 s without sedimentation or coalescence.
+    compared: >-
+      Plotfile plt00050 against the machine's gold file with fcompare (relative tolerance 1e-14, absolute
+      tolerance 1e-14). Where the gold file is not enabled, the test only has to run to completion.
+  SDM_SpeciesDiffusion_amr:
+    group: species
+    processes: [species diffusion]
+    description: >-
+      The deck is a three-dimensional 8 m x 4 m x 16 m column with 1 m cells, a sheared constant-density
+      sounding, a slab of two vapor species (`water`, `agua`), one super-droplet per cell and Smagorinsky
+      diffusion (`erf.Cs = 12`), run for 4 steps of 0.02 s with implicit moisture diffusion. A static refined
+      level (ratio 2) covers the lower half of the column.
+    compared: >-
+      The check script requires conserved composite species mass, a diffusing vapor slab and unchanged particle
+      condensate (relative tolerance 2e-11 in double precision and 2e-5 in single precision).
+  SDM_SpeciesDiffusion_AMRRestart:
+    group: species
+    processes: [species diffusion, restart, regridding]
+    description: >-
+      The deck is a three-dimensional 8 m x 4 m x 16 m column with 1 m cells, a sheared constant-density
+      sounding, a slab of two vapor species (`water`, `agua`), one super-droplet per cell and Smagorinsky
+      diffusion (`erf.Cs = 12`), run for 4 steps of 0.02 s with implicit moisture diffusion. One refined level
+      (ratio 2) covers the lower half of the column, with `erf.regrid_int = 1`. The run restarts from the step 2
+      checkpoint and continues to step 4.
+    compared: >-
+      The plotfile of the restarted run at step 4 against that of the uninterrupted run with fcompare (relative
+      tolerance 2e-11, absolute tolerance 2e-14 in double precision).
+  SDM_SpeciesDiffusion_BoxParity:
+    group: species
+    processes: [species diffusion]
+    description: >-
+      The deck is a three-dimensional 8 m x 4 m x 16 m column with 1 m cells, a sheared constant-density
+      sounding, a slab of two vapor species (`water`, `agua`), one super-droplet per cell and Smagorinsky
+      diffusion (`erf.Cs = 12`), run for 4 steps of 0.02 s with implicit moisture diffusion. It runs on a single
+      box on one rank and on boxes split with `amr.max_grid_size_x=4`.
+    compared: >-
+      The step 4 plotfiles of the single-box and split-box runs against each other with fcompare (relative
+      tolerance 2e-11, absolute tolerance 2e-14 in double precision); no gold file.
+  SDM_SpeciesDiffusion_column:
+    group: species
+    processes: [species diffusion]
+    description: >-
+      The deck is a three-dimensional 8 m x 4 m x 16 m column with 1 m cells, a sheared constant-density
+      sounding, a slab of two vapor species (`water`, `agua`), one super-droplet per cell and Smagorinsky
+      diffusion (`erf.Cs = 12`), run for 4 steps of 0.02 s with implicit moisture diffusion. The result is
+      compared with a well-resolved explicit run of 160 steps of 0.0005 s.
+    compared: >-
+      The check script requires conserved species mass, a diffusing vapor slab, unchanged particle condensate
+      and a vapor L2 norm within 8% of the explicit run (relative tolerance 2e-11 in double precision and 2e-5
+      in single precision).
+  SDM_SpeciesDiffusion_initialization:
+    group: species
+    processes: [condensation]
+    description: >-
+      The deck is a three-dimensional 8 m x 4 m x 16 m column with two vapor species and one super-droplet per
+      cell. It takes no time step and repeats the initialization with and without a refined level, with and
+      without `split_merge_amr`, and with and without the initial phase relaxation.
+    compared: >-
+      The check script requires conserved species mass, agreement of the mesh condensate with the particle
+      masses, evaporation and latent cooling on every level under relaxation, and an initial checkpoint
+      independent of plot output (relative tolerance 2e-11 in double precision and 2e-5 in single precision).
+  SDM_SpeciesDiffusion_InitialRelaxationRestart:
+    group: species
+    processes: [condensation, species diffusion, restart]
+    description: >-
+      The species diffusion column has one refined level over its lower half, phase change, an initial
+      relaxation of 0.02 s and `erf.Cs = 2`. The run restarts from the step 2 checkpoint and continues to step
+      4, which checks that the relaxation is not applied again.
+    compared: >-
+      The plotfile of the restarted run at step 4 against that of the uninterrupted run with fcompare (relative
+      tolerance 2e-11, absolute tolerance 2e-14 in double precision).
+  SDM_SpeciesDiffusion_injection:
+    group: species
+    processes: [species diffusion, injection, advection]
+    description: >-
+      The deck is a three-dimensional 8 m x 4 m x 16 m column with 1 m cells, a sheared constant-density
+      sounding, a slab of two vapor species (`water`, `agua`), one super-droplet per cell and Smagorinsky
+      diffusion (`erf.Cs = 12`), run for 4 steps of 0.02 s with implicit moisture diffusion. Super-droplets are
+      injected into a box inside the refined lower half or across its upper interface. The runs cover advection
+      on and off and `split_merge_amr` on and off.
+    compared: >-
+      The check script requires every particle on its finest level, conserved mass including the injected amount
+      and agreement of the mesh condensate with the particle masses (relative tolerance 2e-11 in double
+      precision and 2e-5 in single precision).
+  SDM_SpeciesDiffusion_injection_phase:
+    group: species
+    processes: [condensation, species diffusion, injection, advection]
+    description: >-
+      The deck is a three-dimensional 8 m x 4 m x 16 m column with 1 m cells, a sheared constant-density
+      sounding, a slab of two vapor species (`water`, `agua`), one super-droplet per cell and Smagorinsky
+      diffusion (`erf.Cs = 12`), run for 4 steps of 0.02 s with implicit moisture diffusion. Super-droplets are
+      injected into a box inside the refined lower half or across its upper interface. The runs cover advection
+      on and off and `split_merge_amr` on and off. Phase change is on, with `erf.Cs = 2`.
+    compared: >-
+      The check script requires every particle on its finest level, conserved mass including the injected amount
+      and agreement of the mesh condensate with the particle masses, with active phase change (relative
+      tolerance 2e-11 in double precision and 2e-5 in single precision).
+  SDM_SpeciesDiffusion_phase:
+    group: species
+    processes: [condensation, species diffusion]
+    description: >-
+      The deck is a three-dimensional 8 m x 4 m x 16 m column with 1 m cells, a sheared constant-density
+      sounding, a slab of two vapor species (`water`, `agua`), one super-droplet per cell and Smagorinsky
+      diffusion (`erf.Cs = 12`), run for 4 steps of 0.02 s with implicit moisture diffusion. Phase change is on,
+      so vapor and particles exchange mass during diffusion.
+    compared: >-
+      The check script requires conserved vapor plus particle mass of each species and a particle water mass
+      that falls below 90% of its initial value (relative tolerance 2e-11 in double precision and 2e-5 in single
+      precision).
+  SDM_SpeciesDiffusion_regrid:
+    group: species
+    processes: [species diffusion, regridding]
+    description: >-
+      The deck is a three-dimensional 8 m x 4 m x 16 m column with 1 m cells, a sheared constant-density
+      sounding, a slab of two vapor species (`water`, `agua`), one super-droplet per cell and Smagorinsky
+      diffusion (`erf.Cs = 12`), run for 4 steps of 0.02 s with implicit moisture diffusion. A refined region in
+      the lower half of the column is removed and a region in the upper half is created, with `erf.regrid_int =
+      1`.
+    compared: >-
+      The check script requires a fine level that disappears and reappears elsewhere, conserved vapor plus
+      particle mass and unchanged particle species mass (relative tolerance 2e-11 in double precision and 2e-5
+      in single precision).
+  SDM_SpeciesDiffusion_regrid_splitmerge:
+    group: species
+    processes: [species diffusion, regridding]
+    description: >-
+      The deck is a three-dimensional 8 m x 4 m x 16 m column with 1 m cells, a sheared constant-density
+      sounding, a slab of two vapor species (`water`, `agua`), one super-droplet per cell and Smagorinsky
+      diffusion (`erf.Cs = 12`), run for 4 steps of 0.02 s with implicit moisture diffusion. A refined region in
+      the lower half of the column is removed and a region in the upper half is created, with `erf.regrid_int =
+      1`. AMR splitting and merging of super-droplets is on.
+    compared: >-
+      The check script requires a fine level that disappears and reappears elsewhere, conserved vapor plus
+      particle mass and unchanged particle species mass (relative tolerance 2e-11 in double precision and 2e-5
+      in single precision).
+  SDM_SpeciesDiffusion_Restart:
+    group: species
+    processes: [species diffusion, restart]
+    description: >-
+      The deck is a three-dimensional 8 m x 4 m x 16 m column with 1 m cells, a sheared constant-density
+      sounding, a slab of two vapor species (`water`, `agua`), one super-droplet per cell and Smagorinsky
+      diffusion (`erf.Cs = 12`), run for 4 steps of 0.02 s with implicit moisture diffusion. The run restarts
+      from the step 2 checkpoint and continues to step 4.
+    compared: >-
+      The plotfile of the restarted run at step 4 against that of the uninterrupted run with fcompare (relative
+      tolerance 2e-11, absolute tolerance 2e-14 in double precision).
+  SDM_StretchedCoalescence:
+    group: statistical
+    processes: [coalescence]
+    description: >-
+      A three-dimensional 200 m x 200 m x 800 m column (4 x 4 x 8 cells) on a stretched mesh with four 50 m
+      layers below four 150 m layers holds 128 super-droplets per cell. Golovin coalescence runs for 300 steps
+      of 1 s without advection or phase change.
+    compared: >-
+      The check script requires the specified initial number density and a conserved liquid volume fraction in
+      each layer, and a number decay rate within 10% of the Golovin rate for the thin and for the thick layers.
+  SDM_SublimationShaft:
+    group: column
+    processes: [sublimation, sedimentation]
+    description: >-
+      A three-dimensional 1 km column (100 levels) is horizontally periodic on 8 x 8 cells of 20 m, with the air
+      state held fixed (`kinematic_mode`). Solid ice spheres of 0.35 mm diameter, one per cell, fall through air
+      at -15 C and 82% relative humidity over ice. They lose mass by vapor diffusion for 100 steps of 0.5 s
+      without coalescence.
+    compared: >-
+      Plotfile plt00100 against the machine's gold file with fcompare (relative tolerance 1e-12, absolute
+      tolerance 1e-12).
+unit:
+  Coalescence:
+    title: Coalescence
+    suites: [CoalescenceKernel, CoalescenceScalar]
+    description: >-
+      The suites call the collision kernels of `CollisionKernel` (Golovin, sedimentation, Long, Hall, Brownian,
+      geometric) and the Beard-Grover and Erfani-Mitchell riming efficiencies. They check form, symmetry, sign,
+      monotonicity, bounds and cutoffs on the host (Scalar) and through the AMReX device path (Kernel).
+  Condensation:
+    title: Condensation
+    suites: [CondensationKernel, CondensationScalar]
+    description: >-
+      The suites exercise the warm-phase dR^2/dt growth equation of `SDMassChangeUtils_LV`, its time integration
+      and the ventilation factor: r^2 law, curvature and solute limits, activation and growth or evaporation
+      sign. The Scalar suite runs on the host, including single-precision implicit solves; the Kernel suite runs
+      on the device.
+  Freezing:
+    title: Freezing
+    suites: [FreezingKernel, FreezingScalar]
+    description: >-
+      The suites call `INAS_Niemand2012` for the ice-nucleation active-site density, freezing probability and
+      inverse-CDF sampling of the freezing temperature. They check monotonicity, the round trip and the limiting
+      cases on the host (Scalar) and device (Kernel).
+  IceDeposition:
+    title: Ice deposition
+    suites: [IceDepositionKernel, IceDepositionScalar, MaterialProperties]
+    description: >-
+      The suites call the deposition and sublimation routines (`dMdt::rhs_func` and the ice habit growth) and
+      check the plate and column habits of Takahashi et al. (1991) and the sign of the mass rate, on the host
+      (Scalar) and device (Kernel). MaterialProperties checks molecular diffusion against an atmospheric
+      reference.
+  Melting:
+    title: Melting
+    suites: [MeltingKernel, MeltingScalar]
+    description: >-
+      The suites call `dMdt::meltRate`, the Seifert-Beheng (2006) melting rate, and check its sign above 0 C,
+      increase with temperature, ventilation enhancement, size dependence and freezing-point threshold, on the
+      host (Scalar) and device (Kernel).
+  Riming:
+    title: Riming
+    suites: [RimingKernel, RimingScalar]
+    description: >-
+      The suites call the `SDRiming` helpers for the Heymsfield-Pflaum (1985) rime density and the ice surface
+      temperature. They check density bounds, densification with impact speed and the surface heating, on the
+      host (Scalar) and device (Kernel).
+  TerminalVelocity:
+    title: Terminal velocity
+    suites: [TerminalVelocityKernel, TerminalVelocityScalar]
+    description: >-
+      The suites call the fall-speed routines: the Beard liquid-drop speed, the Boehm ice speed and the Frick
+      blend for melting particles. They check their properties on the host (Scalar) and device (Kernel); two
+      further Scalar cases write data files and are skipped unless an environment variable requests them.
+  SpeciesProjection:
+    title: Species projection
+    suites: [SpeciesProjection]
+    description: >-
+      The suite checks that particle-to-mesh deposition conserves particle mass at walls, periodic seams and
+      level edges, and that composite initialization and density scaling act once on each level. It also checks
+      conservative, deterministic repopulation of empty fine cells and the refresh of diagnostic fields.
+  AnelasticThermodynamics:
+    title: Anelastic thermodynamics
+    suites: [SDMAnelasticThermodynamics]
+    description: >-
+      The suite checks that the SDM model takes pressure and temperature from the base state on anelastic levels
+      and from the equation of state on compressible levels. It covers saturation, latent heating with a fixed
+      Exner function, invalid inputs, reallocation and restart.
+  CellVolume:
+    title: Cell volume
+    suites: [SDMCellVolume]
+    description: >-
+      The suite checks that initialization, recycling and per-cell and per-box injection use the physical cell
+      volume on a stretched mesh. It also covers zero number density and the super-droplet counts.
+  SampledWeight:
+    title: Sampled weight
+    suites: [SDMSampledWeight]
+    description: >-
+      The suite tests `SDSampledWeight` and `SD_sampled_scale`, which combine the weights of independently
+      sampled components into a super-droplet multiplicity and rescale them per cell.

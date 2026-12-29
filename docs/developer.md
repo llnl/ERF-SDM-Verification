@@ -57,6 +57,24 @@
    figure blocks; copy them to `docs/cases/figures/` and run `tools/docs/includeCaseFigures.py`,
    which adds the Figures section to the page.
 
+### The layer-1 case
+
+`cases/layer1/sdmRegression/` selects the SDM tests of the ERF test suite (`ctest_regex`) and
+describes them for the docs:
+
+- `tests.yaml` has the groups of the regression tests, and the group, processes, a description and
+  the pass criterion of each regression test, and the suites and description of each unit-test
+  group. A test that it does not describe goes to a group "Other tests".
+- `ctest_environment` maps variables to values that the layer-1 job exports before CTest
+  (`{results}` is the case's results directory, `{case}` its directory). The unit tests that
+  write curves for the docs (deposition, fall speed) read them; without them they are skipped.
+- `curves.py` draws those curves with their references (`figures(results, plots, out_dir)`) and
+  writes the input of the melting fall-speed curves (`python3 curves.py`).
+- `sdmverify figures --case sdmRegression` writes, from the state, `ctest.xml` and `ctest.json` of
+  every machine and the ERF sources of the cycle, a page per regression test, a page per
+  unit-test group, the group pages, `summary.md` and `toc.md`; copy the directory to
+  `docs/cases/sdmRegression/`.
+
 ## A machine
 
 Copy the directory of a machine with the same scheduler under `machines/{name}/` and edit its

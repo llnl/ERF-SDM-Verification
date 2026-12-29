@@ -157,7 +157,7 @@ class MachineState:
           changed = True
     return skipped
 
-  def retry(self, step_id, redo=False, keep_points=False):
+  def retry(self, step_id, redo=False, keep_points=False, alone=False):
     """! @brief Make a failed or skipped step pending again, with the steps it had skipped.
 
     The step loses its jobs and step-specific data and keeps its attempt count; each step that
@@ -166,19 +166,22 @@ class MachineState:
     ran cleanly.
     With redo, a done step may be retried as well, and every step that depends on it, directly or
     not, becomes pending whatever its state (after a fix that changes what the step produced).
+    With alone, a done step is retried and the steps after it keep their state (after a change that
+    only adds to what the step writes, which no later step reads).
     @param step_id id of the step
     @param redo True to also retry a done step and everything after it
     @param keep_points True to keep the sweep points of a split_sweep run step that ran cleanly
+    @param alone True to retry a done step without the steps after it
     @return ids of the steps made pending
     """
     step = self.steps.get(step_id)
     if step is None:
       raise KeyError(f"{self.machine}: no step {step_id}")
-    allowed = ("failed", "skipped", "done") if redo else ("failed", "skipped")
+    allowed = ("done",) if alone else ("failed", "skipped", "done") if redo else ("failed", "skipped")
     if step.state not in allowed:
       raise ValueError(f"{self.machine}: step {step_id} is {step.state}, not {' or '.join(allowed)}")
     reset = [step_id]
-    changed = True
+    changed = not alone
     while changed:
       changed = False
       for other in self.steps.values():
