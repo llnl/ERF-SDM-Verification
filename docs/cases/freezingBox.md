@@ -61,6 +61,11 @@ $$
 - With 25600 super-droplets per box, the standard deviation of the binomial noise is at most 0.003.
 - The curve uses the box temperature of the first plotfile.
 
+## Figures
+
+```{include} figures/freezingBox.md
+```
+
 ## Members and cost
 
 - Stochastic: the freezing temperatures are random. One baseline and one test member. An orange

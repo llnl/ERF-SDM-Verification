@@ -76,6 +76,11 @@ The set-up is that of Fig. 2 of Shima et al. (2009).
 - The reference number ratios are 0.165299 at 1200 s and 0.004517 at 3600 s.
 - The mass ratio is a conserved quantity, with a tolerance at round-off level.
 
+## Figures
+
+```{include} figures/coalescenceGolovin.md
+```
+
 ## Members and cost
 
 - Stochastic: 50 baseline members, 5 test members, 10 rerun members, 2 members per job (a member takes about 14 min on Matrix: 72000 steps of 0.05 s).

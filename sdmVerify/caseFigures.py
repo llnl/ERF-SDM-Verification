@@ -180,7 +180,8 @@ def listedFigure(case, entry, machine, runs, out_dir):
   file_name = f"{case.name}_{entry['name']}.svg"
   plots.save(figure, out_dir / file_name)
   caption = entry.get("caption", entry["ylabel"]).rstrip(".")
-  return file_name, f"{caption}. {machine}, {len(runs)} members: mean (line) and two standard deviations (band)."
+  members = f"{len(runs)} member" + ("s" if len(runs) != 1 else "")
+  return file_name, f"{caption}. {machine}, {members}: mean (line) and two standard deviations (band)."
 
 
 def plotfileFigures(case, results_dir, cycle_id, machine, out_dir):

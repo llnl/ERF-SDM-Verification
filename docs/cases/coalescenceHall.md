@@ -74,6 +74,11 @@ with the droplet fall speeds, against the baseline ensemble.
   ([acceptance](../acceptance.md)).
 - The mass ratio is a conserved quantity, with a tolerance at round-off level.
 
+## Figures
+
+```{include} figures/coalescenceHall.md
+```
+
 ## Members and cost
 
 - Stochastic: 50 baseline members, 5 test members, 10 rerun members, 5 members per job.

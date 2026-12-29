@@ -62,6 +62,11 @@ $$
   plotfile.
 - The ratio removes $S$ and $F$ to leading order, so no model of the air enters the reference.
 
+## Figures
+
+```{include} figures/ventilationFactor.md
+```
+
 ## Members and cost
 
 - Deterministic. One baseline and one test member.

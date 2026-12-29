@@ -57,6 +57,11 @@ $$
 - The ice and liquid mass together are conserved until the ice is gone.
 - The box temperature guards the set-up: a change of it changes the reference.
 
+## Figures
+
+```{include} figures/meltingBox.md
+```
+
 ## Members and cost
 
 - Deterministic. One baseline and one test member.

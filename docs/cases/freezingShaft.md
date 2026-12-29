@@ -48,6 +48,11 @@ $$
 - The tolerance is an absolute difference of the fraction.
 - With 8000 super-droplets per bin, the standard deviation of the binomial noise is at most 0.006.
 
+## Figures
+
+```{include} figures/freezingShaft.md
+```
+
 ## Members and cost
 
 - Stochastic: the freezing temperatures are random. One baseline and one test member. An orange
