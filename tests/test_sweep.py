@@ -18,8 +18,8 @@ from .test_tick import makeCycle
 FINALIZED = "AMReX (26.12) finalized\n"
 
 
-def sweepCase(tmp_path):
-  """! @brief A deterministic layer-2 case with a sweep of two points."""
+def sweepCase(tmp_path, **extra):
+  """! @brief A deterministic layer-2 case with a sweep of two points, with extra case.yaml entries."""
   directory = tmp_path / "cases" / "layer2" / "sweepCase"
   directory.mkdir(parents=True)
   data = {
@@ -29,6 +29,7 @@ def sweepCase(tmp_path):
     "sweep": {"cold": "prob.T_pert=-10", "warm": "prob.T_pert=10"},
     "resources": {"dane": {"nodes": 1, "ranks": 1, "walltime": "00:10:00"}},
     "metrics": [{"name": "ratio", "kind": "scalar", "test": "reference", "tolerance": 0.1, "reference": 1.0}],
+    **extra,
   }
   (directory / "case.yaml").write_text(yaml.safe_dump(data))
   (directory / "inputs").write_text("max_step = 10\n")
@@ -54,6 +55,29 @@ def test_sweep_job_runs_every_point(site, tmp_path, monkeypatch):
   assert "prob.T_pert=-10" in script and "prob.T_pert=10" in script
   assert "m000.cold.log" in script and "m000.warm.log" in script
   assert script.index("cat ") < script.index("reduceMember.sh")
+
+
+def test_chained_sweep_runs_one_point_per_job(site, tmp_path, monkeypatch):
+  """! @brief With chain_sweep, each point runs in its own job after the one before; the last reduces."""
+  case = sweepCase(tmp_path, chain_sweep=True)
+  monkeypatch.setattr(tickModule, "loadCases", lambda: [case])
+  monkeypatch.setattr(sourceStep.erfSource, "cloneCommit", lambda *a: site.scratch)
+  monkeypatch.setattr(sourceStep.erfSource, "recordSubmodules", lambda *a: None)
+  ids = itertools.count(1)
+  ticker = tickModule.Ticker(loadMachine("dane"), site, log=lambda line: None)
+  monkeypatch.setattr(ticker.scheduler, "submit", lambda path: str(next(ids)))
+  monkeypatch.setattr(ticker.scheduler, "queryStates", lambda job_ids: dict.fromkeys(job_ids, "completed"))
+  makeCycle(site, [case])
+  ticker.run()
+  ticker.paths.build.mkdir(parents=True, exist_ok=True)
+  (ticker.paths.build / "erf_exec.path").write_text("/bin/true\n")
+  ticker.run()
+  scripts = {p.name: p.read_text() for p in ticker.paths.jobs.glob("run.sweepCase.*.sh")}
+  assert len(scripts) == 2
+  cold = next(t for t in scripts.values() if "prob.T_pert=-10" in t)
+  warm = next(t for t in scripts.values() if "prob.T_pert=10 " in t or t.rstrip().endswith("prob.T_pert=10"))
+  assert "reduceMember.sh" not in cold and "prob.T_pert=10" not in cold.replace("prob.T_pert=-10", "")
+  assert "reduceMember.sh" in warm and "m000.cold.log" in warm and warm.index("cat ") < warm.index("reduceMember.sh")
 
 
 def test_judge_needs_every_point(tmp_path):

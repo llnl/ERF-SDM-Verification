@@ -2,7 +2,9 @@
 @brief Step run: the members of a layer-2 or layer-3 case.
 
 Each job runs its members one after the other (scripts/runMember.sh), reduces each to an .npz
-file of metrics and deletes its run directory (scripts/reduceMember.sh). A case with segments
+file of metrics and deletes its run directory (scripts/reduceMember.sh). A case with a sweep and
+chain_sweep true runs each point of a member as its own job, chained like segments, and the job
+of the last point reduces. A case with segments
 larger than 1 runs each member as a chain of jobs; each later segment restarts from the newest
 checkpoint, and the last one reduces. Each segment starts when the one before ends in any state,
 since a segment normally ends at its time limit. The step is done when every member ran clean and wrote
@@ -47,13 +49,14 @@ def memberLogs(case, results, tag):
   return [results / f"{tag}.log"]
 
 
-def memberLines(ticker, case, member, segment=0, smoke=False):
-  """! @brief Job lines of one member, or of one segment of a chained member.
+def memberLines(ticker, case, member, segment=0, smoke=False, points=None):
+  """! @brief Job lines of one member, or of one segment or sweep point of a chained member.
   @param ticker Ticker
   @param case Case
   @param member [index, seed]
   @param segment segment number
   @param smoke True for the smoke run (case.smoke_steps steps, no reduction)
+  @param points names of the sweep points to run, all when None; the member is reduced after its last point
   @return list of shell lines
   """
   machine, paths = ticker.machine, ticker.paths
@@ -78,7 +81,8 @@ def memberLines(ticker, case, member, segment=0, smoke=False):
   if smoke:
     options.append(f"max_step={case.smoke_steps}")
   sweep = {} if smoke else case.extra.get("sweep") or {}
-  runs = [(run_dir / p, results / f"{tag}.{p}.log", str(o).split()) for p, o in sweep.items()] or [(run_dir, log, [])]
+  chosen = sweep if points is None else {p: sweep[p] for p in points}
+  runs = [(run_dir / p, results / f"{tag}.{p}.log", str(o).split()) for p, o in chosen.items()] or [(run_dir, log, [])]
   lines = []
   for point_dir, point_log, point_options in runs:
     run = command(
@@ -96,7 +100,7 @@ def memberLines(ticker, case, member, segment=0, smoke=False):
       *point_options,
     )
     lines.append(run.replace("EXE", paths.executable, 1) + " || true")
-  if smoke or segment < case.segments - 1:
+  if smoke or segment < case.segments - 1 or (sweep and list(sweep)[-1] not in chosen):
     return lines
   if chained or sweep:
     parts = " ".join(shlex.quote(str(part)) for part in memberLogs(case, results, tag))
@@ -149,7 +153,15 @@ def start(ticker, step):
   submitted = set(step.data.get("submitted_members", []))
   todo = [m for m in members if m[0] not in submitted]
   jobs = []
-  if case.segments > 1:
+  sweep = list(case.extra.get("sweep") or {})
+  if sweep and case.extra.get("chain_sweep", False):
+    for member in todo:
+      for k, point in enumerate(sweep):
+        spec = job(ticker, case, memberLines(ticker, case, member, points=[point]), f"m{member[0]:03d}.{point}")
+        spec.after = "previous" if k > 0 else None
+        spec.covers = [member[0]] if k == 0 else []
+        jobs.append(spec)
+  elif case.segments > 1:
     for member in todo:
       for segment in range(case.segments):
         spec = job(ticker, case, memberLines(ticker, case, member, segment), f"m{member[0]:03d}.s{segment}")
