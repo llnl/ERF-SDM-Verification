@@ -4,7 +4,7 @@
 
 import numpy as np
 
-from sdmVerify.reduction import plotfiles, readPlotfile, spectrumFile, sweepRuns
+from sdmVerify.reduction import plotfiles, readParticles, spectrumFile, sweepRuns
 
 ## Mass-equivalent ice radius grid of the spectra, um.
 RADIUS_UM = np.geomspace(2.0, 1.0e4, 160)
@@ -21,8 +21,11 @@ NUMBER_TIME = {"fast": 5000, "slow": 300000}
 ## Time of the mass ratio of each regime, s.
 MASS_TIME = {"fast": 15000, "slow": 300000}
 
-## Plotfile fields: physical number density and ice mass density.
-FIELDS = ("super_droplets_moisture_number_density", "super_droplets_moisture_species_mass_density_ice")
+## Particle fields of the plotfiles: multiplicity and ice mass of one particle.
+FIELDS = ("particle_multiplicity", "particle_species_mass_ice")
+
+## Volume of the box, m3 (100 m x 100 m x 100 m).
+BOX_VOLUME = 1.0e6
 
 
 def readIceSpectrum(path):
@@ -36,16 +39,18 @@ def readIceSpectrum(path):
 
 
 def domainMeans(run_dir, step):
-  """! @brief Domain means of the number and ice mass densities at one step.
+  """! @brief Number density and ice mass density of the box at one step, from the super-droplets.
   @param run_dir run directory
   @param step time step
-  @return list of the two means, in the order of FIELDS
+  @return [number density in m-3, ice mass density in kg m-3]
   """
   found = {int(p.name[3:]): p for p in plotfiles(run_dir)}
   if step not in found:
     raise FileNotFoundError(f"{run_dir}: no plotfile of step {step}")
-  data, _, _ = readPlotfile(found[step], list(FIELDS))
-  return [float(data[f].mean()) for f in FIELDS]
+  particles = readParticles(found[step], list(FIELDS))
+  multiplicity = np.asarray(particles["particle_multiplicity"], dtype=float)
+  ice = np.asarray(particles["particle_species_mass_ice"], dtype=float)
+  return [float(multiplicity.sum()) / BOX_VOLUME, float((multiplicity * ice).sum()) / BOX_VOLUME]
 
 
 def reduce(run_dir, log_path):
