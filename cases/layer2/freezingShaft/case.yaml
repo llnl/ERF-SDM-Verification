@@ -26,7 +26,9 @@ figures:
       - {key: inas_fraction, label: INAS curve, reference: true}
     ylabel: "frozen fraction"
     vertical: true
-    caption: "Frozen fraction against height in the column, with the INAS curve."
+    secondary: {label: 'temperature ($^\circ$C)', key: temperature_profile_c, x: z_m_column}
+    caption: "Frozen fraction against height in the column, with the INAS curve at the temperature of each
+      height (right axis)."
   - name: temperature
     x: z_m_column
     curves:

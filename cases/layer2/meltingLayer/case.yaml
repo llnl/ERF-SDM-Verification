@@ -29,48 +29,41 @@ metrics:
   - {name: ice_fraction_minus_ode_D10_RH90_L06, kind: series, test: reference, tolerance: 0.01, reference: 0.0, scale: 1.0,
      coordinate: depth_D10_RH90_L06, label: "ice mass fraction - melt equation, 10 mm, RH 90 %, 0.6 K/100 m"}
 figures:
-  - name: ice_fraction_D10_RH100_L10
+  - name: melted_percent
     x: depth_D10_RH100_L10
     curves:
-      - {key: ice_fraction_D10_RH100_L10, label: ERF}
-      - {key: ice_fraction_ode_D10_RH100_L10, label: melt-rate equation, reference: true}
-    ylabel: "ice mass fraction"
-    caption: "Ice mass fraction against depth below the 0 C level, 10 mm flakes, RH 100 %, 1.0 K per 100 m."
-  - name: ice_fraction_D5_RH100_L10
-    x: depth_D5_RH100_L10
+      - {key: melted_percent_D10_RH100_L10, label: "10 mm, 100 %, 1.0 K"}
+      - {key: melted_percent_ode_D10_RH100_L10, label: melt-rate equation, reference: true, x: depth_D10_RH100_L10}
+      - {key: melted_percent_D5_RH100_L10, label: "5 mm, 100 %, 1.0 K", x: depth_D5_RH100_L10}
+      - {key: melted_percent_ode_D5_RH100_L10, label: null, reference: true, x: depth_D5_RH100_L10}
+      - {key: melted_percent_D5_RH100_L06, label: "5 mm, 100 %, 0.6 K", x: depth_D5_RH100_L06}
+      - {key: melted_percent_ode_D5_RH100_L06, label: null, reference: true, x: depth_D5_RH100_L06}
+      - {key: melted_percent_D10_RH100_L06, label: "10 mm, 100 %, 0.6 K", x: depth_D10_RH100_L06}
+      - {key: melted_percent_ode_D10_RH100_L06, label: null, reference: true, x: depth_D10_RH100_L06}
+      - {key: melted_percent_D10_RH95_L06, label: "10 mm, 95 %, 0.6 K", x: depth_D10_RH95_L06}
+      - {key: melted_percent_ode_D10_RH95_L06, label: null, reference: true, x: depth_D10_RH95_L06}
+      - {key: melted_percent_D10_RH90_L06, label: "10 mm, 90 %, 0.6 K", x: depth_D10_RH90_L06}
+      - {key: melted_percent_ode_D10_RH90_L06, label: null, reference: true, x: depth_D10_RH90_L06}
+      - {key: mitra_percent, label: "Mitra et al. (1990), 99 %", reference: true, style: points, x: mitra_depth_D10_RH100_L06, colour: 3}
+      - {key: mitra_percent, label: null, reference: true, style: points, x: mitra_depth_D10_RH90_L06, colour: 5}
+    xlabel: "depth below the 0 C level (m)"
+    ylabel: "ice mass melted (%)"
+    vertical: true
+    invert_coordinate: true
+    caption: "Percentage of the initial ice mass melted against depth below the 0 C level, for flake diameter,
+      relative humidity and lapse rate per 100 m of the six cases of Mitra et al. (1990), with the melt-rate
+      equation (dashed) and the depths at which Mitra et al. (1990) find 99 % melted (squares)."
+  - name: fall_speed_D10_RH100_L06
+    x: melt_fraction
     curves:
-      - {key: ice_fraction_D5_RH100_L10, label: ERF}
-      - {key: ice_fraction_ode_D5_RH100_L10, label: melt-rate equation, reference: true}
-    ylabel: "ice mass fraction"
-    caption: "Ice mass fraction against depth below the 0 C level, 5 mm flakes, RH 100 %, 1.0 K per 100 m."
-  - name: ice_fraction_D5_RH100_L06
-    x: depth_D5_RH100_L06
-    curves:
-      - {key: ice_fraction_D5_RH100_L06, label: ERF}
-      - {key: ice_fraction_ode_D5_RH100_L06, label: melt-rate equation, reference: true}
-    ylabel: "ice mass fraction"
-    caption: "Ice mass fraction against depth below the 0 C level, 5 mm flakes, RH 100 %, 0.6 K per 100 m."
-  - name: ice_fraction_D10_RH100_L06
-    x: depth_D10_RH100_L06
-    curves:
-      - {key: ice_fraction_D10_RH100_L06, label: ERF}
-      - {key: ice_fraction_ode_D10_RH100_L06, label: melt-rate equation, reference: true}
-    ylabel: "ice mass fraction"
-    caption: "Ice mass fraction against depth below the 0 C level, 10 mm flakes, RH 100 %, 0.6 K per 100 m."
-  - name: ice_fraction_D10_RH95_L06
-    x: depth_D10_RH95_L06
-    curves:
-      - {key: ice_fraction_D10_RH95_L06, label: ERF}
-      - {key: ice_fraction_ode_D10_RH95_L06, label: melt-rate equation, reference: true}
-    ylabel: "ice mass fraction"
-    caption: "Ice mass fraction against depth below the 0 C level, 10 mm flakes, RH 95 %, 0.6 K per 100 m."
-  - name: ice_fraction_D10_RH90_L06
-    x: depth_D10_RH90_L06
-    curves:
-      - {key: ice_fraction_D10_RH90_L06, label: ERF}
-      - {key: ice_fraction_ode_D10_RH90_L06, label: melt-rate equation, reference: true}
-    ylabel: "ice mass fraction"
-    caption: "Ice mass fraction against depth below the 0 C level, 10 mm flakes, RH 90 %, 0.6 K per 100 m."
+      - {key: fall_speed_D10_RH100_L06, label: ERF}
+      - {key: frick_core_D10_RH100_L06, label: "Frick et al. (2013), shrinking core", reference: true}
+      - {key: frick_fixed_D10_RH100_L06, label: "Frick et al. (2013), fixed end speeds", reference: true, colour: 1}
+    xlabel: "melt fraction"
+    ylabel: "fall speed (m s-1)"
+    caption: "Mean fall speed of the flakes in melt-fraction bins, 10 mm flakes, RH 100 %, 0.6 K per 100 m, with
+      the blend of Frick et al. (2013) between the measured dry and melted speeds, with a shrinking ice core and
+      with fixed end speeds."
   - name: temperature
     x: z_m_D10_RH100_L10
     curves:

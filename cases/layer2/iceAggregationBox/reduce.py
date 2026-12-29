@@ -13,7 +13,10 @@ RADIUS_UM = np.geomspace(2.0, 1.0e4, 160)
 ICE_COLUMN = 4
 
 ## Diagnostic steps of the spectra of each regime, by time in s (dt = 1 s and 10 s).
-STEPS = {"fast": {2000: 2000, 5000: 5000, 15000: 15000}, "slow": {100000: 10000, 200000: 20000, 300000: 30000}}
+STEPS = {
+  "fast": {0: 0, 2000: 2000, 5000: 5000, 15000: 15000},
+  "slow": {0: 0, 100000: 10000, 200000: 20000, 300000: 30000},
+}
 
 ## Time of the number ratio of each regime, s.
 NUMBER_TIME = {"fast": 5000, "slow": 300000}

@@ -52,6 +52,12 @@ RAIN_FIT = (-0.500015e1, 0.523778e1, -0.204914e1, 0.475294, -0.542819e-1, 0.2384
 DZ_REFERENCE = 1.0
 ## Width of the depth bins of the run, m.
 BIN_WIDTH = 20.0
+## Depth below the 0 C level at which 99 % of the flake mass has melted in Mitra et al. (1990), m, by sweep point.
+MITRA_DEPTH_99 = {"D10_RH100_L06": 450.0, "D10_RH90_L06": 550.0}
+## Edges of the melt-fraction bins of the fall speed.
+MELT_FRACTION_EDGES = np.linspace(0.0, 1.0, 26)
+## Melt fractions below and above which a flake counts as dry or as a drop, for the end speeds of the blend.
+DRY_DROP_LIMITS = (0.05, 0.95)
 
 
 def saturationPressure(temperature):
@@ -238,6 +244,39 @@ def binnedDifference(z, mass_ice, mass0, column_top, reference):
   return centres, *means
 
 
+def frickWeight(melt_fraction):
+  """! @brief Weight of the drop speed in the fall speed of a melting flake, Frick et al. (2013).
+  @param melt_fraction liquid mass over total mass
+  @return weight between 0 and 1
+  """
+  return 0.246 * melt_fraction + 0.754 * melt_fraction**7
+
+
+def fallSpeedByMeltFraction(mass_ice, mass_water, fall_speed):
+  """! @brief Mean fall speed in melt-fraction bins, with the Frick et al. (2013) blend between the end speeds.
+
+  The end speeds are the mean fall speeds of the flakes that are nearly dry and nearly melted. The blend
+  is drawn with fixed end speeds and with a shrinking ice core, whose speed scales as (1 - l) to the 1/6.
+  @param mass_ice ice masses of the super-droplets, kg
+  @param mass_water their liquid masses, kg
+  @param fall_speed their fall speeds, m/s
+  @return (bin centres, mean fall speeds with NaN in empty bins, blend with a shrinking core, blend with
+          fixed end speeds)
+  """
+  total = mass_ice + mass_water
+  keep = total > 0.0
+  fraction, speed = mass_water[keep] / total[keep], fall_speed[keep]
+  dry = speed[fraction < DRY_DROP_LIMITS[0]].mean() if np.any(fraction < DRY_DROP_LIMITS[0]) else np.nan
+  drop = speed[fraction > DRY_DROP_LIMITS[1]].mean() if np.any(fraction > DRY_DROP_LIMITS[1]) else np.nan
+  centres = 0.5 * (MELT_FRACTION_EDGES[:-1] + MELT_FRACTION_EDGES[1:])
+  index = np.clip(np.digitize(fraction, MELT_FRACTION_EDGES) - 1, 0, len(centres) - 1)
+  means = np.array([speed[index == b].mean() if np.any(index == b) else np.nan for b in range(len(centres))])
+  weight = frickWeight(centres)
+  core = dry * (1.0 - centres) ** (1.0 / 6.0) * (1.0 - weight) + weight * drop
+  fixed = dry + weight * (drop - dry)
+  return centres, means, core, fixed
+
+
 def flakeMass(point):
   """! @brief Mass of the flakes of a sweep point, from the diameter in its name (D10_... is 10 mm).
   @param point sweep point name
@@ -265,7 +304,10 @@ def reduce(run_dir, log_path):
     data, coords, _ = readPlotfile(last, ["temp", "pressure", "qv", "density"])
     profile = {name: values.mean(axis=(0, 1)) for name, values in data.items()}
     profile["z"] = coords["z"]
-    particles = readParticles(last, ["particle_position_z", "particle_species_mass_ice"])
+    particles = readParticles(
+      last,
+      ["particle_position_z", "particle_species_mass_ice", "particle_species_mass_H2O", "particle_terminal_velocity"],
+    )
     mass0 = flakeMass(point)
     centres, difference, fraction, reference = binnedDifference(
       particles["particle_position_z"],
@@ -278,6 +320,20 @@ def reduce(run_dir, log_path):
     metrics[f"ice_fraction_minus_ode_{point}"] = difference
     metrics[f"ice_fraction_{point}"] = fraction
     metrics[f"ice_fraction_ode_{point}"] = reference
+    metrics[f"melted_percent_{point}"] = 100.0 * (1.0 - fraction)
+    metrics[f"melted_percent_ode_{point}"] = 100.0 * (1.0 - reference)
+    if point in MITRA_DEPTH_99:
+      metrics[f"mitra_depth_{point}"] = np.array([MITRA_DEPTH_99[point]])
+      metrics["mitra_percent"] = np.array([99.0])
+    bins, speed, core, fixed = fallSpeedByMeltFraction(
+      particles["particle_species_mass_ice"],
+      particles["particle_species_mass_H2O"],
+      particles["particle_terminal_velocity"],
+    )
+    metrics["melt_fraction"] = bins
+    metrics[f"fall_speed_{point}"] = speed
+    metrics[f"frick_core_{point}"] = core
+    metrics[f"frick_fixed_{point}"] = fixed
     metrics[f"z_m_{point}"] = profile["z"]
     metrics[f"temperature_profile_c_{point}"] = profile["temp"] - T_MELT
   return metrics

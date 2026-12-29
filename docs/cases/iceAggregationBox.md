@@ -81,6 +81,9 @@ Sweep points:
 
 ## Notes
 
+- The spectrum figure of the fast regime shows the times of Fig. 5 of Brdar and Seifert (2018): 0,
+  2000, 5000 and 15000 s. Their figure compares several super-droplet numbers; this case runs one
+  (8192 in the box).
 - The super-droplets do not move, so the walls do not change the result. With a periodic z
   direction, the deposition of the super-droplets onto this one-box mesh fails an assertion in
   ERF (`ERFPCParticleToMesh.H`) on Dane and gives NaN on Matrix.

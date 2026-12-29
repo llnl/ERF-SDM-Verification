@@ -43,12 +43,21 @@ figures:
   - name: spectra_fast
     x: radius_um
     log_x: true
-    curves: [{key: g_fast_2000, label: "2000 s"}, {key: g_fast_5000, label: "5000 s"}, {key: g_fast_15000, label: "15000 s"}]
+    curves:
+      - {key: g_fast_0, label: "0 s"}
+      - {key: g_fast_2000, label: "2000 s"}
+      - {key: g_fast_5000, label: "5000 s"}
+      - {key: g_fast_15000, label: "15000 s"}
     ylabel: "g(ln R) (g m-3)"
-    caption: "Ice mass-density spectrum at three times, fast regime."
+    caption: "Ice mass-density spectrum at 0, 2000, 5000 and 15000 s, fast regime (the times of Brdar and
+      Seifert, 2018, Fig. 5)."
   - name: spectra_slow
     x: radius_um
     log_x: true
-    curves: [{key: g_slow_100000, label: "1e5 s"}, {key: g_slow_200000, label: "2e5 s"}, {key: g_slow_300000, label: "3e5 s"}]
+    curves:
+      - {key: g_slow_0, label: "0 s"}
+      - {key: g_slow_100000, label: "1e5 s"}
+      - {key: g_slow_200000, label: "2e5 s"}
+      - {key: g_slow_300000, label: "3e5 s"}
     ylabel: "g(ln R) (g m-3)"
-    caption: "Ice mass-density spectrum at three times, slow regime."
+    caption: "Ice mass-density spectrum at 0, 1e5, 2e5 and 3e5 s, slow regime."

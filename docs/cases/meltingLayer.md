@@ -28,6 +28,13 @@ $$
 - $\ell$ is the liquid water mass fraction of the flake.
 - Reference: $dm_i/dz = (dm_i/dt) / v$, integrated (RK4, steps of 1 m) downward from the middle of
   the injection layer, in the horizontal mean state of the last plotfile.
+- Reference points: Mitra et al. (1990) find 99 % of the mass melted 450 m below the 0 C level for
+  10 mm flakes at RH 100 %, and 550 m below it at RH 90 % (both 0.6 K per 100 m); the figure of the
+  melted percentage marks both.
+- Fall speed: the mean fall speed of the flakes of the 10 mm, RH 100 %, 0.6 K per 100 m point in
+  melt-fraction bins is compared with the blend above, between the mean speeds of the nearly dry
+  ($\ell$ < 0.05) and nearly melted ($\ell$ > 0.95) flakes, with fixed end speeds and with a
+  shrinking ice core whose speed scales as $(1 - \ell)^{1/6}$.
 
 ## Set-up
 
@@ -96,6 +103,10 @@ $$
 - Frick, C., A. Seifert and H. Wernli (2013): A bulk parametrization of melting snowflakes with
   explicit liquid water fraction for the COSMO model. Geosci. Model Dev., 6, 1925-1939,
   [doi:10.5194/gmd-6-1925-2013](https://doi.org/10.5194/gmd-6-1925-2013).
+- Mitra, S. K., O. Vohl, M. Ahr and H. R. Pruppacher (1990): A wind tunnel and theoretical study of
+  the melting behavior of atmospheric ice particles. IV: Experiment and theory for snow flakes. J.
+  Atmos. Sci., 47, 584-591,
+  [doi:10.1175/1520-0469(1990)047<0584:AWTATS>2.0.CO;2](https://doi.org/10.1175/1520-0469%281990%29047%3C0584%3AAWTATS%3E2.0.CO%3B2).
 - Seifert, A. and K. D. Beheng (2006): A two-moment cloud microphysics parameterization for
   mixed-phase clouds. Part 1: Model description. Meteorol. Atmos. Phys., 92, 45-66,
   [doi:10.1007/s00703-005-0112-4](https://doi.org/10.1007/s00703-005-0112-4).
