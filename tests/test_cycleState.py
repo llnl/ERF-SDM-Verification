@@ -2,6 +2,8 @@
 @brief Step graph, skips, state files and the tick lock.
 """
 
+import pytest
+
 from sdmVerify.config import loadCases
 from sdmVerify.cycleState import MachineState, Step, TickLock, worstStatus
 from sdmVerify.steps import buildGraph
@@ -76,3 +78,17 @@ def test_retry_resets_step_and_its_skips(tmp_path):
   assert all(state.steps[s].state == "pending" for s in ("build", "layer1", "run/a"))
   assert state.steps["build"].jobs == [] and state.steps["source"].state == "done"
   assert [s.step_id for s in state.ready()] == ["build"]
+
+
+def test_redo_done_step(tmp_path):
+  """! @brief With redo, a done step and every step after it become pending; without, it is refused."""
+  state = MachineState(tmp_path, "dane")
+  state.add(Step("build", "build"))
+  state.add(Step("layer1", "layer1", depends_on=["build"]))
+  state.add(Step("run/a", "run", case="a", depends_on=["layer1"]))
+  state.steps["build"].setState("done", "green", "built")
+  state.steps["layer1"].setState("failed", "red", "crashed")
+  state.steps["run/a"].setState("skipped", "grey", "not run")
+  with pytest.raises(ValueError):
+    state.retry("build")
+  assert sorted(state.retry("build", redo=True)) == ["build", "layer1", "run/a"]

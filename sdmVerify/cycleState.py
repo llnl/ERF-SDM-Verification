@@ -156,27 +156,35 @@ class MachineState:
           changed = True
     return skipped
 
-  def retry(self, step_id):
+  def retry(self, step_id, redo=False):
     """! @brief Make a failed or skipped step pending again, with the steps it had skipped.
 
     The step loses its jobs and step-specific data and keeps its attempt count; each step that
     was skipped because of it, directly or through other skipped steps, becomes pending too.
+    With redo, a done step may be retried as well, and every step that depends on it, directly or
+    not, becomes pending whatever its state (after a fix that changes what the step produced).
     @param step_id id of the step
+    @param redo True to also retry a done step and everything after it
     @return ids of the steps made pending
     """
     step = self.steps.get(step_id)
     if step is None:
       raise KeyError(f"{self.machine}: no step {step_id}")
-    if step.state not in ("failed", "skipped"):
-      raise ValueError(f"{self.machine}: step {step_id} is {step.state}, not failed or skipped")
+    allowed = ("failed", "skipped", "done") if redo else ("failed", "skipped")
+    if step.state not in allowed:
+      raise ValueError(f"{self.machine}: step {step_id} is {step.state}, not {' or '.join(allowed)}")
     reset = [step_id]
     changed = True
     while changed:
       changed = False
       for other in self.steps.values():
-        if other.step_id not in reset and other.state == "skipped" and any(d in reset for d in other.depends_on):
+        follows = any(d in reset for d in other.depends_on)
+        if other.step_id not in reset and follows and (redo or other.state == "skipped"):
           reset.append(other.step_id)
           changed = True
+    running = [name for name in reset if self.steps[name].state == "submitted"]
+    if running:
+      raise ValueError(f"{self.machine}: {', '.join(running)} still running; wait for the jobs or cancel them")
     for name in reset:
       target = self.steps[name]
       target.jobs, target.data = [], {}

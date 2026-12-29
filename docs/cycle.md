@@ -20,7 +20,8 @@ only when a regression test crashes; a failed unit test makes it red but done); 
 runs wait for their smoke run and for every layer-2 run. A step whose dependency failed is
 skipped and shown grey. After a fix (a module, a machine file), `sdmverify cycle retry <step>`
 makes a failed or skipped step pending again on the machine, with the steps it skipped, and the
-next tick submits it.
+next tick submits it. With `--redo`, a done step is redone too, with every step after it (for
+example the build after a change of the CTest launcher in the machine file).
 
 The gold files of layer 1 come from `ERF_SDM_VERIF_GOLD_FILES`. After a cycle whose layer-1 tests
 all ran cleanly, and whose layer-2 cases pass, `sdmverify gold save` copies the plotfile of each
