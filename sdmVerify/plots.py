@@ -7,6 +7,8 @@ the baseline in blue, the test members in vermilion, the reference in black and 
 Spreads are semi-transparent bands.
 """
 
+import textwrap
+
 import matplotlib
 import matplotlib.ticker
 
@@ -28,6 +30,12 @@ TEST_COLOUR = "#D55E00"
 
 ## Colour of a reference value or curve.
 REFERENCE_COLOUR = "#000000"
+
+## Longest label on one line of the x and y axes, characters; longer labels wrap.
+LABEL_CHARACTERS = {"x": 42, "y": 30}
+
+## Powers of ten outside which a linear axis writes its ticks as a factor times a power of ten.
+SCIENTIFIC_LIMITS = (-3, 4)
 
 
 def newAxes():
@@ -51,11 +59,43 @@ def newAxes():
   return figure, axes
 
 
+def tidyAxes(axes):
+  """! @brief Move the power of ten of long linear ticks into the units of the label, and wrap long labels.
+
+  The power goes inside the last parentheses of the label, as in (10^-4 kg m-2 s-1), so that no
+  offset text sits beside the axis; the axes must have been drawn.
+  @param axes matplotlib axes
+  """
+  for name, axis in (("x", axes.xaxis), ("y", axes.yaxis)):
+    label = axis.get_label().get_text()
+    formatter = axis.get_major_formatter()
+    if isinstance(formatter, matplotlib.ticker.ScalarFormatter) and axis.get_scale() == "linear":
+      power = formatter.orderOfMagnitude
+      if power != 0:
+        factor = f"$10^{{{power}}}$"
+        opening = label.rfind("(")
+        if label.endswith(")") and opening >= 0:
+          label = f"{label[: opening + 1]}{factor} {label[opening + 1 :]}"
+        else:
+          label = f"{label} ({factor})"
+        axis.offsetText.set_visible(False)
+    axis.set_label_text(textwrap.fill(label, LABEL_CHARACTERS[name]))
+
+
 def save(figure, path):
-  """! @brief Write a figure as SVG and close it.
+  """! @brief Tidy the axes, write a figure as SVG and close it.
   @param figure matplotlib figure
   @param path output file
   """
+  for axes in figure.axes:
+    for axis in (axes.xaxis, axes.yaxis):
+      formatter = axis.get_major_formatter()
+      if isinstance(formatter, matplotlib.ticker.ScalarFormatter):
+        formatter.set_powerlimits(SCIENTIFIC_LIMITS)
+        formatter.set_useOffset(False)
+  figure.canvas.draw()
+  for axes in figure.axes:
+    tidyAxes(axes)
   figure.savefig(path, format="svg")
   plt.close(figure)
 
