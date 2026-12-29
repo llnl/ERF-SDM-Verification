@@ -150,8 +150,63 @@ def metricFigure(case, metric, members, references, out_dir):
   return file_name, caption + "."
 
 
+def curveColour(curve, data_index, paired):
+  """! @brief Colour of one curve of a figures entry.
+
+  A data curve takes the next colour of CURVE_COLOURS. A reference curve takes the colour of the data
+  curve before it when the entry has several data curves, and black otherwise; "colour" (an index into
+  CURVE_COLOURS) overrides both.
+  @param curve dictionary of the curve
+  @param data_index index of the latest data curve, -1 before the first
+  @param paired True when the entry has several data curves
+  @return colour string
+  """
+  if "colour" in curve:
+    return CURVE_COLOURS[int(curve["colour"]) % len(CURVE_COLOURS)]
+  if not curve.get("reference", False) or (paired and data_index >= 0):
+    return CURVE_COLOURS[max(data_index, 0) % len(CURVE_COLOURS)]
+  return plots.REFERENCE_COLOUR
+
+
+def addSecondaryAxis(axes, entry, run, vertical):
+  """! @brief A second scale of the coordinate on the opposite side, mapped through a profile of the run.
+
+  The entry's "secondary" holds label, key (the second quantity) and x (its coordinate in the units of
+  the figure's coordinate); the profile must be monotonic.
+  @param axes matplotlib axes
+  @param entry dictionary of the figures entry
+  @param run metric dictionary of one member
+  @param vertical True when the coordinate is on the y axis
+  """
+  secondary = entry["secondary"]
+  coordinate = np.atleast_1d(run[secondary["x"]]).astype(float)
+  values = np.atleast_1d(run[secondary["key"]]).astype(float)
+  order = np.argsort(values)
+
+  def forward(points):
+    """! @brief Second quantity at coordinate points."""
+    return np.interp(points, coordinate, values)
+
+  def inverse(points):
+    """! @brief Coordinate at values of the second quantity."""
+    return np.interp(points, values[order], coordinate[order])
+
+  if vertical:
+    extra = axes.secondary_yaxis("right", functions=(forward, inverse))
+    extra.set_ylabel(secondary["label"])
+  else:
+    extra = axes.secondary_xaxis("top", functions=(forward, inverse))
+    extra.set_xlabel(secondary["label"])
+
+
 def listedFigure(case, entry, machine, runs, out_dir):
   """! @brief The figure of one entry of the figures list of case.yaml.
+
+  Entry keys: name, x (coordinate key), curves, ylabel, caption, and optionally xlabel, vertical
+  (coordinate on the y axis), log_x (logarithmic coordinate), log_values, invert_coordinate and
+  secondary (see addSecondaryAxis). Curve keys: key, label (none for no legend entry), and optionally
+  x (its own coordinate key), reference (drawn from the first member, dashed), style ("points" for a
+  reference drawn as open squares) and colour (see curveColour).
   @param case Case
   @param entry dictionary of the entry
   @param machine machine the members come from
@@ -159,24 +214,39 @@ def listedFigure(case, entry, machine, runs, out_dir):
   @param out_dir output directory
   @return (file name, caption)
   """
-  coordinate = np.atleast_1d(runs[0][entry["x"]])
   vertical = bool(entry.get("vertical", False))
   figure, axes = plots.newAxes()
-  for i, curve in enumerate(entry["curves"]):
-    colour = CURVE_COLOURS[i % len(CURVE_COLOURS)]
+  paired = sum(not c.get("reference", False) for c in entry["curves"]) > 1
+  data_index = -1
+  for curve in entry["curves"]:
+    coordinate = np.atleast_1d(runs[0][curve.get("x", entry["x"])])
+    label = curve.get("label", curve["key"]) or "_nolegend_"
+    if not curve.get("reference", False):
+      data_index += 1
+    colour = curveColour(curve, data_index, paired)
     if curve.get("reference", False):
       values = np.atleast_1d(runs[0][curve["key"]])
       xy = (values, coordinate) if vertical else (coordinate, values)
-      axes.plot(*xy, color=colour, linestyle="--", linewidth=1.2, label=curve.get("label", curve["key"]))
+      if curve.get("style") == "points":
+        axes.plot(*xy, linestyle="none", marker="s", markersize=7, markerfacecolor="none", color=colour, label=label)
+      else:
+        axes.plot(*xy, color=colour, linestyle="--", linewidth=1.2, label=label)
     else:
       values = np.array([np.atleast_1d(r[curve["key"]]) for r in runs])
-      plots.drawEnsemble(axes, coordinate, values, colour, curve.get("label", curve["key"]), vertical)
+      plots.drawEnsemble(axes, coordinate, values, colour, label, vertical)
+  coordinate_scale, value_scale = (axes.set_yscale, axes.set_xscale) if vertical else (axes.set_xscale, axes.set_yscale)
   if entry.get("log_x", False):
-    (axes.set_yscale if vertical else axes.set_xscale)("log")
+    coordinate_scale("log")
+  if entry.get("log_values", False):
+    value_scale("log")
+  if entry.get("invert_coordinate", False):
+    (axes.invert_yaxis if vertical else axes.invert_xaxis)()
   xlabel = entry.get("xlabel", coordinateLabel(entry["x"]))
   axes.set_xlabel(entry["ylabel"] if vertical else xlabel)
   axes.set_ylabel(xlabel if vertical else entry["ylabel"])
-  axes.legend(loc="best")
+  if "secondary" in entry:
+    addSecondaryAxis(axes, entry, runs[0], vertical)
+  axes.legend(loc=entry.get("legend", "best"))
   file_name = f"{case.name}_{entry['name']}.svg"
   plots.save(figure, out_dir / file_name)
   caption = entry.get("caption", entry["ylabel"]).rstrip(".")

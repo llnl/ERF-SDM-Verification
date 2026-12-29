@@ -5,7 +5,7 @@
 import numpy as np
 import yaml
 
-from sdmVerify.caseFigures import coordinateLabel, writeCaseFigures, writePlotfileFigures
+from sdmVerify.caseFigures import coordinateLabel, curveColour, listedFigure, writeCaseFigures, writePlotfileFigures
 from sdmVerify.config import loadCases
 
 
@@ -76,3 +76,45 @@ def test_coordinate_labels():
   assert coordinateLabel("temperature_c") == "temperature (\u00b0C)"
   assert coordinateLabel("z_LWC04") == "height (m)"
   assert coordinateLabel("unknown") == "unknown"
+
+
+def test_listed_figure_options(tmp_path):
+  """! @brief Paired references, own coordinates, points, inversion, log values and a secondary axis render."""
+  case = next(c for c in loadCases(2) if c.name == "coalescenceHall")
+  depth = np.linspace(10.0, 790.0, 40)
+  runs = [
+    {
+      "depth_a": depth,
+      "depth_b": depth[:30],
+      "f_a": 1.0 - depth / 800.0 + 0.01 * k,
+      "f_b": 1.0 - depth[:30] / 600.0,
+      "ode_a": 1.0 - depth / 800.0,
+      "ode_b": 1.0 - depth[:30] / 600.0,
+      "mitra_depth": np.array([450.0]),
+      "mitra_value": np.array([0.01]),
+      "z": np.linspace(0.0, 800.0, 9),
+      "temperature": np.linspace(0.0, 8.0, 9),
+    }
+    for k in range(3)
+  ]
+  entry = {
+    "name": "options",
+    "x": "depth_a",
+    "ylabel": "ice fraction",
+    "vertical": True,
+    "invert_coordinate": True,
+    "log_values": True,
+    "secondary": {"label": "temperature (C)", "key": "temperature", "x": "z"},
+    "curves": [
+      {"key": "f_a", "label": "a"},
+      {"key": "ode_a", "label": "equation", "reference": True},
+      {"key": "f_b", "label": "b", "x": "depth_b"},
+      {"key": "ode_b", "label": None, "reference": True, "x": "depth_b"},
+      {"key": "mitra_value", "label": "Mitra", "reference": True, "style": "points", "x": "mitra_depth", "colour": 1},
+    ],
+  }
+  name, caption = listedFigure(case, entry, "dane", runs, tmp_path)
+  assert (tmp_path / name).stat().st_size > 0
+  assert caption.endswith("3 members: mean (line) and two standard deviations (band).")
+  assert curveColour({"key": "r", "reference": True}, 0, False) == "#000000"
+  assert curveColour({"key": "r", "reference": True}, 1, True) == curveColour({"key": "d"}, 1, True)
