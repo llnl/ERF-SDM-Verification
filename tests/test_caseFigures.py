@@ -120,8 +120,17 @@ def test_listed_figure_options(tmp_path):
   radius = np.geomspace(1.0, 5000.0, 160)
   spectra = [{"radius_um": radius, "g_1200": np.exp(-((np.log(radius) - 3.5) ** 2))}]
   reference = {"key": "g_1200_vs_analytic", "file": "reference.npz", "label": "Golovin", "reference": True}
-  entry = {"name": "file", "x": "radius_um", "ylabel": "g", "curves": [{"key": "g_1200", "label": "ERF"}, reference]}
+  entry = {
+    "name": "file",
+    "x": "radius_um",
+    "ylabel": "g",
+    "log_x": True,
+    "coordinate_limits": [10, 5000],
+    "value_limits": [0, 1.8],
+    "curves": [{"key": "g_1200", "label": "ERF"}, reference],
+  }
   name, _ = listedFigure(golovin, entry, "dane", spectra, tmp_path)
   assert (tmp_path / name).stat().st_size > 0
   assert curveColour({"key": "r", "reference": True}, 0, False) == "#000000"
+  assert curveColour({"key": "r", "reference": True, "colour": "black"}, 2, True) == "#000000"
   assert curveColour({"key": "r", "reference": True}, 1, True) == curveColour({"key": "d"}, 1, True)

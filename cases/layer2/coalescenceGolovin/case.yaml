@@ -33,13 +33,17 @@ figures:
   - name: spectra
     x: radius_um
     log_x: true
+    coordinate_limits: [10, 5000]
+    value_limits: [0, 1.8]
     curves:
+      - {key: g_0, label: "0 s"}
+      - {key: g_0_vs_analytic, file: reference.npz, label: "Golovin (1963)", reference: true, colour: black}
       - {key: g_1200, label: "1200 s"}
-      - {key: g_1200_vs_analytic, file: reference.npz, label: "Golovin (1963)", reference: true}
+      - {key: g_1200_vs_analytic, file: reference.npz, label: null, reference: true, colour: black}
       - {key: g_2400, label: "2400 s"}
-      - {key: g_2400_vs_analytic, file: reference.npz, label: null, reference: true}
+      - {key: g_2400_vs_analytic, file: reference.npz, label: null, reference: true, colour: black}
       - {key: g_3600, label: "3600 s"}
-      - {key: g_3600_vs_analytic, file: reference.npz, label: null, reference: true}
-    ylabel: "g(ln R) (g m-3)"
-    caption: "Droplet mass-density spectrum at three times, with the Golovin (1963) solution dashed (smoothed with the
+      - {key: g_3600_vs_analytic, file: reference.npz, label: null, reference: true, colour: black}
+    ylabel: "g(ln R) (g m-3 per unit ln R)"
+    caption: "Droplet mass-density spectrum at four times, with the Golovin (1963) solution black dashed (smoothed with the
       kernel width of ERF's spectrum diagnostic)."

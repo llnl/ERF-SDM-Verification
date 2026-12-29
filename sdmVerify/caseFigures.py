@@ -155,12 +155,14 @@ def curveColour(curve, data_index, paired):
 
   A data curve takes the next colour of CURVE_COLOURS. A reference curve takes the colour of the data
   curve before it when the entry has several data curves, and black otherwise; "colour" (an index into
-  CURVE_COLOURS) overrides both.
+  CURVE_COLOURS, or "black") overrides both.
   @param curve dictionary of the curve
   @param data_index index of the latest data curve, -1 before the first
   @param paired True when the entry has several data curves
   @return colour string
   """
+  if curve.get("colour") == "black":
+    return plots.REFERENCE_COLOUR
   if "colour" in curve:
     return CURVE_COLOURS[int(curve["colour"]) % len(CURVE_COLOURS)]
   if not curve.get("reference", False) or (paired and data_index >= 0):
@@ -203,8 +205,8 @@ def listedFigure(case, entry, machine, runs, out_dir):
   """! @brief The figure of one entry of the figures list of case.yaml.
 
   Entry keys: name, x (coordinate key), curves, ylabel, caption, and optionally xlabel, vertical
-  (coordinate on the y axis), log_x (logarithmic coordinate), log_values, invert_coordinate and
-  secondary (see addSecondaryAxis). Curve keys: key, label (none for no legend entry), and optionally
+  (coordinate on the y axis), log_x (logarithmic coordinate), log_values, coordinate_limits and
+  value_limits ([low, high] of each axis), invert_coordinate and secondary (see addSecondaryAxis). Curve keys: key, label (none for no legend entry), and optionally
   x (its own coordinate key), reference (drawn from the first member, dashed), file (a .npz file of the
   case directory that holds a reference curve instead of the members), style ("points" for a reference
   drawn as open squares) and colour (see curveColour).
@@ -235,7 +237,7 @@ def listedFigure(case, entry, machine, runs, out_dir):
       if curve.get("style") == "points":
         axes.plot(*xy, linestyle="none", marker="s", markersize=7, markerfacecolor="none", color=colour, label=label)
       else:
-        axes.plot(*xy, color=colour, linestyle="--", linewidth=1.2, label=label)
+        axes.plot(*xy, color=colour, linestyle="--", linewidth=1.2, label=label, zorder=3)
     else:
       values = np.array([np.atleast_1d(r[curve["key"]]) for r in runs])
       plots.drawEnsemble(axes, coordinate, values, colour, label, vertical)
@@ -244,6 +246,11 @@ def listedFigure(case, entry, machine, runs, out_dir):
     coordinate_scale("log")
   if entry.get("log_values", False):
     value_scale("log")
+  coordinate_limits, value_limits = (axes.set_ylim, axes.set_xlim) if vertical else (axes.set_xlim, axes.set_ylim)
+  if "coordinate_limits" in entry:
+    coordinate_limits(*entry["coordinate_limits"])
+  if "value_limits" in entry:
+    value_limits(*entry["value_limits"])
   if entry.get("invert_coordinate", False):
     (axes.invert_yaxis if vertical else axes.invert_xaxis)()
   xlabel = entry.get("xlabel", coordinateLabel(entry["x"]))
