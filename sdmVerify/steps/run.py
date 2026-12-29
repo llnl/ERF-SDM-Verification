@@ -158,16 +158,15 @@ def memberLines(ticker, case, member, segment=0, smoke=False, points=None, reduc
   run_dir = paths.runs / case.name / tag
   chained = case.segments > 1 and not smoke
   log = results / (f"{tag}.s{segment}.log" if chained else f"{tag}.log")
+  arena = arenaOption(machine, case, ranks)
   options = [
     "erf.fix_random_seed=0",
     f"erf.random_seed={seed}",
+    *([arena] if arena else []),
     *case.erf_options.split(),
     *str(resources.get("erf_options", "")).split(),
     *machine.erf_run_options.split(),
   ]
-  arena = arenaOption(machine, case, ranks)
-  if arena:
-    options.append(arena)
   if smoke:
     options.append(f"max_step={case.smoke_steps}")
   sweep = {} if smoke else case.extra.get("sweep") or {}
@@ -309,7 +308,7 @@ def start(ticker, step):
       segments = pointSegments(ticker, case, point)
       for first in range(0, len(members), per_job):
         chunk = members[first : first + per_job]
-        tags = f"m{chunk[0][0]:03d}" + (f"-m{chunk[-1][0]:03d}" if len(chunk) > 1 else "")
+        tags = "-".join(f"m{m[0]:03d}" for m in chunk)
         for segment in range(segments):
           lines = [line for m in chunk for line in memberLines(ticker, case, m, segment, points=[point], reduce=False)]
           if len(chunk) > 1:

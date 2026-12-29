@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from sdmVerify import config as configModule
 from sdmVerify import tick as tickModule
 from sdmVerify.config import ConfigError, loadCase, loadMachine
 from sdmVerify.cycleState import MachineState, Step
@@ -267,8 +268,15 @@ def test_sweep_runs(tmp_path):
   assert points["warm"] == (member / "warm", tmp_path / "results" / "m000.warm.log")
 
 
+def sharing(monkeypatch):
+  """! @brief Let runs on Dane share a job, as on a machine whose profile sets concurrent_runs."""
+  real = configModule.loadMachine
+  monkeypatch.setattr(configModule, "loadMachine", lambda name: dataclasses.replace(real(name), concurrent_runs=True))
+
+
 def test_points_per_job_packs_members(site, tmp_path, monkeypatch):
   """! @brief points_per_job runs one point of several members in one job; each reduction waits for its jobs."""
+  sharing(monkeypatch)
   resources = {"dane": {"nodes": 1, "ranks": 1, "walltime": "00:10:00", "points_per_job": 2}}
   ticker, _, _ = splitTicker(site, tmp_path, monkeypatch, resources=resources, members={"test": 3})
   ticker.run()
@@ -289,11 +297,48 @@ def test_points_per_job_packs_members(site, tmp_path, monkeypatch):
   assert state.steps["run/sweepCase"].data["submitted_members"] == [0, 1, 2]
 
 
-def test_points_per_job_needs_split_sweep(tmp_path):
-  """! @brief points_per_job is a setting of split_sweep cases."""
+def test_points_per_job_needs_split_sweep_and_room(tmp_path):
+  """! @brief points_per_job needs a split_sweep case, a machine whose runs share a job, and room for the runs."""
   dane = {"nodes": 1, "ranks": 1, "walltime": "00:10:00", "points_per_job": 4}
   with pytest.raises(ConfigError, match="points_per_job needs split_sweep"):
-    sweepCase(tmp_path, resources={"dane": dane})
+    sweepCase(tmp_path / "a", resources={"dane": dane})
+  with pytest.raises(ConfigError, match="cannot share a job"):
+    sweepCase(tmp_path / "b", split_sweep=True, resources={"dane": dane})
+  matrix = {"nodes": 1, "ranks": 2, "walltime": "00:10:00", "points_per_job": 4}
+  with pytest.raises(ConfigError, match="4 runs of 2 ranks exceed 1 node"):
+    sweepCase(tmp_path / "c", split_sweep=True, resources={"matrix": matrix})
+  matrix["ranks"] = 1
+  assert (
+    sweepCase(tmp_path / "d", split_sweep=True, resources={"matrix": matrix}).resources["matrix"]["points_per_job"] == 4
+  )
+
+
+def test_points_per_job_with_segments(site, tmp_path, monkeypatch):
+  """! @brief A packed point with segments runs as a chain of packed jobs; each reduction waits for the chain's end."""
+  sharing(monkeypatch)
+  resources = {
+    "dane": {"nodes": 1, "ranks": 1, "walltime": "00:10:00", "points_per_job": 2, "point_segments": {"warm": 2}}
+  }
+  ticker, _, _ = splitTicker(site, tmp_path, monkeypatch, resources=resources, members={"test": 2})
+  ticker.run()
+  scripts = runScripts(ticker)
+  assert len(scripts) == 5
+  cold, warm0, warm1, *reduces = scripts
+  assert "m000.cold.log" in cold and "m001.cold.log" in cold and "--dependency" not in cold
+  assert "m000.warm.s0.log" in warm0 and "m001.warm.s0.log" in warm0 and "m001.warm.s1.log" in warm1
+  first = int(jobId(warm1)[0])
+  assert [sorted(int(i) for i in jobId(r)) for r in reduces] == [[first - 1, first + 1]] * 2
+
+
+def test_arena_option_in_the_run_job(site, tmp_path, monkeypatch):
+  """! @brief On a machine with arena_safety the runs get the arena size, which an explicit option overrides."""
+  resources = {"dane": {"nodes": 1, "ranks": 1, "walltime": "00:10:00", "erf_options": "amrex.the_arena_init_size=7"}}
+  ticker, case, _ = splitTicker(site, tmp_path, monkeypatch, resources=resources)
+  (case.directory / "inputs").write_text("amr.n_cell = 4 4 250\n")
+  ticker.machine = dataclasses.replace(ticker.machine, arena_safety=4.0)
+  ticker.run()
+  cold = runScripts(ticker)[0]
+  assert cold.index(f"amrex.the_arena_init_size={2**30}") < cold.index("amrex.the_arena_init_size=7")
 
 
 def test_arena_size_from_the_deck(tmp_path):

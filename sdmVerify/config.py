@@ -106,6 +106,7 @@ class Machine:
   @arg erf_run_options ERF options added to every run on this machine
   @arg build build settings: jobs, walltime, test_ranks
   @arg arena_safety safety factor of the amrex.the_arena_init_size of every run, sized from its deck (0: none)
+  @arg concurrent_runs True when launch.sh takes only its share of the node, so that runs can share a job
   """
 
   name: str
@@ -118,6 +119,7 @@ class Machine:
   erf_run_options: str
   build: dict
   arena_safety: float = 0.0
+  concurrent_runs: bool = False
 
   @property
   def envScript(self):
@@ -166,9 +168,11 @@ def loadMachine(name):
   data = loadYaml(path)
   keys = ["scheduler", "ranks_per_node", "gpus_per_rank", "queues", "job_options", "erf_run_options", "build"]
   requireKeys(data, keys, path)
-  unknown = sorted(set(data) - set(keys) - {"arena_safety"})
+  unknown = sorted(set(data) - set(keys) - {"arena_safety", "concurrent_runs"})
   if unknown:
     raise ConfigError(f"{path}: unknown key(s) {', '.join(unknown)}")
+  if float(data.get("arena_safety", 0.0)) < 0:
+    raise ConfigError(f"{path}: arena_safety must not be negative")
   queues = {}
   for kind in ("debug", "batch"):
     if kind not in data["queues"]:
@@ -191,6 +195,7 @@ def loadMachine(name):
     erf_run_options=data["erf_run_options"] or "",
     build=data["build"],
     arena_safety=float(data.get("arena_safety", 0.0)),
+    concurrent_runs=bool(data.get("concurrent_runs", False)),
   )
 
 
@@ -338,6 +343,32 @@ CASE_KEYS = (
 )
 
 
+def checkPointsPerJob(path, machine, entry, data):
+  """! @brief Check resources.{machine}.points_per_job of a case: a split_sweep case, a machine whose launches
+  share a job, and runs that fit in the job's nodes together.
+  @param path case.yaml
+  @param machine machine name
+  @param entry resources of the machine
+  @param data case.yaml contents
+  """
+  count = entry["points_per_job"]
+  if not data.get("split_sweep"):
+    raise ConfigError(f"{path}: resources.{machine}.points_per_job needs split_sweep")
+  if not isinstance(count, int) or count < 1:
+    raise ConfigError(f"{path}: resources.{machine}.points_per_job must be a whole number of at least 1")
+  if count == 1 or machine not in machineNames():
+    return
+  profile = loadMachine(machine)
+  if not profile.concurrent_runs:
+    raise ConfigError(f"{path}: resources.{machine}.points_per_job: runs on {machine} cannot share a job")
+  nodes = int(entry["nodes"])
+  ranks = int(entry.get("ranks", nodes * profile.ranks_per_node))
+  if ranks * count > nodes * profile.ranks_per_node:
+    raise ConfigError(
+      f"{path}: resources.{machine}.points_per_job: {count} runs of {ranks} ranks exceed {nodes} node(s)"
+    )
+
+
 def loadCase(directory):
   """! @brief Read one case.
   @param directory case directory (holds case.yaml)
@@ -368,10 +399,7 @@ def loadCase(directory):
     if any(int(count) < 1 for count in (entry.get("point_segments") or {}).values()):
       raise ConfigError(f"{path}: resources.{machine}.point_segments must be at least 1")
     if "points_per_job" in entry:
-      if not data.get("split_sweep"):
-        raise ConfigError(f"{path}: resources.{machine}.points_per_job needs split_sweep")
-      if int(entry["points_per_job"]) < 1:
-        raise ConfigError(f"{path}: resources.{machine}.points_per_job must be at least 1")
+      checkPointsPerJob(path, machine, entry, data)
   if float(data.get("peak_super_droplets", 0)) < 0:
     raise ConfigError(f"{path}: peak_super_droplets must not be negative")
   if data.get("sweep") and int(data.get("segments", 1)) > 1:

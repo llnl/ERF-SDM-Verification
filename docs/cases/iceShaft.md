@@ -80,10 +80,13 @@ Sweep points:
 ## Members and cost
 
 - Stochastic: 8 baseline members, 3 test members, 4 rerun members.
-- Each point of a member runs as its own job, after the point before it; the job of the last point
-  reduces the member.
-- One node per job: 32 ranks on Dane (boxes of 4 x 4 x 8 cells), one GPU on Matrix and Tuolumne;
-  walltime limits 24 h on Dane, 6 h on Matrix and 20 h on Tuolumne.
+- Each point of a member runs as its own job, all at once, and a one-node job reduces the member
+  after its points; on Matrix and Tuolumne each aggregation point runs as a chain of two jobs that
+  restart from checkpoints written every 3000 steps.
+- One node per job: 32 ranks on Dane (boxes of 4 x 4 x 8 cells), one GPU per run on Matrix and
+  Tuolumne; on Matrix one job runs the same point of up to four members, one per GPU.
+- Walltime per job: 24 h on Dane; 5, 2.5, 16 and 20 h on Matrix and 6, 3, 18 and 22 h on Tuolumne
+  for `S`, `SD`, `SDA01` and `SDA10`.
 - On Dane the first 3000 steps of `S` took 393, 290, 234 and 221 s with 4, 8, 16 and 32 ranks, and
   those of `SDA10` 334 and 318 s with 16 and 32 ranks; early in the run the ice fills only the top of
   the column, so most boxes are idle.

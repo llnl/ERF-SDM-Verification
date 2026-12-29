@@ -21,7 +21,9 @@ Files of a machine directory:
   `job_options`, `erf_run_options`, `build` (`jobs`, `walltime`, `test_ranks`), and optionally
   `arena_safety`: the safety factor of the `amrex.the_arena_init_size` that each run then gets,
   estimated from its deck (`sdmVerify.steps.run.arenaOption`); without it AMReX reserves three
-  quarters of the GPU memory, which on an APU is also the memory of MPI and the network.
+  quarters of the GPU memory, which on an APU is also the memory of MPI and the network; and
+  `concurrent_runs: true` when `launch.sh` takes only its share of the node, which
+  `points_per_job` needs.
 - `env.sh`: module loads and variables; ends by sourcing `../activatePython.sh`.
 - `erf.cmake`: CMake initial cache; includes `../erfCommon.cmake`, then sets the GPU backend and
   the MPI launcher that CTest uses. `MPIEXEC_EXECUTABLE` may hold a program and its subcommand

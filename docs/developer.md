@@ -37,8 +37,9 @@
    `point_segments` maps a point that needs more than one job to a count of chained jobs; such a
    point writes a checkpoint every `checkpoint_interval` steps (default 1000), and each later job
    restarts from the newest checkpoint that the job before finished writing. `points_per_job`
-   under the machine runs one point of that many members side by side in one job, each run on its
-   own share of the node, so that a run on one GPU does not hold a four-GPU node alone. A case with
+   under the machine runs one point of that many members side by side in one job, so that a run on
+   one GPU does not hold a four-GPU node alone; the machine's profile must allow it
+   (`concurrent_runs`), and the runs must fit in the job's nodes together. A case with
    a sweep has one segment. `peak_super_droplets` gives the largest super-droplet count of a run
    (for a case whose injection outgrows its initial super-droplets); with the machine's
    `arena_safety` it sizes the AMReX arena of every run. A metric with
