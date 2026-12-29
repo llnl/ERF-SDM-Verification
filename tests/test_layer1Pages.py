@@ -11,6 +11,7 @@ import pytest
 import yaml
 
 from sdmVerify import plots
+from sdmVerify.caseFigures import altText
 from sdmVerify.config import ConfigError, loadCase
 from sdmVerify.cycleState import MachineState, Step
 from sdmVerify.layer1Pages import curveDifferences, shortCommand, writeLayer1Pages
@@ -241,3 +242,12 @@ def test_curve_figures_of_the_case(tmp_path):
   figures = curves.figures({f: {"dane": machine} for f in curves.WRITERS}, plots, out)
   assert {k: len(v) for k, v in figures.items()} == {"IceDeposition": 4, "TerminalVelocity": 2}
   assert all((out / name).is_file() for entries in figures.values() for name, _ in entries)
+
+
+def test_alt_text_keeps_decimal_numbers():
+  """! @brief The alternative text of a figure ends at the first sentence, not at a decimal point."""
+  assert (
+    altText("Fall speed at air density 1.1 kg m-3 (ERF). Markers: data.")
+    == "Fall speed at air density 1.1 kg m-3 (ERF)"
+  )
+  assert altText("Mass against temperature.") == "Mass against temperature"

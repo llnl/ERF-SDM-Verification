@@ -24,6 +24,7 @@ Optional keys: xlabel, vertical (coordinate on the vertical axis), log_x. A curv
 reference: true is drawn dashed from the first member, without a band.
 """
 
+import re
 import shutil
 from pathlib import Path
 
@@ -94,13 +95,21 @@ def machineColours(machines):
   return {m: MACHINE_COLOURS.get(m) or next(spare) for m in machines}
 
 
+def altText(caption):
+  """! @brief Alternative text of a figure: the first sentence of its caption, without the full stop.
+  @param caption caption text
+  @return text
+  """
+  return re.split(r"\.(?:\s|$)", caption, maxsplit=1)[0]
+
+
 def figureBlock(file_name, caption):
   """! @brief A MyST figure block of a case page.
   @param file_name image file in the figures directory
   @param caption caption text
   @return Markdown text
   """
-  return f"```{{figure}} figures/{file_name}\n:width: {FIGURE_WIDTH}\n:alt: {caption.split('.')[0]}\n\n{caption}\n```\n"
+  return f"```{{figure}} figures/{file_name}\n:width: {FIGURE_WIDTH}\n:alt: {altText(caption)}\n\n{caption}\n```\n"
 
 
 def metricFigure(case, metric, members, references, out_dir):

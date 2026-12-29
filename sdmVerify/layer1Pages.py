@@ -31,7 +31,7 @@ from pathlib import Path
 import yaml
 
 from . import plots
-from .caseFigures import FIGURE_WIDTH
+from .caseFigures import figureBlock
 from .cycleState import MachineState
 from .reduction import loadCaseModule
 
@@ -169,10 +169,7 @@ def figureBlocks(figures):
   @param figures list of (file name, caption)
   @return Markdown text
   """
-  return "\n".join(
-    f"```{{figure}} figures/{name}\n:width: {FIGURE_WIDTH}\n:alt: {caption.split('.')[0]}\n\n{caption}\n```\n"
-    for name, caption in figures
-  )
+  return "\n".join(figureBlock(name, caption) for name, caption in figures)
 
 
 def curveDifferences(results, files):

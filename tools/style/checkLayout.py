@@ -2,7 +2,7 @@
 @brief Every directory of the code has a README.md, and none is deeper than three levels.
 
 Hidden directories, build and documentation outputs, caches and package metadata are
-skipped, and so are the generated results pages. Usage: python3 checkLayout.py [repository root]
+skipped, and so are the generated results and test-suite pages. Usage: python3 checkLayout.py [repository root]
 """
 
 import sys
@@ -15,7 +15,7 @@ MAX_DEPTH = 3
 SKIP_NAMES = {"__pycache__", "_build", "doxygen", "build", "lib"}
 
 ## Directories, relative to the root, that a command generates.
-GENERATED_DIRS = (("docs", "results"),)
+GENERATED_DIRS = (("docs", "results"), ("docs", "cases", "sdmRegression"))
 
 
 def skipped(path, root):
