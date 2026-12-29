@@ -30,7 +30,8 @@ class JobSpec:
   @arg workdir directory the job starts in
   @arg output scheduler output file
   @arg body shell lines of the job, after the environment set-up
-  @arg after job id after whose end, in any state, this job starts (a chained segment), or None
+  @arg after job ids after whose end, in any state, this job starts, or None
+  @arg wait_for number of jobs submitted just before this one, in the same step, whose ids go into after
   @arg covers member indices that the job runs, recorded once it is submitted
   """
 
@@ -42,7 +43,8 @@ class JobSpec:
   workdir: Path
   output: Path
   body: list = field(default_factory=list)
-  after: str = None
+  after: list = None
+  wait_for: int = 0
   covers: list = field(default_factory=list)
 
 

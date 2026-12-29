@@ -3,8 +3,8 @@
 
 Each job runs its members one after the other (scripts/runMember.sh), reduces each to an .npz
 file of metrics and deletes its run directory (scripts/reduceMember.sh). A case with a sweep and
-chain_sweep true runs each point of a member as its own job, chained like segments, and the job
-of the last point reduces. A case with segments
+split_sweep true runs each point of a member as its own job, all at once, and a one-node job
+that starts when they have all ended reduces the member. A case with segments
 larger than 1 runs each member as a chain of jobs; each later segment restarts from the newest
 checkpoint, and the last one reduces. Each segment starts when the one before ends in any state,
 since a segment normally ends at its time limit. The step is done when every member ran clean and wrote
@@ -49,14 +49,15 @@ def memberLogs(case, results, tag):
   return [results / f"{tag}.log"]
 
 
-def memberLines(ticker, case, member, segment=0, smoke=False, points=None):
-  """! @brief Job lines of one member, or of one segment or sweep point of a chained member.
+def memberLines(ticker, case, member, segment=0, smoke=False, points=None, reduce=True):
+  """! @brief Job lines of one member, or of one segment or sweep point of a member.
   @param ticker Ticker
   @param case Case
   @param member [index, seed]
   @param segment segment number
   @param smoke True for the smoke run (case.smoke_steps steps, no reduction)
-  @param points names of the sweep points to run, all when None; the member is reduced after its last point
+  @param points names of the sweep points to run, all when None
+  @param reduce False to leave out the reduction (a sweep point of a split member)
   @return list of shell lines
   """
   machine, paths = ticker.machine, ticker.paths
@@ -100,9 +101,24 @@ def memberLines(ticker, case, member, segment=0, smoke=False, points=None):
       *point_options,
     )
     lines.append(run.replace("EXE", paths.executable, 1) + " || true")
-  if smoke or segment < case.segments - 1 or (sweep and list(sweep)[-1] not in chosen):
+  if smoke or not reduce or segment < case.segments - 1:
     return lines
-  if chained or sweep:
+  return lines + reduceLines(ticker, case, index)
+
+
+def reduceLines(ticker, case, index):
+  """! @brief Job lines that join the screen output of a member and reduce it to its metrics.
+  @param ticker Ticker
+  @param case Case
+  @param index member index
+  @return list of shell lines
+  """
+  paths = ticker.paths
+  tag = f"m{index:03d}"
+  results = paths.caseResults(case.name)
+  run_dir = paths.runs / case.name / tag
+  lines = []
+  if case.segments > 1 or case.extra.get("sweep"):
     parts = " ".join(shlex.quote(str(part)) for part in memberLogs(case, results, tag))
     lines.append(f"cat {parts} > {shlex.quote(str(results / f'{tag}.log'))}")
   keep = 1 if case.extra.get("keep_output", False) else 0
@@ -114,19 +130,23 @@ def memberLines(ticker, case, member, segment=0, smoke=False, points=None):
   return lines
 
 
-def job(ticker, case, lines, label, smoke=False):
+def job(ticker, case, lines, label, smoke=False, reduce_only=False):
   """! @brief A job of a case.
   @param ticker Ticker
   @param case Case
   @param lines job lines
   @param label label of the job in its name and output file
   @param smoke True for the smoke run
+  @param reduce_only True for the one-node job that only reduces a member (reduce_walltime, default 1 h)
   @return JobSpec
   """
   machine = ticker.machine
   resources = case.resources[machine.name]
-  nodes = int(resources["nodes"])
-  walltime = resources.get("smoke_walltime", "00:30:00") if smoke else resources["walltime"]
+  nodes = 1 if reduce_only else int(resources["nodes"])
+  if reduce_only:
+    walltime = resources.get("reduce_walltime", "01:00:00")
+  else:
+    walltime = resources.get("smoke_walltime", "00:30:00") if smoke else resources["walltime"]
   results = ticker.paths.caseResults(case.name)
   return JobSpec(
     name=f"sdmv-{case.name}-{label}",
@@ -141,7 +161,7 @@ def job(ticker, case, lines, label, smoke=False):
 
 
 def start(ticker, step):
-  """! @brief Submit the jobs of the members that have not run yet.
+  """! @brief Submit the jobs of the members that have not run yet, after deleting their old logs and metrics.
   @param ticker Ticker
   @param step Step
   """
@@ -152,20 +172,28 @@ def start(ticker, step):
     members.extend(memberList(case, ticker.mode, 0, int(count)))
   submitted = set(step.data.get("submitted_members", []))
   todo = [m for m in members if m[0] not in submitted]
+  results = ticker.paths.caseResults(case.name)
+  for index, _ in todo:
+    tag = f"m{index:03d}"
+    for stale in [results / f"{tag}.log", results / f"{tag}.npz", *memberLogs(case, results, tag)]:
+      stale.unlink(missing_ok=True)
   jobs = []
   sweep = list(case.extra.get("sweep") or {})
-  if sweep and case.extra.get("chain_sweep", False):
+  if sweep and case.extra.get("split_sweep", False):
     for member in todo:
       for k, point in enumerate(sweep):
-        spec = job(ticker, case, memberLines(ticker, case, member, points=[point]), f"m{member[0]:03d}.{point}")
-        spec.after = "previous" if k > 0 else None
+        lines = memberLines(ticker, case, member, points=[point], reduce=False)
+        spec = job(ticker, case, lines, f"m{member[0]:03d}.{point}")
         spec.covers = [member[0]] if k == 0 else []
         jobs.append(spec)
+      spec = job(ticker, case, reduceLines(ticker, case, member[0]), f"m{member[0]:03d}.reduce", reduce_only=True)
+      spec.wait_for = len(sweep)
+      jobs.append(spec)
   elif case.segments > 1:
     for member in todo:
       for segment in range(case.segments):
         spec = job(ticker, case, memberLines(ticker, case, member, segment), f"m{member[0]:03d}.s{segment}")
-        spec.after = "previous" if segment > 0 else None
+        spec.wait_for = 1 if segment > 0 else 0
         spec.covers = [member[0]] if segment == 0 else []
         jobs.append(spec)
   else:

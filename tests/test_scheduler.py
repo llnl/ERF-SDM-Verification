@@ -13,7 +13,7 @@ def job(tmp_path, after=None):
 
 def test_slurm_script(site, tmp_path):
   """! @brief A Slurm script has the bank, the chain dependency, the profile options and the body."""
-  text = schedulerFor(loadMachine("matrix"), site).script(job(tmp_path, after="123"))
+  text = schedulerFor(loadMachine("matrix"), site).script(job(tmp_path, after=["123"]))
   assert "#SBATCH -A testbank" in text
   assert "#SBATCH --gpus-per-task=1" in text
   assert "#SBATCH --dependency=afterany:123" in text
@@ -22,7 +22,8 @@ def test_slurm_script(site, tmp_path):
 
 def test_flux_script(site, tmp_path):
   """! @brief A Flux script gives the time limit in minutes and sources the machine's env.sh."""
-  text = schedulerFor(loadMachine("tuolumne"), site).script(job(tmp_path))
+  text = schedulerFor(loadMachine("tuolumne"), site).script(job(tmp_path, after=["f1", "f2"]))
   assert "#flux: --time-limit=30m" in text
+  assert "#flux: --dependency=afterany:f1\n#flux: --dependency=afterany:f2" in text
   assert "#flux: --bank=testbank" in text
   assert "machines/tuolumne/env.sh" in text

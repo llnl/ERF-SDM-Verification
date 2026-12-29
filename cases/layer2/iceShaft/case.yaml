@@ -4,7 +4,7 @@ processes: [deposition, sublimation, aggregation, sedimentation]
 stochastic: true
 inputs: inputs
 members: {baseline: 8, test: 3, rerun: 4}
-chain_sweep: true
+split_sweep: true
 sweep:
   S: "stop_time=180000.0 super_droplets_moisture.include_phase_change=false
     super_droplets_moisture.include_coalescence=false"
@@ -12,9 +12,9 @@ sweep:
   SDA01: "stop_time=54000.0"
   SDA10: "stop_time=69000.0 super_droplets_moisture.ice_aggregation_efficiency=1.0"
 resources:
-  dane: {nodes: 1, ranks: 32, walltime: "24:00:00", erf_options: "amr.max_grid_size_x=4 amr.max_grid_size_y=4 amr.max_grid_size_z=8"}
-  matrix: {nodes: 1, ranks: 1, walltime: "06:00:00"}
-  tuolumne: {nodes: 1, ranks: 1, walltime: "20:00:00"}
+  dane: {nodes: 1, ranks: 32, walltime: "24:00:00", reduce_walltime: "02:00:00", erf_options: "amr.max_grid_size_x=4 amr.max_grid_size_y=4 amr.max_grid_size_z=8"}
+  matrix: {nodes: 1, ranks: 1, walltime: "06:00:00", reduce_walltime: "02:00:00"}
+  tuolumne: {nodes: 1, ranks: 1, walltime: "20:00:00", reduce_walltime: "02:00:00"}
 metrics:
   - {name: Ni_S, kind: profile, test: ensemble, coordinate: z, label: "ice number density, S (m-3)"}
   - {name: Mi_S, kind: profile, test: ensemble, coordinate: z, label: "ice mass density, S (kg m-3)"}

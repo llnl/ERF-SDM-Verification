@@ -47,7 +47,7 @@ class Scheduler(BaseScheduler):
     ]
     lines += [f"{self.PREFIX} {option}" for option in self.machine.job_options]
     if job.after:
-      lines.append(f"{self.PREFIX} --dependency=afterany:{job.after}")
+      lines.append(f"{self.PREFIX} --dependency=afterany:{':'.join(job.after)}")
     return lines
 
   def submitCommand(self):

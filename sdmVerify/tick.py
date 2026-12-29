@@ -143,15 +143,15 @@ class Ticker:
       self.log(f"{step.step_id}: failed to start: {error}")
 
   def submitJobs(self, step, jobs):
-    """! @brief Write and submit the jobs of a step; a job whose after is "previous" waits for the one before.
+    """! @brief Write and submit the jobs of a step; a job waits for the wait_for jobs just before it.
     @param step Step
     @param jobs list of JobSpecs
     """
     new_ids = []
     note = ""
     for number, job in enumerate(jobs):
-      if job.after == "previous":
-        job.after = new_ids[-1] if new_ids else None
+      if job.wait_for:
+        job.after = new_ids[-job.wait_for :] or None
       script = self.paths.jobs / f"{step.step_id.replace('/', '.')}.{step.attempts}.{number}.sh"
       self.scheduler.writeScript(job, script)
       if not self.submit:

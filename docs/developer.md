@@ -30,9 +30,10 @@
    needs several runs per member (a scan of radius, temperature or humidity) lists them under
    `sweep`, a mapping from point name to the ERF options of that point; each member then runs
    every point in its job, and `sdmVerify.reduction.sweepRuns` gives the reducer the run
-   directory and screen output of each point. With `chain_sweep: true` each point of a member
-   runs as its own job, after the job of the point before it, for points too long to share one
-   job. A case with a sweep has one segment. A metric with
+   directory and screen output of each point. With `split_sweep: true` each point of a member
+   runs as its own job, all at once, for points too long to share one job, and a one-node job
+   that starts when they have all ended reduces the member (`reduce_walltime` under the machine,
+   default 1 h). A case with a sweep has one segment. A metric with
    a `reference`, `invariant` or `baseline` test also gives `tolerance`, `reference` (the first
    two) and, for a quantity whose natural reference is zero, `scale` ([acceptance](acceptance.md)).
 3. Write `reduce.py` with `reduce(run_dir, log_path)` (run directory and screen output of the run),

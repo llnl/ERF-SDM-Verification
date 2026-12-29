@@ -3,6 +3,7 @@
 """
 
 import itertools
+import re
 
 import yaml
 
@@ -57,9 +58,9 @@ def test_sweep_job_runs_every_point(site, tmp_path, monkeypatch):
   assert script.index("cat ") < script.index("reduceMember.sh")
 
 
-def test_chained_sweep_runs_one_point_per_job(site, tmp_path, monkeypatch):
-  """! @brief With chain_sweep, each point runs in its own job after the one before; the last reduces."""
-  case = sweepCase(tmp_path, chain_sweep=True)
+def test_split_sweep_runs_one_point_per_job(site, tmp_path, monkeypatch):
+  """! @brief With split_sweep, each point runs in its own job, and a job after all of them reduces."""
+  case = sweepCase(tmp_path, split_sweep=True)
   monkeypatch.setattr(tickModule, "loadCases", lambda: [case])
   monkeypatch.setattr(sourceStep.erfSource, "cloneCommit", lambda *a: site.scratch)
   monkeypatch.setattr(sourceStep.erfSource, "recordSubmodules", lambda *a: None)
@@ -71,13 +72,21 @@ def test_chained_sweep_runs_one_point_per_job(site, tmp_path, monkeypatch):
   ticker.run()
   ticker.paths.build.mkdir(parents=True, exist_ok=True)
   (ticker.paths.build / "erf_exec.path").write_text("/bin/true\n")
+  results = ticker.paths.caseResults(case.name)
+  results.mkdir(parents=True, exist_ok=True)
+  stale = [results / name for name in ("m000.log", "m000.npz", "m000.warm.log")]
+  for path in stale:
+    path.write_text(FINALIZED)
   ticker.run()
-  scripts = {p.name: p.read_text() for p in ticker.paths.jobs.glob("run.sweepCase.*.sh")}
-  assert len(scripts) == 2
-  cold = next(t for t in scripts.values() if "prob.T_pert=-10" in t)
-  warm = next(t for t in scripts.values() if "prob.T_pert=10 " in t or t.rstrip().endswith("prob.T_pert=10"))
-  assert "reduceMember.sh" not in cold and "prob.T_pert=10" not in cold.replace("prob.T_pert=-10", "")
-  assert "reduceMember.sh" in warm and "m000.cold.log" in warm and warm.index("cat ") < warm.index("reduceMember.sh")
+  assert not any(path.exists() for path in stale)
+  scripts = [p.read_text() for p in sorted(ticker.paths.jobs.glob("run.sweepCase.*.sh"))]
+  assert len(scripts) == 3
+  cold, warm, reduce = scripts
+  assert "prob.T_pert=-10" in cold and "prob.T_pert=10" not in cold.replace("prob.T_pert=-10", "")
+  assert "prob.T_pert=10" in warm and "prob.T_pert=-10" not in warm
+  assert all("reduceMember.sh" not in t and "--dependency" not in t for t in (cold, warm))
+  assert "runMember.sh" not in reduce and re.search(r"#SBATCH --dependency=afterany:(\d+):(\d+)\n", reduce)
+  assert "m000.cold.log" in reduce and reduce.index("cat ") < reduce.index("reduceMember.sh")
 
 
 def test_judge_needs_every_point(tmp_path):
