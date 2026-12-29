@@ -2,6 +2,8 @@
 @brief Step graph, skips, state files and the tick lock.
 """
 
+from pathlib import Path
+
 import pytest
 
 from sdmVerify.config import loadCases
@@ -106,3 +108,16 @@ def test_cancel_submitted_step(tmp_path):
   assert state.steps["run/a"].state == "failed"
   with pytest.raises(ValueError):
     state.cancel("run/b")
+
+
+def test_lock_release_renames_busy_directory(tmp_path, monkeypatch):
+  """! @brief A lock directory that cannot be removed is renamed, and the next lock removes it."""
+  with TickLock(tmp_path, "dane") as lock:
+    assert lock.acquired
+    monkeypatch.setattr(Path, "rmdir", lambda self: (_ for _ in ()).throw(OSError(39, "Directory not empty")))
+  monkeypatch.undo()
+  assert not (tmp_path / "locks" / "tick.dane").exists()
+  assert len(list((tmp_path / "locks").glob("tick.dane.released.*"))) == 1
+  with TickLock(tmp_path, "dane") as lock:
+    assert lock.acquired
+  assert not list((tmp_path / "locks").glob("tick.dane*"))

@@ -19,6 +19,7 @@ partial file. The tick lock is a directory, made with mkdir, which is atomic on 
 
 import json
 import os
+import shutil
 import socket
 import time
 from dataclasses import asdict, dataclass, field
@@ -222,7 +223,8 @@ class TickLock:
 
   Use as a context manager. The lock directory holds a file with the host, the process id and
   the time; a lock older than LOCK_STALE_SECONDS is taken over, since a tick that held it that
-  long has died.
+  long has died. A lock directory that cannot be removed on release (a network filesystem may
+  still list the deleted file) is renamed out of the way and removed by a later lock.
   """
 
   def __init__(self, results_dir, machine):
@@ -238,6 +240,8 @@ class TickLock:
     @return the lock; its acquired member says whether it was taken
     """
     self.path.parent.mkdir(parents=True, exist_ok=True)
+    for released in self.path.parent.glob(f"{self.path.name}.released.*"):
+      shutil.rmtree(released, ignore_errors=True)
     try:
       self.path.mkdir()
     except FileExistsError:
@@ -253,7 +257,10 @@ class TickLock:
     """! @brief Release the lock if this tick holds it."""
     if self.acquired:
       (self.path / "owner").unlink(missing_ok=True)
-      self.path.rmdir()
+      try:
+        self.path.rmdir()
+      except OSError:
+        self.path.rename(self.path.with_name(f"{self.path.name}.released.{os.getpid()}.{time.time():.0f}"))
       self.acquired = False
     return False
 

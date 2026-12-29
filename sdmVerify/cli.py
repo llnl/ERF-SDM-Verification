@@ -28,7 +28,7 @@ from .cycleState import MachineState, TickLock, currentCycle, cyclesDir
 from .goldFiles import saveGoldFiles
 from .reduction import reduceRun
 from .report import writeReport
-from .schedulers import schedulerFor
+from .schedulers import FINAL_STATES, schedulerFor
 from .steps.build import goldDirectory
 from .tick import Ticker, newCycle
 
@@ -82,7 +82,9 @@ def commandCycleCancel(args):
     step = state.steps.get(args.step)
     if step is None or step.state != "submitted":
       raise SystemExit(f"{machine.name}: step {args.step} is not submitted")
-    code, output = schedulerFor(machine, site).cancel(list(step.jobs))
+    scheduler = schedulerFor(machine, site)
+    states = scheduler.queryStates(list(step.jobs))
+    code, output = scheduler.cancel([j for j, s in states.items() if s not in FINAL_STATES])
     if code != 0:
       raise SystemExit(f"{machine.name}: cancelling {', '.join(step.jobs)} failed: {output}")
     jobs = state.cancel(args.step)
