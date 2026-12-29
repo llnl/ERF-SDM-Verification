@@ -11,7 +11,6 @@ of its members. The figures show the ensembles of the machines, not a test again
 | [Coalescence](cases/coalescence.md) | 2 | [`coalescenceLong`](cases/coalescenceLong.md) | coalescence (Long kernel), fall speed | baseline ensemble |
 | [Condensation and evaporation](cases/condensation.md) | 2 | [`ventilationFactor`](cases/ventilationFactor.md) | condensation, ventilation | ventilation fit formula, sweep of 7 radii with and without ventilation |
 | [Condensation and evaporation](cases/condensation.md) | 2 | [`sineMassFlux`](cases/sineMassFlux.md) | condensation, evaporation, coalescence, sedimentation | baseline ensemble (Shipway and Hill 2012 KiD column) |
-| [Freezing](cases/freezing.md) | 2 | [`freezingBox`](cases/freezingBox.md) | freezing | INAS curve (Niemand et al. 2012), sweep of 10 temperatures |
 | [Freezing](cases/freezing.md) | 2 | [`freezingShaft`](cases/freezingShaft.md) | freezing | INAS curve (Niemand et al. 2012) along a rising column |
 | [Melting](cases/melting.md) | 2 | [`meltingBox`](cases/meltingBox.md) | melting | melt-rate equation (Seifert and Beheng 2006) |
 | [Melting](cases/melting.md) | 2 | [`meltingLayer`](cases/meltingLayer.md) | melting, sedimentation | melt-rate equation with ERF's fall speeds, sweep of 6 configurations |
