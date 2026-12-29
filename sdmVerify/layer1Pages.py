@@ -59,7 +59,7 @@ def markdownText(text):
 
 
 def badge(colour):
-  """! @brief Coloured status word of a test, or a dash for a test the machine did not run.
+  """! @brief Coloured status word of a test, or a dash for a machine without layer-1 results.
   @param colour colour, or None
   @return Markdown text
   """
@@ -250,12 +250,21 @@ class Layer1Data:
     """
     return sorted({name for colours in self.colours.values() for name in colours}, key=str.lower)
 
+  def colour(self, machine, name):
+    """! @brief Colour of one test on one machine; grey for a test missing from the machine's results.
+    @param machine machine name
+    @param name test name
+    @return colour, or None when the machine has no layer-1 results
+    """
+    colours = self.colours[machine]
+    return colours.get(name, "grey" if colours else None)
+
   def resultRow(self, name):
     """! @brief Status cells of one test, one per machine.
     @param name test name
     @return list of Markdown cells
     """
-    return [badge(self.colours[m].get(name)) for m in self.machines]
+    return [badge(self.colour(m, name)) for m in self.machines]
 
   def countsCell(self, machine, names):
     """! @brief Counts of the colours of some tests on one machine.
@@ -265,7 +274,7 @@ class Layer1Data:
     """
     counts = defaultdict(int)
     for name in names:
-      colour = self.colours[machine].get(name)
+      colour = self.colour(machine, name)
       if colour:
         counts[colour] += 1
     parts = [
@@ -335,7 +344,7 @@ def regressionPage(name, entry, group_title, data, source_dir, hidden):
   for machine in data.machines:
     seconds = data.times[machine].get(name)
     time_cell = f"{seconds:.1f}" if seconds is not None else "-"
-    text += f"| {machineTitle(machine)} | {badge(data.colours[machine].get(name))} | {time_cell} |\n"
+    text += f"| {machineTitle(machine)} | {badge(data.colour(machine, name))} | {time_cell} |\n"
   return text
 
 

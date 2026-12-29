@@ -160,6 +160,7 @@ def test_pages_of_a_cycle(tmp_path):
   assert f"/blob/{'a' * 40}/{DECK}" in box
   assert '| Dane | <span class="sdmv-orange">gold diff</span> | 1.5 |' in box
   assert "| [`SDM_New`](SDM_New.md) |" in (out / "other.md").read_text()
+  assert '| Matrix | <span class="sdmv-grey">not run</span> | - |' in (out / "SDM_New.md").read_text()
   unit = (out / "unitToy.md").read_text()
   assert "the toy grows in one step." in unit and "toy.cpp#L3" in unit
   assert "(unit-toyscalar-grows)=" in unit and "figures/toy.svg" in unit
