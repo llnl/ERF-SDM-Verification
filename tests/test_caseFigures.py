@@ -116,5 +116,12 @@ def test_listed_figure_options(tmp_path):
   name, caption = listedFigure(case, entry, "dane", runs, tmp_path)
   assert (tmp_path / name).stat().st_size > 0
   assert caption.endswith("3 members: mean (line) and two standard deviations (band).")
+  golovin = next(c for c in loadCases(2) if c.name == "coalescenceGolovin")
+  radius = np.geomspace(1.0, 5000.0, 160)
+  spectra = [{"radius_um": radius, "g_1200": np.exp(-((np.log(radius) - 3.5) ** 2))}]
+  reference = {"key": "g_1200_vs_analytic", "file": "reference.npz", "label": "Golovin", "reference": True}
+  entry = {"name": "file", "x": "radius_um", "ylabel": "g", "curves": [{"key": "g_1200", "label": "ERF"}, reference]}
+  name, _ = listedFigure(golovin, entry, "dane", spectra, tmp_path)
+  assert (tmp_path / name).stat().st_size > 0
   assert curveColour({"key": "r", "reference": True}, 0, False) == "#000000"
   assert curveColour({"key": "r", "reference": True}, 1, True) == curveColour({"key": "d"}, 1, True)

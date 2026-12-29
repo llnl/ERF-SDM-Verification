@@ -205,8 +205,9 @@ def listedFigure(case, entry, machine, runs, out_dir):
   Entry keys: name, x (coordinate key), curves, ylabel, caption, and optionally xlabel, vertical
   (coordinate on the y axis), log_x (logarithmic coordinate), log_values, invert_coordinate and
   secondary (see addSecondaryAxis). Curve keys: key, label (none for no legend entry), and optionally
-  x (its own coordinate key), reference (drawn from the first member, dashed), style ("points" for a
-  reference drawn as open squares) and colour (see curveColour).
+  x (its own coordinate key), reference (drawn from the first member, dashed), file (a .npz file of the
+  case directory that holds a reference curve instead of the members), style ("points" for a reference
+  drawn as open squares) and colour (see curveColour).
   @param case Case
   @param entry dictionary of the entry
   @param machine machine the members come from
@@ -225,7 +226,11 @@ def listedFigure(case, entry, machine, runs, out_dir):
       data_index += 1
     colour = curveColour(curve, data_index, paired)
     if curve.get("reference", False):
-      values = np.atleast_1d(runs[0][curve["key"]])
+      if "file" in curve:
+        with np.load(Path(case.directory) / curve["file"], allow_pickle=False) as data:
+          values = np.atleast_1d(data[curve["key"]])
+      else:
+        values = np.atleast_1d(runs[0][curve["key"]])
       xy = (values, coordinate) if vertical else (coordinate, values)
       if curve.get("style") == "points":
         axes.plot(*xy, linestyle="none", marker="s", markersize=7, markerfacecolor="none", color=colour, label=label)
