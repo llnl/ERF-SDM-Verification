@@ -139,6 +139,16 @@ def readPlotfile(path, fields):
   return data, coords, float(dataset.current_time)
 
 
+def plotfileTime(path):
+  """! @brief Simulation time of a plotfile, from its Header (no data read).
+  @param path plotfile directory
+  @return time in s
+  """
+  lines = (path / "Header").read_text().split("\n")
+  count = int(lines[1])
+  return float(lines[3 + count])
+
+
 def readParticles(path, fields, name="super_droplets_moisture"):
   """! @brief Attributes of the super-droplets of a plotfile (particles.disable_plt = false).
   @param path plotfile directory
