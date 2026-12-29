@@ -49,8 +49,10 @@ Sweep points:
   at the surface with a lapse rate of 6.2 K km$^{-1}$, a surface pressure of 1000 hPa, 2 %
   supersaturation over ice above 2 km, saturation over water from 1 to 2 km, and a relative
   humidity over water that falls downward from 100 % by 0.05 % per m below 1 km.
-- `S` has no growth, so its profiles do not depend on the time step; the step of 5 s cuts the cost
-  of its long spin-up (the slowest ice takes about 50 h to settle).
+- `S` has no growth, so the time step changes only its top level, which the injected ice leaves
+  partly within its first step (about 6 % fewer particles there at 5 s than at 1 s for a fall speed
+  of 0.5 m s$^{-1}$). The step of 5 s cuts the cost of its long spin-up (the slowest ice takes about
+  50 h to settle).
 - The physical injection rate is that of Brdar and Seifert (2018); the number of super-droplets
   injected per second sets the noise and the super-droplet count, not the expected profiles.
 
