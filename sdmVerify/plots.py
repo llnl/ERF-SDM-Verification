@@ -35,7 +35,7 @@ REFERENCE_COLOUR = "#000000"
 LABEL_CHARACTERS = {"x": 42, "y": 30}
 
 ## Powers of ten outside which a linear axis writes its ticks as a factor times a power of ten.
-SCIENTIFIC_LIMITS = (-3, 4)
+SCIENTIFIC_LIMITS = (-3, 5)
 
 
 def newAxes():
