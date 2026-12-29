@@ -17,6 +17,8 @@ repository root).
 | `tick.py` | new cycles; one tick of one machine |
 | `logScan.py` | screen output: completion, NaN and abort markers, profiler times, memory |
 | `reduction.py` | reducing a run to its metrics; loading reduce.py and plot.py of a case; readers for the case reducers |
+| `binModel.py` | Bott (1998) flux method for the stochastic collection equation |
+| `coalescenceReference.py` | writes `reference.txt` of the Hall and Long coalescence cases with ERF's kernel and fall speed |
 | `acceptance.py` | reference, invariant, baseline and ensemble tests; performance history |
 | `baselines.py` | baseline epochs and the cross-machine check |
 | `plots.py` | figures of the results pages and the case pages |

@@ -14,6 +14,7 @@ Unit tests of the package (`python3 -m pytest tests`). They need no scheduler an
 | `test_reduction.py` | shared readers of the case reducers: input decks, spectra, diagnostic lines |
 | `test_report.py` | the summary that the front page of the docs includes |
 | `test_sweep.py` | cases with a sweep: one run per point, judged on every point |
+| `test_binModel.py` | the bin model against the analytic Golovin solution; mass conservation |
 | `__init__.py` | makes the tests a package, so that they can share helpers |
 | `test_goldFiles.py` | the workflow's own gold set from a layer-1 run |
 | `test_caseFigures.py` | figures of the case pages from synthetic members; plot.py listing; axis labels |
