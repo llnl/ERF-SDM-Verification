@@ -71,6 +71,11 @@ Sweep points:
 - ERF writes them with a Gaussian kernel in $\ln R$ of width $0.62\, N_{\mathrm{SD}}^{-1/5}$.
 - The mass ratio is a conserved quantity, with a tolerance at round-off level.
 
+## Figures
+
+```{include} figures/iceAggregationBox.md
+```
+
 ## Members and cost
 
 - Stochastic: 50 baseline members, 5 test members, 10 rerun members, 2 members per job; each
