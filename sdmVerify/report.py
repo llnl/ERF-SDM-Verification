@@ -10,20 +10,38 @@ that stays on the machines).
 """
 
 import json
+import re
 import time
 from pathlib import Path
 
-import numpy as np
 import yaml
 
 from . import plots
 from .baselines import currentEpoch
+from .caseFigures import metricFigure
 from .config import loadCases
 from .cycleState import MachineState, writeAtomic
 from .reduction import loadMetrics
+from .steps.accept import loadReference
 
 ## Words shown with each colour, so that the status does not rely on colour alone.
 STATUS_WORDS = {"green": "pass", "orange": "inconclusive", "red": "fail", "grey": "not run"}
+
+## Colours of the baseline ensemble and the test members in the figures of the case pages.
+RUN_COLOURS = {"baseline": plots.BASELINE_COLOUR, "test": plots.TEST_COLOUR}
+
+## An absolute or home path of two or more components, without spaces, that starts a word of a message.
+PATH_PATTERN = re.compile(r"(?<![\w.~:/-])~?(?:/+[^\s/:;,'\"()]+){2,}")
+
+
+def publishable(message):
+  """! @brief A step message on one line, with every absolute or home path cut to its last component.
+
+  Relative names (test names, source files) and URLs are kept.
+  @param message step message
+  @return text
+  """
+  return PATH_PATTERN.sub(lambda match: match.group(0).rsplit("/", 1)[-1], " ".join(message.split()))
 
 
 def collectStatus(results_dir, cycle_id):
@@ -40,7 +58,7 @@ def collectStatus(results_dir, cycle_id):
     state = MachineState(cycle_dir, machine)
     running = running or not state.finished() or not state.steps
     machines[machine] = {
-      s.step_id: {"state": s.state, "status": s.status, "message": s.message, "updated": s.updated}
+      s.step_id: {"state": s.state, "status": s.status, "message": publishable(s.message), "updated": s.updated}
       for s in state.steps.values()
     }
   return {
@@ -108,6 +126,14 @@ def summaryPage(status, cases):
       rows.append((f"accept/{case.name}", f"[{case.name}](results/{case.name}.md) (layer {case.layer})"))
   for step_id, title in rows:
     lines.append(f"| {title} | " + " | ".join(cell(status, m, step_id) for m in machines) + " |")
+  notes = [
+    f"- {machine}, `{step_id}`: {step['message']}"
+    for machine in machines
+    for step_id, step in sorted(status["machines"][machine].items())
+    if step["state"] == "failed" or (step["state"] == "done" and step["status"] in ("red", "orange"))
+  ]
+  if notes:
+    lines += ["", "Steps that did not pass:", "", *notes]
   pages = [f"results/{case.name}" for case in cases if case.layer in (2, 3)]
   lines += ["", "```{toctree}", ":hidden:", ":caption: Results", "", "Latest cycle <self>", *pages, "```"]
   return "\n".join(lines) + "\n"
@@ -124,6 +150,7 @@ def casePage(case, status, results_dir, out_dir, logs=False):
   """
   figures = Path(out_dir) / "figures"
   figures.mkdir(parents=True, exist_ok=True)
+  references = loadReference(case)
   lines = [f"# {case.name}", "", case.description, ""]
   if case.processes:
     lines += [f"Processes: {', '.join(case.processes)}.", ""]
@@ -144,18 +171,12 @@ def casePage(case, status, results_dir, out_dir, logs=False):
         value = ", ".join(f"{k} {v:.3g}" for k, v in r.items() if isinstance(v, float))
         lines.append(f"| {metric.name} | {metric.test} | {STATUS_WORDS.get(r.get('status', 'grey'))} | {value} |")
       lines.append("")
+    runs = {"baseline": baseline, "test": test} if baseline else {"test": test}
     for metric in case.metrics if test else []:
-      path = figures / f"{case.name}_{machine}_{metric.name}.svg"
-      values = np.array([np.atleast_1d(m[metric.name]) for m in test])
-      base = np.array([np.atleast_1d(m[metric.name]) for m in baseline]) if baseline else None
-      reference = metric.reference if isinstance(metric.reference, (int, float, list)) else None
-      label = metric.label or metric.name
-      if values.shape[1] == 1:
-        plots.plotScalar(values[:, 0], None if base is None else base[:, 0], reference, label, path)
-      else:
-        coordinate = np.atleast_1d(test[0][metric.coordinate]) if metric.coordinate else np.arange(values.shape[1])
-        plots.plotCurve(coordinate, values, base, reference, label, metric.coordinate, path, metric.kind == "profile")
-      lines += [f"![{metric.name} on {machine}](figures/{path.name})", ""]
+      name, _ = metricFigure(
+        case, metric, runs, references, figures, RUN_COLOURS, f"{case.name}_{machine}_{metric.name}.svg"
+      )
+      lines += [f"![{metric.name} on {machine}](figures/{name})", ""]
     if logs:
       for log in sorted(case_dir.glob("m[0-9][0-9][0-9].log")):
         lines.append(f"- [{log.stem} screen output]({log})")

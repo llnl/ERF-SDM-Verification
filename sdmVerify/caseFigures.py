@@ -121,16 +121,18 @@ def figureBlock(file_name, caption):
   return f"```{{figure}} figures/{file_name}\n:width: {FIGURE_WIDTH}\n:alt: {altText(caption)}\n\n{caption}\n```\n"
 
 
-def metricFigure(case, metric, members, references, out_dir):
-  """! @brief The figure of one metric, with every machine.
+def metricFigure(case, metric, members, references, out_dir, colours=None, file_name=None):
+  """! @brief The figure of one metric, with every machine or with the ensembles given in members.
   @param case Case
   @param metric Metric
-  @param members dictionary from machine name to a list of metric dictionaries
+  @param members dictionary from machine name (or ensemble name) to a list of metric dictionaries
   @param references reference curves from the .npz files of the case
   @param out_dir output directory
+  @param colours dictionary from the keys of members to colours, or None for the machine colours
+  @param file_name output file name, or None for {case}_{metric}.svg
   @return (file name, caption)
   """
-  colours = machineColours(members)
+  colours = colours or machineColours(members)
   ensembles = [
     (f"{m} ({len(runs)})", colours[m], np.array([np.atleast_1d(r[metric.name]) for r in runs]))
     for m, runs in members.items()
@@ -140,7 +142,7 @@ def metricFigure(case, metric, members, references, out_dir):
   if reference is not None and metric.test in ("reference", "invariant") and metric.tolerance:
     half_width = metric.tolerance * (metric.scale or float(np.max(np.abs(reference))))
   label = metric.label or metric.name
-  file_name = f"{case.name}_{metric.name}.svg"
+  file_name = file_name or f"{case.name}_{metric.name}.svg"
   if metric.test == "invariant" and reference is not None and np.ndim(reference) == 0:
     ensembles = [(n, c, v - float(reference)) for n, c, v in ensembles]
     label, reference = f"{label} minus {float(reference):g}", 0.0
