@@ -49,6 +49,7 @@ def newAxes():
       "axes.labelsize": BODY_POINTS,
       "legend.fontsize": BODY_POINTS - 1,
       "svg.fonttype": "none",
+      "svg.hashsalt": "sdmVerify",
     }
   )
   figure, axes = plt.subplots(figsize=(width, 0.8 * width), layout="constrained")
@@ -97,7 +98,7 @@ def save(figure, path):
   figure.canvas.draw()
   for axes in figure.axes:
     tidyAxes(axes)
-  figure.savefig(path, format="svg")
+  figure.savefig(path, format="svg", metadata={"Date": None, "Creator": None})
   plt.close(figure)
 
 

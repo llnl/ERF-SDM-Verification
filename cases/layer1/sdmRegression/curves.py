@@ -153,7 +153,7 @@ def depositionFigures(path, machine, plots, out_dir):
     axes.plot(x, y, "s", color=REFERENCE_COLOUR, mfc="none", markersize=6, label="Takahashi et al. (1991)")
     finishDeposition(axes, ylabel, log_y)
     name = f"deposition_{key}.svg"
-    figure.savefig(Path(out_dir) / name)
+    figure.savefig(Path(out_dir) / name, metadata={"Date": None, "Creator": None})
     plots.plt.close(figure)
     written.append((name, f"{title} of a single crystal after 10 min at water saturation against temperature."))
   figure, axes = plots.newAxes()
@@ -164,7 +164,7 @@ def depositionFigures(path, machine, plots, out_dir):
   x, y = TAKAHASHI["c_um"]
   axes.plot(x, y, "^", color="#0072B2", mfc="none", markersize=6, label="c, Takahashi et al. (1991)")
   finishDeposition(axes, "semi-axis length (\u03bcm)", True)
-  figure.savefig(Path(out_dir) / "deposition_axes.svg")
+  figure.savefig(Path(out_dir) / "deposition_axes.svg", metadata={"Date": None, "Creator": None})
   plots.plt.close(figure)
   written.append(("deposition_axes.svg", "Semi-axis lengths a and c of the crystal against temperature."))
   return written
@@ -224,7 +224,7 @@ def fallSpeedFigures(path, machine, plots, out_dir):
   axes.set_xlabel("maximum dimension (mm)")
   axes.set_ylabel("fall speed (m s\u207b\u00b9)")
   axes.legend(loc="upper left", ncol=2, handlelength=1.5, columnspacing=1.0)
-  figure.savefig(Path(out_dir) / "fall_speed_size.svg")
+  figure.savefig(Path(out_dir) / "fall_speed_size.svg", metadata={"Date": None, "Creator": None})
   plots.plt.close(figure)
   caption = (
     f"Fall speed against maximum dimension at air density 1.1 kg m\u207b\u00b3 (ERF on {machine.capitalize()}, "
@@ -259,7 +259,7 @@ def meltingFigures(path, machine, plots, out_dir):
   axes.set_xlabel("melt fraction")
   axes.set_ylabel("fall speed (m s\u207b\u00b9)")
   axes.legend(loc="upper left")
-  figure.savefig(Path(out_dir) / "melting_fall_speed.svg")
+  figure.savefig(Path(out_dir) / "melting_fall_speed.svg", metadata={"Date": None, "Creator": None})
   plots.plt.close(figure)
   caption = (
     f"Fall speed of two melting particles of equal mass (equivalent radius 2 mm) against melt fraction (ERF on "

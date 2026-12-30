@@ -115,3 +115,7 @@ still running, on any machine that sees `{results_dir}`: `summary.md`, one page 
 `figures/` and `status.json`. They hold metrics, colours, step messages (with paths cut to their
 last component) and figures, and no screen output. To publish them, replace the generated files in
 `docs/results/` of a clone with the new ones and push; Read the Docs rebuilds the front page.
+A figure drawn again from the same data with the same Python environment is byte-identical, so of
+the figures a publication adds to the git history only those whose data or labels changed (about
+1.4 MB packed when all of them change). Publish from one machine, when a verdict changes, at most
+once a day, and once when the cycle ends.

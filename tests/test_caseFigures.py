@@ -209,3 +209,14 @@ def test_value_limits_refused_when_malformed(tmp_path):
     (directory / "case.yaml").write_text(yaml.safe_dump(data))
     with pytest.raises(ConfigError, match="value_limits"):
       loadCase(directory)
+
+
+def test_same_data_gives_same_svg(tmp_path):
+  """! @brief A figure redrawn from the same data is byte-identical, so a republished page adds no history."""
+  for name in ("a.svg", "b.svg"):
+    figure, axes = plots.newAxes()
+    axes.fill_between([0.0, 1.0], [0.0, 0.5], [1.0, 1.5], alpha=0.3)
+    axes.plot([0.0, 1.0], [0.5, 1.0], marker="o", label="mean")
+    axes.legend()
+    plots.save(figure, tmp_path / name)
+  assert (tmp_path / "a.svg").read_bytes() == (tmp_path / "b.svg").read_bytes()
