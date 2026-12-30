@@ -73,6 +73,18 @@ Sweep points:
 
 ## Figures
 
+Test members on Tuolumne at ERF 5a8145e3:
+
+- The super-droplet runs form a field of shallow cumulus: cloud water path about 20 g m$^{-2}$, cloud
+  cover 0.15-0.2, cloud top 2.5-2.9 km and 0.8 mm of surface precipitation in 24 h.
+- The Kessler control forms an overcast layer under the top of the domain within 3 h: cloud cover 1.0
+  from about 5000 s, cloud top 3.8 km (domain top 4 km), a cloud water path that rises to about
+  800 g m$^{-2}$, and 20 mm of surface precipitation in 24 h.
+- Neither the time step nor the damping causes this. Runs of 3 h with a time step of 0.3 s (as in
+  ERF's `Exec/CanonicalTests/RICO/inputs_Kessler`) or without the damping reach 430-460 g m$^{-2}$
+  and a cloud top above 3.6 km, as the control does. The control therefore checks that the bulk
+  path reproduces itself; it is not a physical reference for this case.
+
 ```{include} figures/rico3D.md
 ```
 
@@ -90,6 +102,13 @@ Sweep points:
 |---|---|---|---|
 | `sdm` | - | - | 0.17 |
 | `bulk` | - | - | 0.046 |
+
+- Run time of a whole point, mean of the three test members on Tuolumne (86400 steps):
+
+| Point | Run time (h) | Time per step (s) |
+|---|---|---|
+| `sdm` | 3.38 | 0.141 |
+| `bulk` | 1.04 | 0.043 |
 
 - The workflow projects the run time of each point from its smoke run (twice the measured time per
   step times the steps of the run) and stops a case before its runs when the projection exceeds

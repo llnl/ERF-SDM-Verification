@@ -85,6 +85,14 @@ Sweep points:
 | `sdmWarm` | 0.96 | 0.096 | 0.082 |
 | `bulk` | 0.12 | 0.047 | 0.059 |
 
+- Run time of a whole point, mean of the three test members on Tuolumne (50000 steps):
+
+| Point | Run time (h) | Time per step (s) |
+|---|---|---|
+| `sdmIce` | 1.99 | 0.143 |
+| `sdmWarm` | 1.25 | 0.090 |
+| `bulk` | 1.17 | 0.084 |
+
 - The workflow projects the run time of each point from its smoke run (twice the measured time per
   step times the steps of the run) and stops a case before its runs when the projection exceeds
   what its jobs allow ([cycle](../cycle.md)).

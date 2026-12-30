@@ -74,13 +74,21 @@ Sweep points:
 - Dane: 8 nodes and 512 ranks per job, boxes of 8 x 4 x 200 cells, walltime 24 h. The `sdm` point runs
   as a chain of three jobs that restart from checkpoints written every 2000 steps.
 - Matrix and Tuolumne: 4 nodes per job, boxes of 32 x 32 x 200 cells, walltime 12 h.
-- Time per step, from smoke runs of 20 steps (inclusive `ERF::Evolve()` time over 20; "-": not
-  measured):
+- Time per step, from smoke runs (inclusive `ERF::Evolve()` time over the steps of the smoke run: 200
+  steps on Tuolumne, 20 on Dane; "-": not measured). The start-up and the final plotfile weigh on a
+  short smoke run, so the case runs 200 smoke steps.
 
 | Point | Dane (s per step) | Matrix (s per step) | Tuolumne (s per step) |
 |---|---|---|---|
-| `sdm` | 2.1 | - | 0.294 |
-| `bulk` | 0.08 | - | 0.037 |
+| `sdm` | 2.1 | - | 0.26 |
+| `bulk` | 0.08 | - | 0.042 |
+
+- Run time of a whole point, mean of the three test members on Tuolumne (17000 steps):
+
+| Point | Run time (h) | Time per step (s) |
+|---|---|---|
+| `sdm` | 0.88 | 0.186 |
+| `bulk` | 0.18 | 0.038 |
 
 - The workflow projects the run time of each point from its smoke run (twice the measured time per
   step times the steps of the run) and stops a case before its runs when the projection exceeds
