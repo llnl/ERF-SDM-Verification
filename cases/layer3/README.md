@@ -6,3 +6,6 @@ GPU machines only under `resources`.
 
 | Entry | Contents |
 |---|---|
+| `congestus3D/` | warm 3D congestus, super-droplets and Kessler |
+| `congestusCold2D/` | cold 2D congestus, super-droplets with and without ice, and Morrison |
+| `dycomsRF01/` | DYCOMS-II RF01 stratocumulus, super-droplets and Kessler |

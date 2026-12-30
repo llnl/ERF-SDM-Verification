@@ -1,0 +1,79 @@
+# Cold 2D congestus: a heating and moistening source in a 6.4 x 15 km slice, 50 m grid, homogeneous
+# freezing only; the sweep of case.yaml adds a warm-only point and the Morrison bulk control.
+erf.prob_name                  = "SDM_Congestus3D_cold"# renamed in ERF
+stop_time                      = 12500.0          # the end of max_step
+max_step                       = 50000
+amrex.fpe_trap_invalid         = 1
+fabarray.mfiter_tile_size      = 1024 1024 1024
+
+geometry.prob_extent           = 6400. 200. 15000.
+amr.n_cell                     = 128 4 300
+amr.max_level                  = 0
+
+geometry.is_periodic           = 1 1 0
+zhi.type                       = "SlipWall"
+zlo.type                       = "surface_layer"
+erf.surface_layer.flux_type    = "custom"
+erf.most.ustar                 = 0.28
+erf.most.tstar                 = 0.0              # theta flux
+erf.most.qstar                 = 0.0              # vapor flux
+erf.most.z0                    = 0.1
+erf.most.zref                  = 25.0
+
+erf.init_type                  = input_sounding
+erf.fixed_dt                   = 0.25
+erf.fixed_fast_dt              = 0.05
+
+erf.sum_interval               = -1               # no domain sums
+erf.v                          = 0
+amr.v                          = 0
+erf.check_int                  = -1
+erf.data_log                   = surf mean flux   # horizontal-mean profiles in "mean", "flux"
+erf.profile_int                = 240              # every 60 s
+erf.plot_file_1                = plt
+erf.plot_int_1                 = 2000             # every 500 s
+erf.plot_vars_1                = density theta z_velocity qv qc qrain qi qsnow qgraup rain_accum snow_accum precip_accum
+particles.disable_plt          = true             # no super-droplets in the plotfiles
+
+erf.use_gravity                = true
+erf.buoyancy_type              = 2
+
+erf.molec_diff_type            = "None"
+erf.les_type                   = "Smagorinsky"
+erf.Cs                         = 0.17
+
+erf.add_custom_rhotheta_forcing = true
+erf.add_custom_moisture_forcing = true
+erf.spatial_rhotheta_forcing   = true
+erf.spatial_moisture_forcing   = true
+erf.custom_forcing_uses_primitive_vars = true
+
+prob.advection_heating_rate    = 9e-3             # K/s at the source center
+prob.advection_moisture_rate   = 1e-6             # kg/kg/s at the source center
+prob.source_cutoff             = 2000             # vertical e-folding height, m
+prob.U_0_Pert_Mag              = 0.1
+prob.V_0_Pert_Mag              = 0.1
+prob.T_0_Pert_Mag              = 0.01
+prob.Q_0_Pert_Mag              = 2.5e-5
+prob.pert_ref_height           = 1000
+
+erf.moisture_model             = "SuperDroplets"
+super_droplets_moisture.distribution_type                      = "uniform"
+super_droplets_moisture.diagnostics_interval                   = -1
+super_droplets_moisture.stable_redistribute                    = true                # reproducible particle order
+super_droplets_moisture.include_cold_processes                 = true                # the sweep turns it off
+super_droplets_moisture.coalescence_kernel                     = "Halls"
+super_droplets_moisture.aerosols                               = NH4HSO4
+super_droplets_moisture.num_initializations                    = 2
+super_droplets_moisture.density_scaling                        = true
+super_droplets_moisture.mass_change_ventilation                = true
+super_droplets_moisture.0.initial_aerosol_distribution_type_NH4HSO4 = "radius_log_normal"
+super_droplets_moisture.0.initial_aerosol_mean_radius_NH4HSO4  = 30.0e-9             # m
+super_droplets_moisture.0.initial_aerosol_geomstd_radius_NH4HSO4 = 1.28
+super_droplets_moisture.0.initial_number_density               = 9.0e7               # m^-3
+super_droplets_moisture.0.initial_particles_per_cell           = 64
+super_droplets_moisture.1.initial_aerosol_distribution_type_NH4HSO4 = "radius_log_normal"
+super_droplets_moisture.1.initial_aerosol_mean_radius_NH4HSO4  = 140.0e-9            # m
+super_droplets_moisture.1.initial_aerosol_geomstd_radius_NH4HSO4 = 1.75
+super_droplets_moisture.1.initial_number_density               = 1.5e7               # m^-3
+super_droplets_moisture.1.initial_particles_per_cell           = 64

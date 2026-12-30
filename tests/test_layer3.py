@@ -67,10 +67,14 @@ def test_smoke_runs_every_sweep_point(site, tmp_path, monkeypatch):
   ticker.run()
   ticker.paths.build.mkdir(parents=True, exist_ok=True)
   (ticker.paths.build / "erf_exec.path").write_text("/bin/true\n")
+  results = ticker.paths.caseResults("cloudCase")
+  results.mkdir(parents=True, exist_ok=True)
+  (results / "smoke.log").write_text(FINALIZED)
+  (results / "smoke.bulk.log").write_text(FINALIZED)
   state = ticker.run()
   assert state.steps["smoke/cloudCase"].state == "submitted"
+  assert not (results / "smoke.log").exists() and not (results / "smoke.bulk.log").exists()
   script = next(ticker.paths.jobs.glob("smoke.cloudCase.*.sh")).read_text()
-  results = ticker.paths.caseResults("cloudCase")
   assert script.count("scripts/runMember.sh") == 2
   assert script.count("max_step=7") == 2
   assert "erf.moisture_model=Kessler" in script
@@ -78,10 +82,7 @@ def test_smoke_runs_every_sweep_point(site, tmp_path, monkeypatch):
   assert f"> {results / 'smoke.log'}" in script
   assert "reduceMember.sh" not in script and "erf.check_int" not in script
 
-  results.mkdir(parents=True, exist_ok=True)
-  (results / "smoke.sdm.log").write_text(FINALIZED)
-  (results / "smoke.bulk.log").write_text("Coarse STEP 3 starts ...\n")
-  (results / "smoke.log").write_text(FINALIZED)
+  (results / "smoke.sdm.log").write_text("Coarse STEP 3 starts ...\nnan detected\n")
   state = ticker.run()
   assert state.steps["smoke/cloudCase"].status == "red"
 

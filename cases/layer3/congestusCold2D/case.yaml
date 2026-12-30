@@ -1,0 +1,106 @@
+layer: 3
+description: 2D cold congestus under a heating and moistening source (ERF SDM_Congestus3D_cold), 50 m grid, Morrison control
+processes: [condensation, evaporation, coalescence, sedimentation, freezing, deposition, sublimation, riming, aggregation, melting]
+stochastic: true
+inputs: inputs
+members: {baseline: 25, test: 3, rerun: 6}
+smoke_steps: 20
+split_sweep: true
+sweep:
+  sdmIce: ""
+  sdmWarm: "super_droplets_moisture.include_cold_processes=false"
+  bulk: "erf.moisture_model=Morrison"
+resources:
+  dane:
+    {nodes: 1, ranks: 64, walltime: "24:00:00", reduce_walltime: "01:00:00",
+     erf_options: "amr.max_grid_size_x=2 amr.max_grid_size_y=4"}
+  matrix:
+    {nodes: 1, walltime: "03:00:00", reduce_walltime: "01:00:00",
+     erf_options: "amr.max_grid_size_x=32 amr.max_grid_size_y=4"}
+  tuolumne:
+    {nodes: 1, walltime: "03:00:00", reduce_walltime: "01:00:00",
+     erf_options: "amr.max_grid_size_x=32 amr.max_grid_size_y=4"}
+metrics:
+  - {name: lwp_sdmIce, kind: series, test: ensemble, coordinate: t_sdmIce,
+     label: "cloud water path, super-droplets with ice (g m-2)"}
+  - {name: iwp_sdmIce, kind: series, test: ensemble, coordinate: t_sdmIce,
+     label: "ice water path, super-droplets with ice (g m-2)"}
+  - {name: precip_sdmIce, kind: scalar, test: ensemble,
+     label: "surface precipitation at 12500 s, liquid equivalent, super-droplets with ice (mm)"}
+  - {name: rwp_sdmIce, kind: series, test: ensemble, coordinate: t_sdmIce,
+     label: "rain water path, super-droplets with ice (g m-2)"}
+  - {name: qice_sdmIce, kind: profile, test: ensemble, coordinate: z,
+     label: "ice mixing ratio over 10000-12500 s, super-droplets with ice (g kg-1)"}
+  - {name: lwp_sdmWarm, kind: series, test: ensemble, coordinate: t_sdmWarm,
+     label: "cloud water path, warm super-droplets (g m-2)"}
+  - {name: rwp_sdmWarm, kind: series, test: ensemble, coordinate: t_sdmWarm,
+     label: "rain water path, warm super-droplets (g m-2)"}
+  - {name: lwp_bulk, kind: series, test: ensemble, coordinate: t_bulk,
+     label: "cloud water path, Morrison (g m-2)"}
+  - {name: iwp_bulk, kind: series, test: ensemble, coordinate: t_bulk,
+     label: "ice water path, Morrison (g m-2)"}
+  - {name: precip_bulk, kind: scalar, test: ensemble,
+     label: "surface precipitation at 12500 s, liquid equivalent, Morrison (mm)"}
+figures:
+  - name: liquid_paths
+    x: t_sdmIce
+    curves:
+      - {key: lwp_sdmIce, label: "cloud, SDM with ice"}
+      - {key: lwp_sdmWarm, label: "cloud, SDM warm"}
+      - {key: lwp_bulk, label: "cloud, Morrison"}
+      - {key: rwp_sdmIce, label: "rain, SDM with ice"}
+      - {key: rwp_sdmWarm, label: "rain, SDM warm"}
+      - {key: rwp_bulk, label: "rain, Morrison"}
+    ylabel: "water path (g m-2)"
+    caption: "Cloud and rain water paths against time."
+  - name: ice_path
+    x: t_sdmIce
+    curves:
+      - {key: iwp_sdmIce, label: "SDM with ice"}
+      - {key: iwp_sdmWarm, label: "SDM warm"}
+      - {key: iwp_bulk, label: "Morrison"}
+    ylabel: "ice water path (g m-2)"
+    caption: "Ice water path (cloud ice, snow and graupel) against time."
+  - name: cloud_top
+    x: t_plt_sdmIce
+    curves:
+      - {key: cloud_top_sdmIce, label: "SDM with ice"}
+      - {key: cloud_top_sdmWarm, label: "SDM warm"}
+      - {key: cloud_top_bulk, label: "Morrison"}
+    ylabel: "cloud top, liquid and ice (m)"
+    caption: "Highest cell with more than 1e-5 kg/kg of cloud water, ice, snow and graupel together, against time."
+  - name: precipitation
+    x: t_plt_sdmIce
+    curves:
+      - {key: precip_series_sdmIce, label: "SDM with ice"}
+      - {key: precip_series_sdmWarm, label: "SDM warm"}
+      - {key: precip_series_bulk, label: "Morrison"}
+    ylabel: "accumulated surface precipitation, liquid equivalent (mm)"
+    caption: "Domain-mean rain and snow accumulation against time."
+  - name: cloud_water_profile
+    x: z
+    curves:
+      - {key: qc_sdmIce, label: "SDM with ice"}
+      - {key: qc_sdmWarm, label: "SDM warm"}
+      - {key: qc_bulk, label: "Morrison"}
+    ylabel: "cloud water (g kg-1)"
+    vertical: true
+    caption: "Cloud water mixing ratio, mean over 10000-12500 s."
+  - name: rain_water_profile
+    x: z
+    curves:
+      - {key: qr_sdmIce, label: "SDM with ice"}
+      - {key: qr_sdmWarm, label: "SDM warm"}
+      - {key: qr_bulk, label: "Morrison"}
+    ylabel: "rain water (g kg-1)"
+    vertical: true
+    caption: "Rain water mixing ratio, mean over 10000-12500 s."
+  - name: ice_profile
+    x: z
+    curves:
+      - {key: qice_sdmIce, label: "SDM with ice"}
+      - {key: qice_sdmWarm, label: "SDM warm"}
+      - {key: qice_bulk, label: "Morrison"}
+    ylabel: "ice (g kg-1)"
+    vertical: true
+    caption: "Ice mixing ratio, mean over 10000-12500 s."

@@ -10,6 +10,9 @@ Water paths come from the mean profiles (the column integral of the mean density
 mixing ratio); cloud cover, cloud top and the surface precipitation need the plotfiles.
 """
 
+from collections import Counter
+from pathlib import Path
+
 import numpy as np
 
 from .reduction import plotfiles, readPlotfile
@@ -27,9 +30,13 @@ def readProfileLog(path, columns=MEAN_COLUMNS):
   @param path data log file
   @param columns names of the leading columns
   @return (times, heights, dictionary from column name to array (time, level)); of a level written
-          more than once at a time the last line is kept, and a time missing a level is left out
+          more than once at a time the last line is kept, a time missing a level is left out, and so
+          is a line cut short or run into the next by a kill (a field count other than the usual)
   """
-  data = np.loadtxt(path, ndmin=2)[:, : len(columns)]
+  rows = [line.split() for line in Path(path).read_text().splitlines()]
+  counts = Counter(len(words) for words in rows if words)
+  width = counts.most_common(1)[0][0]
+  data = np.array([[float(w) for w in words[: len(columns)]] for words in rows if len(words) == width])
   heights = np.unique(data[:, 1])
   blocks = []
   for time in np.unique(data[:, 0]):
@@ -90,23 +97,26 @@ def topHeight(heights, profile, threshold):
   return np.where(above.any(axis=1), np.asarray(heights)[index], 0.0)
 
 
-def cloudStatistics(run_dir, precipitation=("rain_accum",)):
+def cloudStatistics(run_dir, precipitation=("rain_accum",), condensate=("qc",)):
   """! @brief Cloud cover, cloud top, largest updraft and surface precipitation in each plotfile.
 
-  A cell is cloudy when its cloud water exceeds CLOUD_THRESHOLD. The accumulated precipitation
+  A cell is cloudy when its condensate exceeds CLOUD_THRESHOLD. The accumulated precipitation
   fields hold their values in the lowest level.
   @param run_dir run directory
   @param precipitation accumulated precipitation fields (mm) summed into the surface precipitation;
          a field that the run does not write counts as zero
+  @param condensate mixing ratios summed into the condensate of a cell (qc; qc qi qsnow qgraup for
+         clouds with ice); a field that the run does not write counts as zero
   @return dictionary of arrays over the plotfiles: t (s), cloud_cover (fraction of columns),
           cloud_top (m, 0 without cloud), w_max (m s-1), precipitation (domain mean, mm)
   """
   out = {key: [] for key in ("t", "cloud_cover", "cloud_top", "w_max", "precipitation")}
   for path in plotfiles(run_dir):
     names = available(path)
-    fields = ["qc", "z_velocity", *[p for p in precipitation if p in names]]
+    present = [f for f in condensate if f in names]
+    fields = [*present, "z_velocity", *[p for p in precipitation if p in names]]
     data, coords, time = readPlotfile(path, fields)
-    cloudy = data["qc"] > CLOUD_THRESHOLD
+    cloudy = sum(data[f] for f in present) > CLOUD_THRESHOLD
     columns = cloudy.any(axis=2)
     levels = cloudy.any(axis=(0, 1))
     out["t"].append(time)

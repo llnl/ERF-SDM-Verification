@@ -1,0 +1,80 @@
+layer: 3
+description: 3D warm congestus under a heating and moistening source (ERF SDM_Congestus3D), 50 m grid, Kessler control
+processes: [condensation, evaporation, coalescence, sedimentation]
+stochastic: true
+inputs: inputs
+members: {baseline: 25, test: 3, rerun: 6}
+smoke_steps: 20
+split_sweep: true
+sweep:
+  sdm: ""
+  bulk: "erf.moisture_model=Kessler"
+resources:
+  dane:
+    {nodes: 8, ranks: 512, walltime: "24:00:00", reduce_walltime: "01:00:00",
+     erf_options: "amr.max_grid_size_x=8 amr.max_grid_size_y=4"}
+  matrix:
+    {nodes: 4, walltime: "03:00:00", reduce_walltime: "01:00:00",
+     erf_options: "amr.max_grid_size_x=32 amr.max_grid_size_y=32"}
+  tuolumne:
+    {nodes: 4, walltime: "03:00:00", reduce_walltime: "01:00:00",
+     erf_options: "amr.max_grid_size_x=32 amr.max_grid_size_y=32"}
+metrics:
+  - {name: lwp_sdm, kind: series, test: ensemble, coordinate: t_sdm,
+     label: "cloud water path, super-droplets (g m-2)"}
+  - {name: rwp_sdm, kind: series, test: ensemble, coordinate: t_sdm,
+     label: "rain water path, super-droplets (g m-2)"}
+  - {name: cloud_top_sdm, kind: series, test: ensemble, coordinate: t_plt_sdm,
+     label: "cloud top, super-droplets (m)"}
+  - {name: precip_sdm, kind: scalar, test: ensemble,
+     label: "surface precipitation at 8500 s, super-droplets (mm)"}
+  - {name: qc_sdm, kind: profile, test: ensemble, coordinate: z,
+     label: "cloud water over 6000-8500 s, super-droplets (g kg-1)"}
+  - {name: qr_sdm, kind: profile, test: ensemble, coordinate: z,
+     label: "rain water over 6000-8500 s, super-droplets (g kg-1)"}
+  - {name: lwp_bulk, kind: series, test: ensemble, coordinate: t_bulk,
+     label: "cloud water path, Kessler (g m-2)"}
+  - {name: cloud_top_bulk, kind: series, test: ensemble, coordinate: t_plt_bulk,
+     label: "cloud top, Kessler (m)"}
+  - {name: precip_bulk, kind: scalar, test: ensemble,
+     label: "surface precipitation at 8500 s, Kessler (mm)"}
+figures:
+  - name: water_paths
+    x: t_sdm
+    curves:
+      - {key: lwp_sdm, label: "cloud, super-droplets"}
+      - {key: rwp_sdm, label: "rain, super-droplets"}
+      - {key: lwp_bulk, label: "cloud, Kessler"}
+      - {key: rwp_bulk, label: "rain, Kessler"}
+    ylabel: "water path (g m-2)"
+    caption: "Cloud and rain water paths against time."
+  - name: cloud_top
+    x: t_plt_sdm
+    curves:
+      - {key: cloud_top_sdm, label: "super-droplets"}
+      - {key: cloud_top_bulk, label: "Kessler"}
+    ylabel: "cloud top (m)"
+    caption: "Cloud top against time."
+  - name: precipitation
+    x: t_plt_sdm
+    curves:
+      - {key: precip_series_sdm, label: "super-droplets"}
+      - {key: precip_series_bulk, label: "Kessler"}
+    ylabel: "accumulated surface precipitation (mm)"
+    caption: "Domain-mean surface precipitation against time."
+  - name: cloud_water
+    x: z
+    curves:
+      - {key: qc_sdm, label: "super-droplets"}
+      - {key: qc_bulk, label: "Kessler"}
+    ylabel: "cloud water (g kg-1)"
+    vertical: true
+    caption: "Cloud water, mean over 6000-8500 s."
+  - name: rain_water
+    x: z
+    curves:
+      - {key: qr_sdm, label: "super-droplets"}
+      - {key: qr_bulk, label: "Kessler"}
+    ylabel: "rain water (g kg-1)"
+    vertical: true
+    caption: "Rain water, mean over 6000-8500 s."

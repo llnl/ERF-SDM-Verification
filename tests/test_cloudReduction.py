@@ -21,6 +21,18 @@ def writeLog(path, blocks):
   path.write_text("\n".join(lines) + "\n")
 
 
+def test_lines_cut_by_a_kill(tmp_path):
+  """! @brief A line cut short, and one run into the next line after a restart, are left out."""
+  path = tmp_path / "mean"
+  writeLog(path, [(0.0, [0.0, 0.0, 0.0]), (60.0, [1e-4, 0.0, 0.0])])
+  lines = path.read_text().splitlines()
+  cut = lines[3][: len(lines[3]) // 2]
+  path.write_text("\n".join([*lines[:3], cut + lines[3], *lines[4:], cut]) + "\n")
+  times, _, profiles = readProfileLog(path)
+  assert list(times) == [0.0]
+  assert np.allclose(profiles["qc"], 0.0)
+
+
 def test_restart_copies_and_cut_blocks(tmp_path):
   """! @brief A time written twice keeps its last copy; a time cut short by a kill is left out or replaced."""
   path = tmp_path / "mean"
