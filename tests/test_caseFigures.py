@@ -2,12 +2,23 @@
 @brief Figures of the case pages from synthetic members.
 """
 
+import dataclasses
+
+import matplotlib.pyplot as plt
 import numpy as np
+import pytest
 import yaml
 
 from sdmVerify import plots
-from sdmVerify.caseFigures import coordinateLabel, curveColour, listedFigure, writeCaseFigures, writePlotfileFigures
-from sdmVerify.config import loadCases
+from sdmVerify.caseFigures import (
+  coordinateLabel,
+  curveColour,
+  listedFigure,
+  metricFigure,
+  writeCaseFigures,
+  writePlotfileFigures,
+)
+from sdmVerify.config import ConfigError, loadCase, loadCases
 
 
 def writeMembers(directory, count, rng):
@@ -165,3 +176,36 @@ def test_power_of_ten_goes_into_units_only(tmp_path):
     axes.set_ylabel(label)
     plots.save(figure, tmp_path / "power.svg")
     assert axes.get_ylabel().replace("\n", " ") == expected
+
+
+def test_metric_value_limits(tmp_path, monkeypatch):
+  """! @brief A metric's value_limits fix the value axis of its figure."""
+  case = next(c for c in loadCases(3) if c.name == "dycomsRF01")
+  metric = next(m for m in case.metrics if m.name == "cloud_top_sdm")
+  assert metric.value_limits == [750, 900]
+  saved = []
+  monkeypatch.setattr(plots, "save", lambda figure, path: saved.append(figure))
+  t = np.linspace(0.0, 14400.0, 50)
+  members = {"dane": [{"t_sdm": t, "cloud_top_sdm": np.where(t > 0, 830.0 + i, 0.0)} for i in range(3)]}
+  _, caption = metricFigure(case, metric, members, {}, tmp_path)
+  assert saved[0].axes[0].get_ylim() == (750.0, 900.0)
+  assert "values outside 750 to 900 lie off the axis" in caption
+  profile = dataclasses.replace(metric, name="qc_sdm", kind="profile", coordinate="z", value_limits=[0.0, 0.5])
+  z = np.linspace(0.0, 1200.0, 40)
+  metricFigure(case, profile, {"dane": [{"z": z, "qc_sdm": 0.3 * np.ones(40)} for _ in range(3)]}, {}, tmp_path)
+  assert saved[1].axes[0].get_xlim() == (0.0, 0.5)
+  for figure in saved:
+    plt.close(figure)
+
+
+def test_value_limits_refused_when_malformed(tmp_path):
+  """! @brief value_limits must be an increasing pair of numbers of a curve metric."""
+  source = next(c for c in loadCases(3) if c.name == "dycomsRF01").directory / "case.yaml"
+  for metric, limits in (("cloud_top_sdm", [900, 750]), ("cloud_top_sdm", [1, 2, 3]), ("precip_sdm", [0, 1])):
+    data = yaml.safe_load(source.read_text())
+    next(m for m in data["metrics"] if m["name"] == metric)["value_limits"] = limits
+    directory = tmp_path / f"{metric}{len(limits)}{limits[0]}"
+    directory.mkdir()
+    (directory / "case.yaml").write_text(yaml.safe_dump(data))
+    with pytest.raises(ConfigError, match="value_limits"):
+      loadCase(directory)

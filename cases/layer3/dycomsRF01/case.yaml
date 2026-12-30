@@ -23,7 +23,7 @@ metrics:
   - {name: lwp_sdm, kind: series, test: ensemble, coordinate: t_sdm,
      label: "cloud water path, super-droplets (g m-2)"}
   - {name: cloud_top_sdm, kind: series, test: ensemble, coordinate: t_sdm,
-     label: "cloud top, super-droplets (m)"}
+     label: "cloud top, super-droplets (m)", value_limits: [750, 900]}
   - {name: qc_sdm, kind: profile, test: ensemble, coordinate: z,
      label: "cloud water over 7200-14400 s, super-droplets (g kg-1)"}
   - {name: ww_sdm, kind: profile, test: ensemble, coordinate: z,
@@ -52,7 +52,8 @@ figures:
       - {key: cloud_top_sdm, label: "super-droplets"}
       - {key: cloud_top_bulk, label: "Kessler"}
     ylabel: "cloud top (m)"
-    caption: "Cloud top of the horizontal-mean cloud water against time."
+    value_limits: [750, 900]
+    caption: "Cloud top of the horizontal-mean cloud water against time; the output at 0 s precedes the first cloud (0 m, below the axis)."
   - name: precipitation
     x: t_plt_sdm
     curves:

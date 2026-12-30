@@ -48,6 +48,9 @@
    `arena_safety` it sizes the AMReX arena of every run. A metric with
    a `reference`, `invariant` or `baseline` test also gives `tolerance`, `reference` (the first
    two) and, for a quantity whose natural reference is zero, `scale` ([acceptance](acceptance.md)).
+   `value_limits` (`[lower, upper]`) fixes the value axis of the figure of a curve metric (of the
+   difference from the reference for an `invariant` metric); the caption then says whether values
+   lie off the axis.
 3. Write `reduce.py` with `reduce(run_dir, log_path)` (run directory and screen output of the run),
    which returns a dictionary from metric name (and coordinate name) to a NumPy array.
    `sdmVerify.reduction` has readers for plotfiles, tables, spectra and input decks. Besides the

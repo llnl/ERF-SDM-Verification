@@ -154,7 +154,9 @@ def drawReference(axes, coordinate, reference, half_width, vertical):
     axes.plot(*xy, color=REFERENCE_COLOUR, linestyle=style, linewidth=1.0, label=label)
 
 
-def plotEnsembles(coordinate, ensembles, reference, half_width, label, coordinate_label, path, vertical, log_x):
+def plotEnsembles(
+  coordinate, ensembles, reference, half_width, label, coordinate_label, path, vertical, log_x, value_limits=None
+):
   """! @brief A curve quantity: one mean and band per ensemble, a reference and its tolerance.
   @param coordinate coordinate of the points
   @param ensembles list of (legend label, colour, 2-d array (members, points))
@@ -165,6 +167,7 @@ def plotEnsembles(coordinate, ensembles, reference, half_width, label, coordinat
   @param path output file
   @param vertical True to draw the coordinate on the vertical axis (profiles)
   @param log_x True for a logarithmic coordinate axis
+  @param value_limits [lower, upper] of the value axis, or None for the data range
   """
   figure, axes = newAxes()
   for name, colour, values in ensembles:
@@ -173,6 +176,8 @@ def plotEnsembles(coordinate, ensembles, reference, half_width, label, coordinat
     drawReference(axes, coordinate, reference, half_width, vertical)
   if log_x:
     (axes.set_yscale if vertical else axes.set_xscale)("log")
+  if value_limits is not None:
+    (axes.set_xlim if vertical else axes.set_ylim)(*value_limits)
   axes.set_xlabel(label if vertical else coordinate_label)
   axes.set_ylabel(coordinate_label if vertical else label)
   axes.legend(loc="best")

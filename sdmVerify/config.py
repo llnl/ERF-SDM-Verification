@@ -267,6 +267,7 @@ class Metric:
   @arg scale fixed magnitude that divides the deviation of a reference, invariant or baseline
        test, for quantities whose natural reference is zero (a difference of fractions); the
        largest magnitude of the reference when None
+  @arg value_limits [lower, upper] of the value axis of the metric's figure, or None for the data range
   """
 
   name: str
@@ -277,6 +278,7 @@ class Metric:
   coordinate: str = ""
   label: str = ""
   scale: float = None
+  value_limits: list = None
 
 
 ## Metric kinds and tests that the acceptance module knows.
@@ -387,6 +389,11 @@ def loadCase(directory):
       raise ConfigError(f"{path}: metric {entry['name']}: unknown test {entry['test']}")
     if entry["test"] in ("reference", "invariant", "baseline") and entry.get("tolerance") is None:
       raise ConfigError(f"{path}: metric {entry['name']}: a {entry['test']} test needs a tolerance")
+    limits = entry.get("value_limits")
+    if limits is not None:
+      numbers = isinstance(limits, list) and len(limits) == 2 and all(isinstance(v, (int, float)) for v in limits)
+      if entry["kind"] == "scalar" or not numbers or limits[0] >= limits[1]:
+        raise ConfigError(f"{path}: metric {entry['name']}: value_limits must be [lower, upper] of a curve metric")
     metrics.append(Metric(**entry))
   for machine, entry in data["resources"].items():
     requireKeys(entry, ["nodes", "walltime"], f"{path} (resources.{machine})")

@@ -163,10 +163,15 @@ def metricFigure(case, metric, members, references, out_dir, colours=None, file_
       out_dir / file_name,
       metric.kind == "profile",
       metric.coordinate.startswith("radius"),
+      metric.value_limits,
     )
   caption = f"{label}, {metric.test} test: mean of the members of each machine (line), two standard deviations (band)"
   if reference is not None:
     caption += "; reference dashed" + ("; tolerance dotted" if half_width else "")
+  if metric.value_limits and any(
+    np.any((v < metric.value_limits[0]) | (v > metric.value_limits[1])) for _, _, v in ensembles
+  ):
+    caption += f"; values outside {metric.value_limits[0]:g} to {metric.value_limits[1]:g} lie off the axis"
   return file_name, caption + "."
 
 
