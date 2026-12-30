@@ -83,7 +83,7 @@ Sweep points:
 - Each point of a member runs as its own job, all at once, and a one-node job reduces the member
   after its points. A point that may outlast one job runs as a chain of jobs that restart from
   checkpoints written every 3000 steps: two jobs for each aggregation point on Matrix and
-  Tuolumne; on Dane two for `S` and `SD` and three for each aggregation point.
+  Tuolumne; on Dane two for `S` and `SD`, three for `SDA01` and four for `SDA10`.
 - One node per job: 32 ranks per run on Dane (boxes of 4 x 4 x 8 cells), one GPU per run on Matrix
   and Tuolumne. One job runs the same point of up to three members on Dane (96 of the 112 cores) and
   of up to four on Matrix (one per GPU).
@@ -92,6 +92,8 @@ Sweep points:
 - On Dane the first 3000 steps of `S` took 393, 290, 234 and 221 s with 4, 8, 16 and 32 ranks, and
   those of `SDA10` 334 and 318 s with 16 and 32 ranks; early in the run the ice fills only the top of
   the column, so most boxes are idle.
+- Three `SDA10` runs side by side on one Dane node took 442 s for the first 3000 steps (318 s for one
+  run alone): three members per node cost about half the node-hours of one member per node.
 - A member runs 342000 steps over the four points. Run to 180000 s, the points took about 3.5 h
   (`S`), 1.3 h (`SD`) and 12 h (each aggregation point) on one Matrix GPU, and over 10 h (`S`) and
   about 22 h (each aggregation point) on one Tuolumne GPU.
