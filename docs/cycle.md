@@ -23,8 +23,11 @@ sweep point of the case for `smoke_steps` steps. It also projects the time of ea
 run: its time per step (the inclusive profiler time of `ERF::Evolve()` over the steps it ran),
 times the steps of the full run (`max_step`, or `stop_time` over `erf.fixed_dt` when fewer) and
 the growth factor `smoke_growth` (default 2, for the cost of clouds and rain that the first steps
-lack). A projection above the point's walltime times its segments fails the smoke step, so that
-no run job ends at its walltime; the message gives both numbers. A step whose dependency failed is
+lack). The jobs of a point allow its walltime times its segments, less the steps that each restart
+repeats since its last checkpoint; without `split_sweep`, one job runs every point of
+`members_per_job` members in turn. A projection above what the jobs allow fails the smoke step, so
+that no run job ends at its walltime; the message gives both numbers. The final plotfile and the
+start-up of the time loop are spread over the few smoke steps, so the projection errs high. A step whose dependency failed is
 skipped and shown grey. After a fix (a module, a machine file), `sdmverify cycle retry <step>`
 makes a failed or skipped step pending again on the machine, with the steps it skipped, and the
 next tick submits it. With `--keep-points`, a run step of a case with `split_sweep` keeps the points

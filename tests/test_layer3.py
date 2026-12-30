@@ -159,5 +159,41 @@ def test_smoke_projects_the_run_time(tmp_path):
   case.resources["dane"]["point_segments"] = {"sdm": 2}
   smoke.finish(ticker, step, [])
   assert step.status == "green"
-  assert "sdm 1.1 h of 2.0 h" in step.message and "bulk 0.1 h of 1.0 h" in step.message
+  assert "sdm 1.1 h of 1.9 h" in step.message and "bulk 0.1 h of 1.0 h" in step.message
+  (results / "smoke.bulk.log").write_text(FINALIZED)
+  smoke.finish(ticker, step, [])
+  assert step.status == "green" and step.message.endswith("no projection for bulk")
   assert smoke.runSteps(case.directory / "inputs", ["max_step=50"]) == 50
+  assert smoke.runSteps(case.directory / "inputs", ["max_step=-1"]) == 10000
+  assert smoke.allowedHours("01:00:00", 3, 20000, 1.0e-4) == 0.0
+
+
+def test_smoke_projects_whole_jobs_without_split_sweep(tmp_path):
+  """! @brief Without split_sweep one job runs every point of all members of the mode in turn."""
+  from types import SimpleNamespace
+
+  from sdmVerify.cycleState import Step
+  from sdmVerify.steps import smoke
+
+  case = writeCase(
+    tmp_path,
+    3,
+    "cloudCase",
+    smoke_steps=5,
+    members={"test": 3},
+    sweep={"sdm": "", "bulk": "erf.moisture_model=Kessler"},
+  )
+  (case.directory / "inputs").write_text("max_step = 10000\n")
+  results = tmp_path / "results"
+  results.mkdir()
+  ticker = SimpleNamespace(
+    cases={case.name: case},
+    machine=SimpleNamespace(name="dane"),
+    paths=SimpleNamespace(caseResults=lambda c: results),
+    mode="test",
+  )
+  (results / "smoke.sdm.log").write_text(smokeLog(5, 0.5))
+  (results / "smoke.bulk.log").write_text(smokeLog(5, 0.05))
+  step = Step("smoke/cloudCase", "smoke", case.name)
+  smoke.finish(ticker, step, [])
+  assert step.status == "red" and "cloudCase (3 member(s) x 2 run(s) per job) 1.8 h of 1.0 h" in step.message

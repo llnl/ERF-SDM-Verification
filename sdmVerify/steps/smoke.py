@@ -3,9 +3,12 @@
 
 The smoke run also checks the resources of the full run. Its time per step (the inclusive time of
 the time loop over the steps it ran), times the steps of the full run and a growth factor for the
-cost of clouds and rain that the first steps do not have, must fit into the walltime times the
-segments of the point. Otherwise the step fails, before the run step submits jobs that would end
-at their walltime.
+cost of clouds and rain that the first steps do not have, must fit into what the jobs of the run
+allow: walltime times segments, less the steps that each restart repeats since its last checkpoint.
+Without split_sweep, one job runs every point of members_per_job members (all members of the mode
+by default) in turn. Otherwise the step fails, before the run step submits jobs that would end at
+their walltime. The time per step includes the final plotfile and the start-up of the time loop,
+spread over the few smoke steps, so the projection errs high.
 """
 
 import contextlib
@@ -39,7 +42,8 @@ def runSteps(deck, options):
   """! @brief Steps of a full run: max_step, or stop_time over erf.fixed_dt when that is fewer.
   @param deck input deck
   @param options command-line options key=value, which take precedence over the deck
-  @return step count, or None when neither max_step nor stop_time with erf.fixed_dt is set
+  @return step count, or None when neither max_step nor stop_time with erf.fixed_dt is set (a
+          negative max_step or stop_time means no limit in ERF)
   """
   values = {}
   for key in LENGTH_KEYS:
@@ -49,19 +53,20 @@ def runSteps(deck, options):
     key, _, value = option.partition("=")
     if key in LENGTH_KEYS and value:
       values[key] = float(value)
-  steps = [values["max_step"]] if "max_step" in values else []
-  if "stop_time" in values and "erf.fixed_dt" in values:
+  steps = [values["max_step"]] if values.get("max_step", -1) >= 0 else []
+  if values.get("stop_time", -1) >= 0 and values.get("erf.fixed_dt", 0) > 0:
     steps.append(math.ceil(values["stop_time"] / values["erf.fixed_dt"] - 1.0e-9))
   return int(min(steps)) if steps else None
 
 
-def projection(ticker, case, point, log):
-  """! @brief Projected hours of the full run of a point and the hours its jobs allow.
+def pointCost(ticker, case, point, log):
+  """! @brief Projected cost of the full run of a point: hours per step and steps.
   @param ticker Ticker
   @param case Case
   @param point sweep point, or None for a case without a sweep
   @param log smoke log of the point
-  @return (projected hours, allowed hours), or None when the log or the deck gives no length or time
+  @return (hours per step, times the growth factor; steps of the full run), or None when the log or the
+          deck gives no time or length
   """
   summary = scanLog(log)
   resources = case.resources[ticker.machine.name]
@@ -75,13 +80,23 @@ def projection(ticker, case, point, log):
   if not steps or summary.last_step <= 0 or summary.evolve_seconds <= 0:
     return None
   growth = float(case.extra.get("smoke_growth", SMOKE_GROWTH))
-  hours = growth * summary.evolve_seconds / summary.last_step * steps / 3600.0
-  if point is None:
-    walltime, segments = resources["walltime"], case.segments
-  else:
-    walltime = resources.get("point_walltime", {}).get(point, resources["walltime"])
-    segments = pointSegments(ticker, case, point)
-  return hours, segments * walltimeMinutes(walltime) / 60.0
+  return growth * summary.evolve_seconds / summary.last_step / 3600.0, steps
+
+
+def allowedHours(walltime, segments, checkpoint_interval, hours_per_step):
+  """! @brief Hours of run that a chain of jobs allows: walltime x segments, less the steps that each restart
+  repeats since the last checkpoint.
+  @param walltime walltime of one job
+  @param segments jobs in the chain
+  @param checkpoint_interval steps between checkpoints of a chain
+  @param hours_per_step projected hours per step
+  @return hours, 0 when a job cannot reach its first checkpoint
+  """
+  hours = walltimeMinutes(walltime) / 60.0
+  if segments == 1:
+    return hours
+  repeat = checkpoint_interval * hours_per_step
+  return 0.0 if repeat >= hours else segments * hours - (segments - 1) * repeat
 
 
 def start(ticker, step):
@@ -116,18 +131,32 @@ def finish(ticker, step, failed_jobs):
   if step.status != "green":
     return
   case = ticker.cases[step.case]
+  resources = case.resources[ticker.machine.name]
   names = list(case.extra.get("sweep") or {}) or [None]
-  logs = points or [joined]
-  fits, short = [], []
-  for name, log in zip(names, logs, strict=True):
-    hours = projection(ticker, case, name, log)
-    if hours is None:
-      continue
-    text = f"{name or case.name} {hours[0]:.1f} h of {hours[1]:.1f} h"
-    (fits if hours[0] <= hours[1] else short).append(text)
-  if short:
-    step.setState(
-      "failed", "red", "projected time exceeds walltime x segments: " + "; ".join(short) + " (raise them in case.yaml)"
-    )
-  elif fits:
-    step.setState("done", "green", "clean; projected " + "; ".join(fits))
+  costs = {name: pointCost(ticker, case, name, log) for name, log in zip(names, points or [joined], strict=True)}
+  unknown = [name or case.name for name, cost in costs.items() if cost is None]
+  known = {name: cost for name, cost in costs.items() if cost is not None}
+  checkpoint = int(resources.get("checkpoint_interval", 1000))
+  if case.extra.get("split_sweep", False):
+    groups = []
+    for name, (per_step, steps) in known.items():
+      walltime = resources.get("point_walltime", {}).get(name, resources["walltime"])
+      allowed = allowedHours(walltime, pointSegments(ticker, case, name), checkpoint, per_step)
+      groups.append((name, per_step * steps, allowed))
+  elif known and not unknown:
+    per_job = 1 if case.segments > 1 else int(case.extra.get("members_per_job", case.members.get(ticker.mode, 1)))
+    hours = per_job * sum(per_step * steps for per_step, steps in known.values())
+    worst = max(per_step for per_step, _ in known.values())
+    label = f"{case.name} ({per_job} member(s) x {len(known)} run(s) per job)"
+    groups = [(label, hours, allowedHours(resources["walltime"], case.segments, checkpoint, worst))]
+  else:
+    groups = []
+  texts = {True: [], False: []}
+  for name, hours, allowed in groups:
+    texts[hours <= allowed].append(f"{name or case.name} {hours:.1f} h of {allowed:.1f} h")
+  note = f"; no projection for {', '.join(unknown)}" if unknown else ""
+  if texts[False]:
+    message = "projected time exceeds what the jobs allow: " + "; ".join(texts[False])
+    step.setState("failed", "red", message + " (raise walltime or segments in case.yaml)" + note)
+  else:
+    step.setState("done", "green", "clean; projected " + ("; ".join(texts[True]) or "nothing") + note)

@@ -193,16 +193,19 @@ def readTable(path, columns=None):
 
 
 def inputValues(path, key):
-  """! @brief Values of one key of an ERF input deck, as numbers.
+  """! @brief Values of one key of an ERF input deck, as numbers; of a key given twice the last, as AMReX takes it.
   @param path input deck
   @param key parameter name
   @return list of floats
   """
+  values = None
   for line in Path(path).read_text().splitlines():
     words = line.split("#", 1)[0].split("=")
     if len(words) == 2 and words[0].strip() == key:
-      return [float(v) for v in words[1].split()]
-  raise KeyError(f"{path}: no {key}")
+      values = [float(v) for v in words[1].split()]
+  if values is None:
+    raise KeyError(f"{path}: no {key}")
+  return values
 
 
 def coalescenceBoxCount(inputs_path):
