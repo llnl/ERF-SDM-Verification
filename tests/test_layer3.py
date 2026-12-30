@@ -13,6 +13,7 @@ from sdmVerify.config import loadCase, loadMachine
 from sdmVerify.cycleState import MachineState
 from sdmVerify.steps import buildGraph
 from sdmVerify.steps import source as sourceStep
+from sdmVerify.steps.run import initialParticlesPerCell
 
 from .test_tick import makeCycle
 
@@ -100,3 +101,18 @@ def test_add_cases_to_the_active_cycle(site, tmp_path, monkeypatch):
   ticker = tickModule.Ticker(loadMachine("dane"), site, log=lambda line: None)
   ticker.load("c1")
   assert "smoke/addedCase" in ticker.state.steps and "accept/addedCase" in ticker.state.steps
+
+
+def test_initial_particles_of_every_distribution(tmp_path):
+  """! @brief The arena estimate counts the super-droplets of each initial distribution of a deck."""
+  deck = tmp_path / "inputs"
+  deck.write_text(
+    "super_droplets_moisture.0.initial_particles_per_cell = 64  # mode 1\n"
+    "super_droplets_moisture.1.initial_particles_per_cell = 32\n"
+    "# super_droplets_moisture.2.initial_particles_per_cell = 16\n"
+  )
+  assert initialParticlesPerCell(deck) == 96
+  deck.write_text("super_droplets_moisture.initial_particles_per_cell = 128\n")
+  assert initialParticlesPerCell(deck) == 128
+  deck.write_text("max_step = 10\n")
+  assert initialParticlesPerCell(deck) == 0

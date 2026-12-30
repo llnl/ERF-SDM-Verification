@@ -18,6 +18,7 @@ member ran clean and wrote its metrics; a crash or a NaN fails it (red), a missi
 """
 
 import math
+import re
 import shlex
 from pathlib import Path
 
@@ -51,14 +52,28 @@ def arenaOption(machine, case, ranks):
     return None
   deck = Path(case.directory) / case.inputs
   cells = math.prod(inputValues(deck, "amr.n_cell"))
-  try:
-    initial = cells * inputValues(deck, "super_droplets_moisture.initial_particles_per_cell")[0]
-  except KeyError:
-    initial = 0
+  initial = cells * initialParticlesPerCell(deck)
   peak = max(initial, float(case.extra.get("peak_super_droplets", 0)))
   total = cells * CELL_BYTES + peak * SUPER_DROPLET_BYTES
   gib = max(1, math.ceil(machine.arena_safety * total / ranks / 2**30))
   return f"amrex.the_arena_init_size={gib * 2**30}"
+
+
+def initialParticlesPerCell(deck):
+  """! @brief Super-droplets per cell at the start of a run: the sum over the initial distributions of a deck.
+
+  A deck gives super_droplets_moisture.initial_particles_per_cell, or one per distribution
+  (super_droplets_moisture.{n}.initial_particles_per_cell).
+  @param deck input deck
+  @return super-droplets per cell, 0 when the deck gives none
+  """
+  pattern = re.compile(r"super_droplets_moisture(\.\d+)?\.initial_particles_per_cell")
+  total = 0.0
+  for line in Path(deck).read_text().splitlines():
+    words = line.split("#", 1)[0].split("=")
+    if len(words) == 2 and pattern.fullmatch(words[0].strip()):
+      total += float(words[1].split()[0])
+  return total
 
 
 def memberList(case, mode, start, count):
