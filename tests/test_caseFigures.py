@@ -154,3 +154,14 @@ def test_crowded_figure_marks_data_curves(tmp_path, monkeypatch):
       assert drawn == [(None, None)] * 4
     else:
       assert drawn == [("o", (0, 5)), ("^", (1, 5)), ("v", (2, 5)), ("D", (3, 5)), ("X", (4, 5))]
+
+
+def test_power_of_ten_goes_into_units_only(tmp_path):
+  """! @brief The power of ten of the ticks joins units after a space, and a parenthesised symbol gets its own."""
+  labels = [("water path (g m-2)", "water path ($10^{-4}$ g m-2)"), ("N(t) / N(0)", "N(t) / N(0) ($10^{-4}$)")]
+  for label, expected in labels:
+    figure, axes = plots.newAxes()
+    axes.plot([0.0, 1.0], [0.0004, 0.0005])
+    axes.set_ylabel(label)
+    plots.save(figure, tmp_path / "power.svg")
+    assert axes.get_ylabel().replace("\n", " ") == expected

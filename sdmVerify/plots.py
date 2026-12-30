@@ -62,8 +62,9 @@ def newAxes():
 def tidyAxes(axes):
   """! @brief Move the power of ten of long linear ticks into the units of the label, and wrap long labels.
 
-  The power goes inside the last parentheses of the label, as in (10^-4 kg m-2 s-1), so that no
-  offset text sits beside the axis; the axes must have been drawn.
+  The power goes inside the units, the last parentheses of the label after a space, as in
+  "water path (10^-4 kg m-2)", or in parentheses of its own at the end, as in "N(t) / N(0) (10^-3)",
+  so that no offset text sits beside the axis; the axes must have been drawn.
   @param axes matplotlib axes
   """
   for name, axis in (("x", axes.xaxis), ("y", axes.yaxis)):
@@ -74,7 +75,7 @@ def tidyAxes(axes):
       if power != 0:
         factor = f"$10^{{{power}}}$"
         opening = label.rfind("(")
-        if label.endswith(")") and opening >= 0:
+        if label.endswith(")") and opening > 0 and label[opening - 1] == " ":
           label = f"{label[: opening + 1]}{factor} {label[opening + 1 :]}"
         else:
           label = f"{label} ({factor})"

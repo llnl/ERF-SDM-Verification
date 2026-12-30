@@ -158,7 +158,8 @@ def casePage(case, status, results_dir, out_dir, logs=False):
     step = status["machines"][machine].get(f"accept/{case.name}")
     if step is None:
       continue
-    lines += [f"## {machine}", "", f"Result: {cell(status, machine, f'accept/{case.name}')}. {step['message']}", ""]
+    result = f"Result: {cell(status, machine, f'accept/{case.name}')}. {step['message']}".rstrip()
+    lines += [f"## {machine}", "", result, ""]
     case_dir = Path(results_dir) / "cycles" / status["cycle"] / machine / case.name
     accept_file = case_dir / "accept.json"
     results = json.loads(accept_file.read_text()) if accept_file.is_file() else {}

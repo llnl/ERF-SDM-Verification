@@ -65,7 +65,12 @@ def test_publishable_cuts_paths():
   assert publishable(message) == "judging failed: FileNotFoundError: [Errno 2] No such file: 'm000.npz'"
   assert publishable("job failed:\n  see /p/u/x/out.log") == "job failed: see out.log"
   assert publishable("lost ~/runs/a/b and /scratch//user/c") == "lost b and c"
-  kept = ["3 unit test(s) failed: SDM/CondTest.Grows/0", "Source/Particles/x.cpp:12", "kg/m/s", "https://h.org/a/pull/1"]
+  kept = [
+    "3 unit test(s) failed: SDM/CondTest.Grows/0",
+    "Source/Particles/x.cpp:12",
+    "kg/m/s",
+    "https://h.org/a/pull/1",
+  ]
   for message in kept:
     assert publishable(message) == message
 
@@ -78,8 +83,14 @@ def test_case_page_figures_with_baseline(tmp_path, monkeypatch):
 
   def member():
     """! @brief Synthetic metrics of one member."""
-    curves = {f"g_{t}": np.exp(-((np.log(radius) - 3) ** 2)) * (1 + 0.05 * rng.standard_normal(50)) for t in (600, 1200, 1800)}
-    return {"radius_um": radius, "number_ratio_1800": 0.5 + 0.01 * rng.standard_normal(), "mass_ratio_1800": 1.0, **curves}
+    shape = np.exp(-((np.log(radius) - 3) ** 2))
+    curves = {f"g_{t}": shape * (1 + 0.05 * rng.standard_normal(50)) for t in (600, 1200, 1800)}
+    return {
+      "radius_um": radius,
+      "number_ratio_1800": 0.5 + 0.01 * rng.standard_normal(),
+      "mass_ratio_1800": 1.0,
+      **curves,
+    }
 
   case_dir = tmp_path / "cycles" / "c1" / "dane" / case.name
   case_dir.mkdir(parents=True)
