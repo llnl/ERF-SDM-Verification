@@ -13,7 +13,8 @@ larger than 1 runs each member as a chain of jobs, and the last one reduces. A l
 restarts from the newest checkpoint that the segment before finished writing; it starts when that
 segment ends in any state, since a segment normally ends at its time limit. A step retried with
 --keep-points keeps the points that ran cleanly and whose run directories are still there (a failed
-reduction keeps the run directory). The step is done when every
+reduction keeps the run directory), and keeps whole every member that ran cleanly and was reduced (its
+metrics are written and its run directory is gone). The step is done when every
 member ran clean and wrote its metrics; a crash or a NaN fails it (red), a missing log fails it grey.
 """
 
@@ -148,6 +149,33 @@ def pointComplete(ticker, case, results, tag, point):
     return False
   summaries = [scanLog(path) for path in pointLogs(ticker, case, results, tag, point) if path.is_file()]
   return any(s.complete for s in summaries) and not any(s.failures for s in summaries)
+
+
+def requiredLogs(case, results, tag):
+  """! @brief Logs of a member that must be complete: the last segment of a chained member, every point of a
+  sweep, otherwise {tag}.log.
+  @param case Case
+  @param results results directory of the case
+  @param tag member tag
+  @return list of Paths
+  """
+  logs = memberLogs(case, results, tag)
+  return logs[-1:] if case.segments > 1 else logs
+
+
+def memberReduced(ticker, case, results, tag):
+  """! @brief Whether a member ran cleanly and was reduced: its logs pass as in judgeMembers, its metrics are
+  written and its run directory, deleted after the reduction, is gone.
+  @param ticker Ticker
+  @param case Case
+  @param results results directory of the case
+  @param tag member tag
+  @return True for a member whose runs need not and cannot be reduced again
+  """
+  if not (results / f"{tag}.npz").is_file() or (ticker.paths.runs / case.name / tag).exists():
+    return False
+  summary = scanLog(results / f"{tag}.log")
+  return not summary.failures and all(scanLog(path).complete for path in requiredLogs(case, results, tag))
 
 
 def memberLines(ticker, case, member, segment=0, smoke=False, points=None, reduce=True):
@@ -288,7 +316,8 @@ def start(ticker, step):
   """! @brief Submit the jobs of the members that have not run yet, after deleting their old logs and metrics.
 
   A step retried with --keep-points (data resume) keeps the sweep points of a split_sweep case that
-  ran cleanly.
+  ran cleanly, and keeps whole every member that was reduced: its metrics are written and its run
+  directory, deleted after the reduction, is gone. When every member is kept, the step is judged at once.
   @param ticker Ticker
   @param step Step
   """
@@ -302,7 +331,14 @@ def start(ticker, step):
   results = ticker.paths.caseResults(case.name)
   sweep = list(case.extra.get("sweep") or {})
   split = bool(sweep) and case.extra.get("split_sweep", False)
-  resume = step.data.get("resume", False)
+  resume = step.data.pop("resume", False)
+  if resume:
+    reduced = [m[0] for m in todo if memberReduced(ticker, case, results, f"m{m[0]:03d}")]
+    step.data.setdefault("submitted_members", []).extend(reduced)
+    todo = [m for m in todo if m[0] not in reduced]
+    if not todo:
+      finish(ticker, step, [])
+      return
   kept = set()
   for index, _ in todo:
     tag = f"m{index:03d}"
@@ -402,10 +438,4 @@ def finish(ticker, step, failed_jobs):
   case = ticker.cases[step.case]
   results = ticker.paths.caseResults(step.case)
   tags = [f"m{i:03d}" for i, _ in step.data.get("members", [])]
-
-  def required(tag):
-    """! @brief Logs that must be complete: the last segment, or every point of a sweep."""
-    logs = memberLogs(case, results, tag)
-    return logs[-1:] if case.segments > 1 else logs
-
-  judgeMembers(step, results, tags, need_metrics=True, required=required)
+  judgeMembers(step, results, tags, need_metrics=True, required=lambda tag: requiredLogs(case, results, tag))

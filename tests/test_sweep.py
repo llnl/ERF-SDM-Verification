@@ -168,6 +168,70 @@ def test_retry_keeps_clean_points(site, tmp_path, monkeypatch):
   assert f"if [[ -f {results / 'm000.warm.s0.log'} ]]; then cat " in reduce
 
 
+def test_retry_keeps_reduced_members(site, tmp_path, monkeypatch):
+  """! @brief A retry with keep_points keeps a reduced member whole and runs only the other member."""
+  ticker, case, results = splitTicker(site, tmp_path, monkeypatch, members={"test": 2})
+  ticker.run()
+  ticker.run()
+  state = MachineState(site.results_dir / "cycles" / "c1", "dane")
+  kept = [results / name for name in ("m000.log", "m000.cold.log", "m000.warm.log", "m000.npz")]
+  for path in kept:
+    path.write_text(FINALIZED)
+  (results / "m001.cold.log").write_text(FINALIZED)
+  (ticker.paths.runs / case.name / "m001" / "cold").mkdir(parents=True)
+  state.retry("run/sweepCase", keep_points=True)
+  state.save()
+  for path in ticker.paths.jobs.glob("run.sweepCase.*.sh"):
+    path.unlink()
+  ticker.run()
+  scripts = runScripts(ticker)
+  assert len(scripts) == 2
+  warm, reduce = scripts
+  assert "m001.warm.log" in warm and "m000" not in warm and "m000" not in reduce
+  assert all(path.is_file() for path in kept) and (results / "m001.cold.log").is_file()
+
+
+def test_retry_reruns_members_not_cleanly_reduced(site, tmp_path, monkeypatch):
+  """! @brief A retry with keep_points reruns a member whose run directory is still there or whose log failed."""
+  ticker, case, results = splitTicker(site, tmp_path, monkeypatch, members={"test": 3})
+  ticker.run()
+  ticker.run()
+  state = MachineState(site.results_dir / "cycles" / "c1", "dane")
+  for tag in ("m000", "m001", "m002"):
+    for name in (f"{tag}.log", f"{tag}.cold.log", f"{tag}.warm.log", f"{tag}.npz"):
+      (results / name).write_text(FINALIZED)
+  (ticker.paths.runs / case.name / "m001" / "cold").mkdir(parents=True)
+  (results / "m002.log").write_text("Coarse STEP 3 ends\nOut of memory\n" + FINALIZED)
+  state.retry("run/sweepCase", keep_points=True)
+  state.save()
+  for path in ticker.paths.jobs.glob("run.sweepCase.*.sh"):
+    path.unlink()
+  ticker.run()
+  text = "".join(runScripts(ticker))
+  assert "m000" not in text and "m001.warm.log" in text and "m002.cold.log" in text
+  state = MachineState(site.results_dir / "cycles" / "c1", "dane")
+  data = state.steps["run/sweepCase"].data
+  assert "resume" not in data and sorted(data["submitted_members"]) == [0, 1, 2]
+  assert (results / "m000.npz").is_file() and not (results / "m002.npz").exists()
+
+
+def test_retry_of_reduced_members_judges_at_once(site, tmp_path, monkeypatch):
+  """! @brief A retry with keep_points whose members were all reduced submits nothing and judges the step."""
+  ticker, _, results = splitTicker(site, tmp_path, monkeypatch)
+  ticker.run()
+  ticker.run()
+  state = MachineState(site.results_dir / "cycles" / "c1", "dane")
+  for name in ("m000.log", "m000.cold.log", "m000.warm.log", "m000.npz"):
+    (results / name).write_text(FINALIZED)
+  state.retry("run/sweepCase", keep_points=True)
+  state.save()
+  for path in ticker.paths.jobs.glob("run.sweepCase.*.sh"):
+    path.unlink()
+  ticker.run()
+  state = MachineState(site.results_dir / "cycles" / "c1", "dane")
+  assert runScripts(ticker) == [] and state.steps["run/sweepCase"].state == "done"
+
+
 def test_plain_retry_runs_every_point(site, tmp_path, monkeypatch):
   """! @brief A run step retried without keep_points runs every point again."""
   ticker, case, results = splitTicker(site, tmp_path, monkeypatch)

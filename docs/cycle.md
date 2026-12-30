@@ -41,7 +41,8 @@ skipped and shown grey. After a fix (a module, a machine file), `sdmverify cycle
 makes a failed or skipped step pending again on the machine, with the steps it skipped, and the
 next tick submits it. With `--keep-points`, a run step of a case with `split_sweep` keeps the points
 of each member that ran cleanly and whose run directories are still there (a member whose
-reduction failed keeps its run directory); use it only when the deck of those points has not
+reduction failed keeps its run directory), and it keeps whole every member that ran cleanly and was
+reduced (its metrics are written and its run directory is gone); use it only when the deck of those points has not
 changed. With `--redo`, a done step is redone too, with every step after it (for example the build
 after a change of the CTest launcher in the machine file). With `--alone`, a done step is redone and
 the steps after it keep their state, for a change that only adds to what the step writes (for
