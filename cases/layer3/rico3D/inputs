@@ -1,0 +1,100 @@
+# Warm RICO (van Zanten et al. 2011): 12.8 x 12.8 x 4 km, 100 m x 100 m x 40 m cells, 24 h, recycled
+# super-droplets; the sweep of case.yaml adds the Kessler bulk control.
+erf.prob_name                  = "RICO"
+stop_time                      = 86400.0          # 24 h
+max_step                       = 86400
+amrex.fpe_trap_invalid         = 1
+fabarray.mfiter_tile_size      = 1024 1024 1024
+
+geometry.prob_extent           = 12800. 12800. 4000.
+amr.n_cell                     = 128 128 100
+amr.max_level                  = 0
+
+geometry.is_periodic           = 1 1 0
+zhi.type                       = "SlipWall"
+zlo.type                       = "surface_layer"
+erf.surface_layer.flux_type    = "rico"
+erf.most.ustar                 = 0.001229         # Cm
+erf.most.tstar                 = 0.001094         # Ch
+erf.most.qstar                 = 0.001133         # Cq
+erf.most.z0                    = 0.1
+erf.most.zref                  = 20.0
+erf.most.rico.theta_z0         = 300.0
+erf.most.rico.qsat_z0          = 0.022
+
+erf.init_type                  = "input_sounding"
+erf.fixed_dt                   = 1.0
+erf.fixed_fast_dt              = 0.2
+
+erf.sum_interval               = -1               # no domain sums
+erf.v                          = 0
+amr.v                          = 0
+erf.check_int                  = -1
+erf.data_log                   = surf mean flux   # horizontal-mean profiles in "mean", "flux"
+erf.profile_int                = 60               # every 60 s
+erf.plot_file_1                = plt
+erf.plot_int_1                 = 1800             # every 1800 s
+erf.plot_vars_1                = density theta z_velocity qv qc qrain qi qsnow qgraup rain_accum snow_accum precip_accum
+particles.disable_plt          = true             # no super-droplets in the plotfiles
+
+erf.rayleigh_damp_W            = true             # w damped in the top 500 m
+erf.rayleigh_zdamp             = 500.0
+erf.rayleigh_dampcoef          = 0.2
+erf.use_gravity                = true
+erf.use_coriolis               = true
+erf.coriolis_3d                = false
+erf.latitude                   = 14.982176712702886 # f = 0.376e-4 1/s
+erf.buoyancy_type              = 1
+erf.dycore_horiz_adv_type      = Upwind_3rd
+erf.dycore_vert_adv_type       = Upwind_3rd
+erf.dryscal_horiz_adv_type     = Upwind_3rd
+erf.dryscal_vert_adv_type      = Upwind_3rd
+erf.moistscal_horiz_adv_type   = Upwind_3rd
+erf.moistscal_vert_adv_type    = Upwind_3rd
+
+erf.molec_diff_type            = "None"
+erf.les_type                   = "Smagorinsky"
+erf.Cs                         = 0.17
+erf.Pr_t                       = 0.33333333333333
+erf.Sc_t                       = 0.33333333333333
+
+erf.add_custom_rhotheta_forcing = true
+erf.add_custom_moisture_forcing = true
+erf.add_custom_geostrophic_profile = true
+erf.add_custom_w_subsidence    = true
+erf.custom_forcing_uses_primitive_vars = true
+
+prob.U_0_Pert_Mag              = 0.01
+prob.V_0_Pert_Mag              = 0.01
+prob.W_0_Pert_Mag              = 0.0
+prob.pert_ref_height           = 1600.0
+prob.T_0_Pert_Mag              = 0.1
+prob.qv_0_Pert_Mag             = 0.000025
+prob.advection_heating_rate    = -2.8935e-5
+prob.advection_moisture_rate   = -1.157e-8
+prob.moisture_source_cutoff    = 2980.0
+prob.wbar_sub_max              = -0.005
+prob.wbar_cutoff_max           = 2260.0
+prob.custom_TKE                = true
+
+erf.moisture_model             = "SuperDroplets"
+super_droplets_moisture.distribution_type                      = "uniform"
+super_droplets_moisture.diagnostics_interval                   = -1
+super_droplets_moisture.stable_redistribute                    = true                # reproducible particle order
+super_droplets_moisture.include_cold_processes                 = false               # warm case
+super_droplets_moisture.coalescence_kernel                     = "Halls"
+super_droplets_moisture.recycle_particles                      = true
+super_droplets_moisture.kernel_relative_velocity               = "terminal_velocity"
+super_droplets_moisture.aerosols                               = NH4HSO4
+super_droplets_moisture.num_initializations                    = 2
+super_droplets_moisture.density_scaling                        = true
+super_droplets_moisture.0.initial_aerosol_distribution_type_NH4HSO4 = "radius_log_normal"
+super_droplets_moisture.0.initial_aerosol_mean_radius_NH4HSO4  = 30.0e-9             # m
+super_droplets_moisture.0.initial_aerosol_std_radius_NH4HSO4   = 0.2468600779315258
+super_droplets_moisture.0.initial_number_density               = 9.0e7               # m^-3
+super_droplets_moisture.0.initial_particles_per_cell           = 64
+super_droplets_moisture.1.initial_aerosol_distribution_type_NH4HSO4 = "radius_log_normal"
+super_droplets_moisture.1.initial_aerosol_mean_radius_NH4HSO4  = 140.0e-9             # m
+super_droplets_moisture.1.initial_aerosol_std_radius_NH4HSO4   = 0.5596157879354227
+super_droplets_moisture.1.initial_number_density               = 1.5e7               # m^-3
+super_droplets_moisture.1.initial_particles_per_cell           = 64

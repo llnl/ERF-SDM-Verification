@@ -9,3 +9,6 @@ GPU machines only under `resources`.
 | `congestus3D/` | warm 3D congestus, super-droplets and Kessler |
 | `congestusCold2D/` | cold 2D congestus, super-droplets with and without ice, and Morrison |
 | `dycomsRF01/` | DYCOMS-II RF01 stratocumulus, super-droplets and Kessler |
+| `rico3D/` | warm 3D RICO trade cumulus, super-droplets and Kessler |
+| `congestusCold3D/` | cold 3D congestus, super-droplets with ice and Morrison |
+| `gateDeepReduced/` | deep GATE convection on a reduced domain, super-droplets and Morrison |

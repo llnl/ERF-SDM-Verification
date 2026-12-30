@@ -1,0 +1,121 @@
+layer: 3
+description: deep GATE convection on a reduced 24 x 24 km domain, stretched vertical grid, 24 h, Morrison control
+processes: [condensation, evaporation, coalescence, sedimentation, freezing, deposition, sublimation, riming, aggregation, melting]
+stochastic: true
+inputs: inputs
+members: {baseline: 12, test: 3, rerun: 6}
+smoke_steps: 20
+split_sweep: true
+sweep:
+  sdm: ""
+  bulk: "erf.moisture_model=Morrison"
+resources:
+  matrix:
+    {nodes: 4, walltime: "16:00:00", reduce_walltime: "01:00:00",
+     point_segments: {sdm: 2, bulk: 1}, point_walltime: {sdm: "16:00:00", bulk: "12:00:00"},
+     checkpoint_interval: 21600,
+     erf_options: "amr.max_grid_size_x=12 amr.max_grid_size_y=12"}
+  tuolumne:
+    {nodes: 4, walltime: "16:00:00", reduce_walltime: "01:00:00",
+     point_segments: {sdm: 2, bulk: 1}, point_walltime: {sdm: "16:00:00", bulk: "12:00:00"},
+     checkpoint_interval: 21600,
+     erf_options: "amr.max_grid_size_x=12 amr.max_grid_size_y=12"}
+metrics:
+  - {name: lwp_sdm, kind: series, test: ensemble, coordinate: t_sdm,
+     label: "cloud water path, super-droplets (g m-2)"}
+  - {name: rwp_sdm, kind: series, test: ensemble, coordinate: t_sdm,
+     label: "rain water path, super-droplets (g m-2)"}
+  - {name: iwp_sdm, kind: series, test: ensemble, coordinate: t_sdm,
+     label: "ice water path, super-droplets (g m-2)"}
+  - {name: cloud_cover_sdm, kind: series, test: ensemble, coordinate: t_plt_sdm,
+     label: "cloud cover, super-droplets"}
+  - {name: cloud_top_sdm, kind: series, test: ensemble, coordinate: t_plt_sdm,
+     label: "cloud top, super-droplets (m)"}
+  - {name: precip_sdm, kind: scalar, test: ensemble,
+     label: "surface precipitation at 24 h, liquid equivalent, super-droplets (mm)"}
+  - {name: qc_sdm, kind: profile, test: ensemble, coordinate: z,
+     label: "cloud water over 72000-86400 s, super-droplets (g kg-1)"}
+  - {name: qr_sdm, kind: profile, test: ensemble, coordinate: z,
+     label: "rain water over 72000-86400 s, super-droplets (g kg-1)"}
+  - {name: qice_sdm, kind: profile, test: ensemble, coordinate: z,
+     label: "ice mixing ratio over 72000-86400 s, super-droplets (g kg-1)"}
+  - {name: lwp_bulk, kind: series, test: ensemble, coordinate: t_bulk,
+     label: "cloud water path, Morrison (g m-2)"}
+  - {name: rwp_bulk, kind: series, test: ensemble, coordinate: t_bulk,
+     label: "rain water path, Morrison (g m-2)"}
+  - {name: iwp_bulk, kind: series, test: ensemble, coordinate: t_bulk,
+     label: "ice water path, Morrison (g m-2)"}
+  - {name: cloud_cover_bulk, kind: series, test: ensemble, coordinate: t_plt_bulk,
+     label: "cloud cover, Morrison"}
+  - {name: cloud_top_bulk, kind: series, test: ensemble, coordinate: t_plt_bulk,
+     label: "cloud top, Morrison (m)"}
+  - {name: precip_bulk, kind: scalar, test: ensemble,
+     label: "surface precipitation at 24 h, liquid equivalent, Morrison (mm)"}
+  - {name: qc_bulk, kind: profile, test: ensemble, coordinate: z,
+     label: "cloud water over 72000-86400 s, Morrison (g kg-1)"}
+  - {name: qr_bulk, kind: profile, test: ensemble, coordinate: z,
+     label: "rain water over 72000-86400 s, Morrison (g kg-1)"}
+  - {name: qice_bulk, kind: profile, test: ensemble, coordinate: z,
+     label: "ice mixing ratio over 72000-86400 s, Morrison (g kg-1)"}
+figures:
+  - name: water_paths
+    x: t_sdm
+    curves:
+      - {key: lwp_sdm, label: "cloud, super-droplets"}
+      - {key: lwp_bulk, label: "cloud, Morrison"}
+      - {key: rwp_sdm, label: "rain, super-droplets"}
+      - {key: rwp_bulk, label: "rain, Morrison"}
+    ylabel: "water path (g m-2)"
+    caption: "Cloud and rain water paths against time."
+  - name: ice_path
+    x: t_sdm
+    curves:
+      - {key: iwp_sdm, label: "super-droplets"}
+      - {key: iwp_bulk, label: "Morrison"}
+    ylabel: "ice water path (g m-2)"
+    caption: "Ice water path (cloud ice, snow and graupel) against time."
+  - name: cloud_cover
+    x: t_plt_sdm
+    curves:
+      - {key: cloud_cover_sdm, label: "super-droplets"}
+      - {key: cloud_cover_bulk, label: "Morrison"}
+    ylabel: "cloud cover"
+    caption: "Cloud cover against time."
+  - name: cloud_top
+    x: t_plt_sdm
+    curves:
+      - {key: cloud_top_sdm, label: "super-droplets"}
+      - {key: cloud_top_bulk, label: "Morrison"}
+    ylabel: "cloud top (m)"
+    caption: "Cloud top against time."
+  - name: precipitation
+    x: t_plt_sdm
+    curves:
+      - {key: precip_series_sdm, label: "super-droplets"}
+      - {key: precip_series_bulk, label: "Morrison"}
+    ylabel: "accumulated surface precipitation (mm)"
+    caption: "Domain-mean surface precipitation against time."
+  - name: cloud_water
+    x: z
+    curves:
+      - {key: qc_sdm, label: "super-droplets"}
+      - {key: qc_bulk, label: "Morrison"}
+    ylabel: "cloud water (g kg-1)"
+    vertical: true
+    caption: "Cloud water, mean over 72000-86400 s."
+  - name: rain_water
+    x: z
+    curves:
+      - {key: qr_sdm, label: "super-droplets"}
+      - {key: qr_bulk, label: "Morrison"}
+    ylabel: "rain water (g kg-1)"
+    vertical: true
+    caption: "Rain water, mean over 72000-86400 s."
+  - name: ice
+    x: z
+    curves:
+      - {key: qice_sdm, label: "super-droplets"}
+      - {key: qice_bulk, label: "Morrison"}
+    ylabel: "ice (g kg-1)"
+    vertical: true
+    caption: "Ice, mean over 72000-86400 s."
