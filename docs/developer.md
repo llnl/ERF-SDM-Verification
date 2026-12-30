@@ -89,7 +89,7 @@ describes them for the docs:
 ## A machine
 
 Copy the directory of a machine with the same scheduler under `machines/{name}/` and edit its
-four files: `profile.yaml` (scheduler, ranks and GPUs per node, queues and their limits, job
+four files: `profile.yaml` (scheduler, ranks and GPUs per node, batch queue and its limits, job
 options, ERF run options, build settings), `env.sh` (modules and variables), `erf.cmake` (GPU
 backend and the MPI launcher of CTest) and `launch.sh` (launch line). A machine with another
 scheduler needs a module in `sdmVerify/schedulers/` with a class `Scheduler` derived from

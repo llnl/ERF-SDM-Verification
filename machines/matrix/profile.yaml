@@ -3,9 +3,7 @@
 scheduler: slurm
 ranks_per_node: 4                      # one rank per GPU
 gpus_per_rank: 1
-queues:
-  debug: {name: pdebug, max_nodes: 1, max_walltime: "01:00:00"}
-  batch: {name: pbatch, max_nodes: 35, max_walltime: "24:00:00"}
+queue: {name: pbatch, max_nodes: 35, max_walltime: "24:00:00"}   # every job; pdebug is for interactive use
 job_options: ["--gpus-per-task=1", "--exclusive", "--export=ALL"]
 erf_run_options: "amrex.use_gpu_aware_mpi=0"   # the MPI library cannot read GPU memory
 concurrent_runs: true                  # a launch holds the 28 cores of each GPU it uses (launch.sh)

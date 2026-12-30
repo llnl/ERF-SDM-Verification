@@ -17,7 +17,7 @@ does not have yet.
 Files of a machine directory:
 
 - `profile.yaml`: `scheduler` (a module name in `sdmVerify/schedulers/`), `ranks_per_node`,
-  `gpus_per_rank`, `queues` (`debug` and `batch`, with `name`, `max_nodes`, `max_walltime`),
+  `gpus_per_rank`, `queue` (the batch queue of every job, with `name`, `max_nodes`, `max_walltime`),
   `job_options`, `erf_run_options`, `build` (`jobs`, `walltime`, `test_ranks`), and optionally
   `arena_safety`: the safety factor of the `amrex.the_arena_init_size` that each run then gets,
   estimated from its deck (`sdmVerify.steps.run.arenaOption`); without it AMReX reserves three

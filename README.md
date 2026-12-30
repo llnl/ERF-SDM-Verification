@@ -87,7 +87,7 @@ self-resubmitting Flux job, or a scheduled CI pipeline) calls it on each machine
 
 ## Machines
 
-Each directory of `machines/` holds the profile of a machine (scheduler, queues, ranks and GPUs
+Each directory of `machines/` holds the profile of a machine (scheduler, batch queue, ranks and GPUs
 per node), its module loads (`env.sh`), its `ERF` build options (`erf.cmake`) and its launch
 line (`launch.sh`). A new machine is a new directory:
 

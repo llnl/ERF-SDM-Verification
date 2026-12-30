@@ -3,9 +3,7 @@
 scheduler: flux
 ranks_per_node: 4                      # one rank per APU
 gpus_per_rank: 1
-queues:
-  debug: {name: pdebug, max_nodes: 16, max_walltime: "01:00:00"}
-  batch: {name: pbatch, max_nodes: 256, max_walltime: "24:00:00"}
+queue: {name: pbatch, max_nodes: 256, max_walltime: "24:00:00"}   # every job; pdebug is for interactive use
 job_options: ["--exclusive"]
 erf_run_options: "amrex.use_gpu_aware_mpi=1"
 arena_safety: 4                        # amrex.the_arena_init_size from the deck; the default reserves 96 GiB per APU

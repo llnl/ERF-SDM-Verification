@@ -8,7 +8,7 @@ from sdmVerify.schedulers import JobSpec, schedulerFor
 
 def job(tmp_path, after=None):
   """! @brief A one-node job in a temporary directory."""
-  return JobSpec("name", 1, 4, "00:30:00", "pdebug", tmp_path, tmp_path / "out", ["echo hi"], after)
+  return JobSpec("name", 1, 4, "00:30:00", "pbatch", tmp_path, tmp_path / "out", ["echo hi"], after)
 
 
 def test_slurm_script(site, tmp_path):

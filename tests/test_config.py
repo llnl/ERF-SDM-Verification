@@ -17,10 +17,12 @@ def test_every_profile_loads():
 
 
 def test_queue_choice():
-  """! @brief Small short jobs go to the debug queue, larger ones to the batch queue."""
+  """! @brief Every job goes to the batch queue, short ones included, within its limits."""
+  for name in machineNames():
+    machine = loadMachine(name)
+    assert machine.queueFor(1, "00:10:00").name == "pbatch"
+    assert machine.queueFor(1, "02:00:00").name == "pbatch"
   dane = loadMachine("dane")
-  assert dane.queueFor(1, "00:30:00").name == "pdebug"
-  assert dane.queueFor(1, "02:00:00").name == "pbatch"
   with pytest.raises(ConfigError):
     dane.queueFor(1, "30:00:00")
 

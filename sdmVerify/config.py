@@ -101,7 +101,7 @@ class Machine:
   @arg scheduler scheduler module name in sdmVerify/schedulers
   @arg ranks_per_node MPI ranks per node (one per GPU on GPU machines)
   @arg gpus_per_rank GPUs per rank (0 on CPU machines)
-  @arg queues debug and batch Queues
+  @arg queue batch Queue of every job
   @arg job_options scheduler options of every job
   @arg erf_run_options ERF options added to every run on this machine
   @arg build build settings: jobs, walltime, test_ranks
@@ -114,7 +114,7 @@ class Machine:
   scheduler: str
   ranks_per_node: int
   gpus_per_rank: int
-  queues: dict
+  queue: Queue
   job_options: list
   erf_run_options: str
   build: dict
@@ -136,19 +136,17 @@ class Machine:
     return self.directory / "launch.sh"
 
   def queueFor(self, nodes, walltime):
-    """! @brief Pick the debug queue when the job fits it, otherwise the batch queue.
+    """! @brief The batch queue, after checking that the job fits its limits.
+
+    No job goes to the debug queue, which LC keeps for interactive debugging.
     @param nodes node count of the job
     @param walltime walltime of the job ("HH:MM:SS")
     @return the Queue
     """
-    minutes = walltimeMinutes(walltime)
-    debug = self.queues["debug"]
-    if nodes <= debug.max_nodes and minutes <= walltimeMinutes(debug.max_walltime):
-      return debug
-    batch = self.queues["batch"]
-    if nodes > batch.max_nodes or minutes > walltimeMinutes(batch.max_walltime):
-      raise ConfigError(f"{self.name}: {nodes} nodes for {walltime} exceed the limits of queue {batch.name}")
-    return batch
+    queue = self.queue
+    if nodes > queue.max_nodes or walltimeMinutes(walltime) > walltimeMinutes(queue.max_walltime):
+      raise ConfigError(f"{self.name}: {nodes} nodes for {walltime} exceed the limits of queue {queue.name}")
+    return queue
 
 
 def machineNames():
@@ -166,20 +164,15 @@ def loadMachine(name):
   directory = REPO_ROOT / "machines" / name
   path = directory / "profile.yaml"
   data = loadYaml(path)
-  keys = ["scheduler", "ranks_per_node", "gpus_per_rank", "queues", "job_options", "erf_run_options", "build"]
+  keys = ["scheduler", "ranks_per_node", "gpus_per_rank", "queue", "job_options", "erf_run_options", "build"]
   requireKeys(data, keys, path)
   unknown = sorted(set(data) - set(keys) - {"arena_safety", "concurrent_runs"})
   if unknown:
     raise ConfigError(f"{path}: unknown key(s) {', '.join(unknown)}")
   if float(data.get("arena_safety", 0.0)) < 0:
     raise ConfigError(f"{path}: arena_safety must not be negative")
-  queues = {}
-  for kind in ("debug", "batch"):
-    if kind not in data["queues"]:
-      raise ConfigError(f"{path}: queues needs a {kind} entry")
-    entry = data["queues"][kind]
-    requireKeys(entry, ["name", "max_nodes", "max_walltime"], f"{path} (queues.{kind})")
-    queues[kind] = Queue(entry["name"], int(entry["max_nodes"]), str(entry["max_walltime"]))
+  entry = data["queue"]
+  requireKeys(entry, ["name", "max_nodes", "max_walltime"], f"{path} (queue)")
   requireKeys(data["build"], ["jobs", "walltime", "test_ranks"], f"{path} (build)")
   for script in ("env.sh", "launch.sh", "erf.cmake"):
     if not (directory / script).is_file():
@@ -190,7 +183,7 @@ def loadMachine(name):
     scheduler=data["scheduler"],
     ranks_per_node=int(data["ranks_per_node"]),
     gpus_per_rank=int(data["gpus_per_rank"]),
-    queues=queues,
+    queue=Queue(entry["name"], int(entry["max_nodes"]), str(entry["max_walltime"])),
     job_options=list(data["job_options"] or []),
     erf_run_options=data["erf_run_options"] or "",
     build=data["build"],
