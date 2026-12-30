@@ -118,7 +118,10 @@ def commandCycleRetry(args):
     if not lock.acquired:
       raise SystemExit(f"a tick holds the lock of {machine.name}; try again after it")
     state = MachineState(cyclesDir(site.results_dir) / cycle_id, machine.name)
-    reset = state.retry(args.step, redo=args.redo, keep_points=args.keep_points, alone=args.alone)
+    try:
+      reset = state.retry(args.step, redo=args.redo, keep_points=args.keep_points, alone=args.alone)
+    except (KeyError, ValueError) as error:
+      raise SystemExit(error.args[0]) from None
     state.save()
   print(f"{machine.name}: pending again: {', '.join(reset)}")
 

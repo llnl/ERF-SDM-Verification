@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from sdmVerify import cli
 from sdmVerify.config import loadCases
 from sdmVerify.cycleState import MachineState, Step, TickLock, worstStatus
 from sdmVerify.steps import buildGraph
@@ -138,3 +139,23 @@ def test_lock_release_renames_busy_directory(tmp_path, monkeypatch):
   with TickLock(tmp_path, "dane") as lock:
     assert lock.acquired
   assert not list((tmp_path / "locks").glob("tick.dane*"))
+
+
+def test_cli_retry_refusal_is_one_line(tmp_path, monkeypatch):
+  """! @brief cycle retry of a missing or running step exits with one line, not a traceback."""
+  monkeypatch.setenv("ERF_SDM_VERIF_PATH", str(tmp_path / "results"))
+  monkeypatch.setenv("ERF_SDM_VERIF_SCRATCH", str(tmp_path / "scratch"))
+  monkeypatch.setenv("ERF_SDM_VERIF_LCBANK", "testbank")
+  directory = tmp_path / "results" / "cycles" / "c1"
+  directory.mkdir(parents=True)
+  (directory / "manifest.yaml").write_text("cycle: c1\n")
+  state = MachineState(directory, "dane")
+  state.add(Step("build", "build")).setState("submitted", "grey", "running")
+  state.save()
+  before = state.path.read_text()
+  with pytest.raises(SystemExit, match=r"^dane: no step nosuch$"):
+    cli.main(["--machine", "dane", "cycle", "retry", "nosuch", "--cycle", "c1"])
+  with pytest.raises(SystemExit, match=r"^dane: step build is submitted, not failed or skipped$"):
+    cli.main(["--machine", "dane", "cycle", "retry", "build", "--cycle", "c1"])
+  assert state.path.read_text() == before
+  assert not list((tmp_path / "results" / "locks").glob("tick.dane*"))
