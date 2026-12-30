@@ -5,6 +5,7 @@
 import numpy as np
 import yaml
 
+from sdmVerify import plots
 from sdmVerify.caseFigures import coordinateLabel, curveColour, listedFigure, writeCaseFigures, writePlotfileFigures
 from sdmVerify.config import loadCases
 
@@ -134,3 +135,22 @@ def test_listed_figure_options(tmp_path):
   assert curveColour({"key": "r", "reference": True}, 0, False) == "#000000"
   assert curveColour({"key": "r", "reference": True, "colour": "black"}, 2, True) == "#000000"
   assert curveColour({"key": "r", "reference": True}, 1, True) == curveColour({"key": "d"}, 1, True)
+
+
+def test_crowded_figure_marks_data_curves(tmp_path, monkeypatch):
+  """! @brief Above four data curves each data curve carries its own marker; up to four carry none."""
+  case = next(c for c in loadCases(2) if c.name == "coalescenceHall")
+  time = np.linspace(0.0, 100.0, 50)
+  runs = [{"t": time, **{f"v{i}": time * (i + 1) + k for i in range(5)}} for k in range(2)]
+  drawn = []
+  original = plots.drawEnsemble
+  monkeypatch.setattr(plots, "drawEnsemble", lambda *a: drawn.append(a[6:]) or original(*a))
+  for count in (4, 5):
+    drawn.clear()
+    curves = [{"key": f"v{i}", "label": f"v{i}"} for i in range(count)]
+    curves.insert(2, {"key": "v0", "label": "reference", "reference": True})
+    listedFigure(case, {"name": f"crowded{count}", "x": "t", "ylabel": "v", "curves": curves}, "dane", runs, tmp_path)
+    if count == 4:
+      assert drawn == [(None, None)] * 4
+    else:
+      assert drawn == [("o", (0, 5)), ("^", (1, 5)), ("v", (2, 5)), ("D", (3, 5)), ("X", (4, 5))]

@@ -44,6 +44,15 @@ SPARE_COLOURS = ["#CC79A7", "#56B4E9", "#D55E00"]
 ## Colours of the curves of one entry of the figures list (Okabe-Ito).
 CURVE_COLOURS = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9"]
 
+## Markers of the data curves of an entry with more than MAX_PLAIN_CURVES of them (dashes mark references).
+CURVE_MARKERS = ["o", "^", "v", "D", "X", "P"]
+
+## Most data curves of one entry drawn with colour alone.
+MAX_PLAIN_CURVES = 4
+
+## Markers along each marked data curve.
+MARKERS_PER_CURVE = 10
+
 ## Axis labels of coordinate keys: a key matches a prefix when it equals it or continues with "_".
 COORDINATE_LABELS = {
   "radius_um": "radius (\u03bcm)",
@@ -219,7 +228,7 @@ def listedFigure(case, entry, machine, runs, out_dir):
   Curve keys: key, label (none for no legend entry), and optionally x (its own coordinate key),
   reference (drawn from the first member, dashed), file (a .npz file of the case directory that holds
   a reference curve instead of the members), style ("points" for a reference drawn as open squares)
-  and colour (see curveColour).
+  and colour (see curveColour). With more than MAX_PLAIN_CURVES data curves, each carries its own marker.
   @param case Case
   @param entry dictionary of the entry
   @param machine machine the members come from
@@ -229,7 +238,9 @@ def listedFigure(case, entry, machine, runs, out_dir):
   """
   vertical = bool(entry.get("vertical", False))
   figure, axes = plots.newAxes()
-  paired = sum(not c.get("reference", False) for c in entry["curves"]) > 1
+  data_curves = sum(not c.get("reference", False) for c in entry["curves"])
+  paired = data_curves > 1
+  marked = data_curves > MAX_PLAIN_CURVES
   data_index = -1
   for curve in entry["curves"]:
     coordinate = np.atleast_1d(runs[0][curve.get("x", entry["x"])])
@@ -250,7 +261,12 @@ def listedFigure(case, entry, machine, runs, out_dir):
         axes.plot(*xy, color=colour, linestyle="--", linewidth=1.2, label=label, zorder=3)
     else:
       values = np.array([np.atleast_1d(r[curve["key"]]) for r in runs])
-      plots.drawEnsemble(axes, coordinate, values, colour, label, vertical)
+      marker, markevery = None, None
+      if marked:
+        step = max(1, len(coordinate) // MARKERS_PER_CURVE)
+        marker = CURVE_MARKERS[data_index % len(CURVE_MARKERS)]
+        markevery = (data_index * step // data_curves, step)
+      plots.drawEnsemble(axes, coordinate, values, colour, label, vertical, marker, markevery)
   coordinate_scale, value_scale = (axes.set_yscale, axes.set_xscale) if vertical else (axes.set_xscale, axes.set_yscale)
   if entry.get("log_x", False):
     coordinate_scale("log")

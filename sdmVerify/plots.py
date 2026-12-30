@@ -174,7 +174,7 @@ def plotHistory(values, labels, quantity, path):
   save(figure, path)
 
 
-def drawEnsemble(axes, coordinate, values, colour, label, vertical):
+def drawEnsemble(axes, coordinate, values, colour, label, vertical, marker=None, markevery=None):
   """! @brief The mean of the members as a line and two standard deviations as a band.
   @param axes matplotlib axes
   @param coordinate coordinate of the points
@@ -182,15 +182,18 @@ def drawEnsemble(axes, coordinate, values, colour, label, vertical):
   @param colour colour of the line and the band
   @param label legend label
   @param vertical True to draw the coordinate on the vertical axis
+  @param marker matplotlib marker on the line, or None
+  @param markevery points that carry the marker (matplotlib markevery), or None for all
   """
   mean = values.mean(axis=0)
   sd = values.std(axis=0, ddof=1) if len(values) > 1 else np.zeros_like(mean)
+  line = {"color": colour, "linewidth": 1.6, "label": label, "marker": marker, "markevery": markevery, "markersize": 5}
   if vertical:
     axes.fill_betweenx(coordinate, mean - 2 * sd, mean + 2 * sd, color=colour, alpha=0.25, linewidth=0)
-    axes.plot(mean, coordinate, color=colour, linewidth=1.6, label=label)
+    axes.plot(mean, coordinate, **line)
   else:
     axes.fill_between(coordinate, mean - 2 * sd, mean + 2 * sd, color=colour, alpha=0.25, linewidth=0)
-    axes.plot(coordinate, mean, color=colour, linewidth=1.6, label=label)
+    axes.plot(coordinate, mean, **line)
 
 
 def drawReference(axes, coordinate, reference, half_width, vertical):
