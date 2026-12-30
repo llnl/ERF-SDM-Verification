@@ -51,6 +51,28 @@ run, and test members use seeds that no baseline member uses. Every member run a
 `erf.fix_random_seed=0`, since a fixed seed (as in the ERF regression decks) takes precedence
 over `erf.random_seed`.
 
+The host seed `seed + r + 1` drives the super-droplet coalescence pair shuffles. The device
+seed, which drives the initial super-droplet sampling and the coalescence acceptance draws, is
+`1234567 seed + 12345` on every rank. On GPUs, where these draws run on the device, the boxes
+of one run therefore start with identical super-droplets. A check with the Golovin case (four
+boxes of 8 x 8 x 8 cells on four GPUs, one seed) gave the following.
+
+| Machine | Identical masses, step 0 | Identical masses, step 10 | Cell-water correlation, step 0 | Cell-water correlation, step 10 |
+|---|---|---|---|---|
+| Dane (4 CPU ranks) | 0 % | 0 % | 0.01-0.03 | 0.02-0.03 |
+| Matrix (4 GPUs) | 100 % | 5-19 % | 1.000 | 0.999 |
+| Tuolumne (4 GPUs) | 100 % | 5-15 % | 1.000 | 0.999 |
+
+Identical masses are the fraction of super-droplets of a box whose sorted masses equal those
+of the first box; the correlation is that of the water per cell with the first box.
+
+In the Golovin case, which has no flow, the boxes drift apart only through coalescence. A
+multi-GPU run of a 0D or 1D case is thus a set of correlated copies of one box, and the member
+spread of domain means on Matrix and Tuolumne is larger than on Dane, by up to the square root
+of the box count. In 2D and 3D cases the flow differs between boxes, and the effect is weaker. Members stay independent, and
+each machine is compared only with its own baseline, so the tests are consistent; spreads of
+different machines are not comparable.
+
 Each run job runs its members one after the other (`scripts/runMember.sh`), reduces each to an
 `.npz` file of metrics and deletes its run directory (`scripts/reduceMember.sh`). A case with `segments` larger than 1 runs each member
 as a chain of jobs that restart from the newest checkpoint.
