@@ -11,13 +11,13 @@ sweep:
   bulk: "erf.moisture_model=Kessler"
 resources:
   dane:
-    {nodes: 1, ranks: 64, walltime: "04:00:00", reduce_walltime: "01:00:00",
+    {nodes: 1, ranks: 64, walltime: "08:00:00", reduce_walltime: "01:00:00",
      erf_options: "amr.max_grid_size_x=2 amr.max_grid_size_y=2"}
   matrix:
-    {nodes: 1, walltime: "01:00:00", reduce_walltime: "01:00:00",
+    {nodes: 1, walltime: "03:00:00", reduce_walltime: "01:00:00",
      erf_options: "amr.max_grid_size_x=8 amr.max_grid_size_y=8"}
   tuolumne:
-    {nodes: 1, walltime: "01:00:00", reduce_walltime: "01:00:00",
+    {nodes: 1, walltime: "03:00:00", reduce_walltime: "01:00:00",
      erf_options: "amr.max_grid_size_x=8 amr.max_grid_size_y=8"}
 metrics:
   - {name: lwp_sdm, kind: series, test: ensemble, coordinate: t_sdm,

@@ -117,3 +117,47 @@ def test_initial_particles_of_every_distribution(tmp_path):
   assert initialParticlesPerCell(deck) == 128
   deck.write_text("max_step = 10\n")
   assert initialParticlesPerCell(deck) == 0
+
+
+def smokeLog(steps, evolve_seconds):
+  """! @brief Screen output of a clean smoke run with a profiler table."""
+  table = (
+    "Name                 NCalls  Incl. Min  Incl. Avg  Incl. Max   Max %\n"
+    f"ERF::Evolve()             1  {evolve_seconds:.4f}  {evolve_seconds:.4f}  {evolve_seconds:.4f}  90.00%\n"
+  )
+  return f"Coarse STEP {steps} ends. TIME = 1.0 DT = 0.5\n{table}{FINALIZED}"
+
+
+def test_smoke_projects_the_run_time(tmp_path):
+  """! @brief A smoke run fails when its cost per step, times the run's steps and the growth factor, exceeds
+  walltime x segments of a point, and passes with the projections in its message otherwise."""
+  from types import SimpleNamespace
+
+  from sdmVerify.cycleState import Step
+  from sdmVerify.steps import smoke
+
+  case = writeCase(
+    tmp_path,
+    3,
+    "cloudCase",
+    smoke_steps=5,
+    split_sweep=True,
+    sweep={"sdm": "", "bulk": "erf.moisture_model=Kessler"},
+  )
+  (case.directory / "inputs").write_text("max_step = 100000\nstop_time = 5000.0\nerf.fixed_dt = 0.5\n")
+  results = tmp_path / "results"
+  results.mkdir()
+  ticker = SimpleNamespace(
+    cases={case.name: case}, machine=SimpleNamespace(name="dane"), paths=SimpleNamespace(caseResults=lambda c: results)
+  )
+  (results / "smoke.sdm.log").write_text(smokeLog(5, 1.0))
+  (results / "smoke.bulk.log").write_text(smokeLog(5, 0.05))
+  step = Step("smoke/cloudCase", "smoke", case.name)
+  smoke.finish(ticker, step, [])
+  assert step.status == "red"
+  assert "sdm 1.1 h of 1.0 h" in step.message and "bulk" not in step.message
+  case.resources["dane"]["point_segments"] = {"sdm": 2}
+  smoke.finish(ticker, step, [])
+  assert step.status == "green"
+  assert "sdm 1.1 h of 2.0 h" in step.message and "bulk 0.1 h of 1.0 h" in step.message
+  assert smoke.runSteps(case.directory / "inputs", ["max_step=50"]) == 50

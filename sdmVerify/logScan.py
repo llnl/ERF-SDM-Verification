@@ -32,6 +32,10 @@ PROFILER_ROW = re.compile(
   r"(?P<max>[\d.eE+-]+)\s+(?P<percent>[\d.]+)\s*%\s*$"
 )
 
+## Line that ERF prints at the end of each coarse step.
+STEP_END_PATTERN = re.compile(r"Coarse STEP (\d+) ends")
+## Profiler region of the whole time loop.
+EVOLVE_REGION = "ERF::Evolve()"
 ## AMReX arena report of the largest memory in use, in megabytes.
 MEMORY_PATTERN = re.compile(r"\[The\s+(\w+)\s+Arena\] space \(MB\) used spread across MPI: \[([^\]]*)\]")
 
@@ -45,6 +49,8 @@ class LogSummary:
   @arg erf_version ERF git hash printed at start-up, or ""
   @arg region_times maximum over ranks of the exclusive time of each profiler region, seconds
   @arg memory_mb largest arena use over ranks, per arena, megabytes
+  @arg last_step last coarse step that ended, 0 when none did
+  @arg evolve_seconds maximum over ranks of the inclusive time of the time loop (EVOLVE_REGION), seconds
   """
 
   path: Path
@@ -53,6 +59,8 @@ class LogSummary:
   erf_version: str = ""
   region_times: dict = field(default_factory=dict)
   memory_mb: dict = field(default_factory=dict)
+  last_step: int = 0
+  evolve_seconds: float = 0.0
 
   @property
   def clean(self):
@@ -72,7 +80,7 @@ def scanLog(path, max_failures=20):
   if not summary.path.is_file():
     summary.failures.append("log file missing")
     return summary
-  in_exclusive_table = False
+  in_exclusive_table = in_inclusive_table = False
   with summary.path.open(errors="replace") as handle:
     for number, line in enumerate(handle, start=1):
       if COMPLETION_PATTERN.search(line):
@@ -82,15 +90,21 @@ def scanLog(path, max_failures=20):
       match = GIT_HASH_PATTERN.search(line)
       if match:
         summary.erf_version = match.group(1)
+      match = STEP_END_PATTERN.search(line)
+      if match:
+        summary.last_step = int(match.group(1))
       if "Excl. Min" in line:
-        in_exclusive_table = True
+        in_exclusive_table, in_inclusive_table = True, False
         continue
       if "Incl. Min" in line:
-        in_exclusive_table = False
-      if in_exclusive_table:
+        in_exclusive_table, in_inclusive_table = False, True
+        continue
+      if in_exclusive_table or in_inclusive_table:
         row = PROFILER_ROW.match(line.strip())
-        if row:
+        if row and in_exclusive_table:
           summary.region_times[row.group("name")] = float(row.group("max"))
+        elif row and row.group("name") == EVOLVE_REGION and not summary.evolve_seconds:
+          summary.evolve_seconds = float(row.group("max"))
       match = MEMORY_PATTERN.search(line)
       if match:
         values = [float(v) for v in match.group(2).replace(",", " ").split()[:3] if v]

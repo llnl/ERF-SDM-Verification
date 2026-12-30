@@ -12,12 +12,13 @@ sweep:
 resources:
   dane:
     {nodes: 8, ranks: 512, walltime: "24:00:00", reduce_walltime: "01:00:00",
+     point_segments: {sdm: 3}, checkpoint_interval: 2000,
      erf_options: "amr.max_grid_size_x=8 amr.max_grid_size_y=4"}
   matrix:
-    {nodes: 4, walltime: "03:00:00", reduce_walltime: "01:00:00",
+    {nodes: 4, walltime: "12:00:00", reduce_walltime: "01:00:00",
      erf_options: "amr.max_grid_size_x=32 amr.max_grid_size_y=32"}
   tuolumne:
-    {nodes: 4, walltime: "03:00:00", reduce_walltime: "01:00:00",
+    {nodes: 4, walltime: "12:00:00", reduce_walltime: "01:00:00",
      erf_options: "amr.max_grid_size_x=32 amr.max_grid_size_y=32"}
 metrics:
   - {name: lwp_sdm, kind: series, test: ensemble, coordinate: t_sdm,

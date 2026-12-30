@@ -19,7 +19,12 @@ A step starts when every step it depends on is done. Layer-2 runs wait for `laye
 only when a regression test crashes; a failed unit test makes it red but done); layer-3
 runs wait for their smoke run and for every layer-2 run, but those of cases with
 `blocks_layer3: false` (runs that take days, such as the ice shaft). The smoke run runs every
-sweep point of the case for `smoke_steps` steps. A step whose dependency failed is
+sweep point of the case for `smoke_steps` steps. It also projects the time of each point's full
+run: its time per step (the inclusive profiler time of `ERF::Evolve()` over the steps it ran),
+times the steps of the full run (`max_step`, or `stop_time` over `erf.fixed_dt` when fewer) and
+the growth factor `smoke_growth` (default 2, for the cost of clouds and rain that the first steps
+lack). A projection above the point's walltime times its segments fails the smoke step, so that
+no run job ends at its walltime; the message gives both numbers. A step whose dependency failed is
 skipped and shown grey. After a fix (a module, a machine file), `sdmverify cycle retry <step>`
 makes a failed or skipped step pending again on the machine, with the steps it skipped, and the
 next tick submits it. With `--keep-points`, a run step of a case with `split_sweep` keeps the points

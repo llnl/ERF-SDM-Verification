@@ -4,7 +4,6 @@ erf.prob_name                  = "SDM_Congestus3D"
 stop_time                      = 8500.0
 max_step                       = 50000
 amrex.fpe_trap_invalid         = 1
-amrex.async_out                = 1
 fabarray.mfiter_tile_size      = 1024 1024 1024
 
 geometry.prob_extent           = 6400. 6400. 10000.
