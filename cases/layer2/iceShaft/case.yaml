@@ -13,7 +13,11 @@ sweep:
   SDA01: "stop_time=54000.0"
   SDA10: "stop_time=69000.0 super_droplets_moisture.ice_aggregation_efficiency=1.0"
 resources:
-  dane: {nodes: 1, ranks: 32, walltime: "24:00:00", reduce_walltime: "02:00:00", erf_options: "amr.max_grid_size_x=4 amr.max_grid_size_y=4 amr.max_grid_size_z=8"}
+  dane:
+    {nodes: 1, ranks: 32, walltime: "24:00:00", reduce_walltime: "02:00:00", checkpoint_interval: 3000,
+     points_per_job: 3,
+     point_segments: {S: 2, SD: 2, SDA01: 3, SDA10: 3},
+     erf_options: "amr.max_grid_size_x=4 amr.max_grid_size_y=4 amr.max_grid_size_z=8"}
   matrix:
     {nodes: 1, ranks: 1, walltime: "24:00:00", reduce_walltime: "02:00:00", checkpoint_interval: 3000,
      points_per_job: 4,

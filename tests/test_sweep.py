@@ -287,6 +287,7 @@ def test_points_per_job_packs_members(site, tmp_path, monkeypatch):
   assert cold01.count("runMember.sh") == 2 and cold01.count("|| true; } &") == 2 and cold01.rstrip().endswith("wait")
   assert "m000.warm.log" in warm01 and "m001.warm.log" in warm01 and warm2.count("runMember.sh") == 1
   assert "&" not in cold2.split("runMember.sh", 1)[1]
+  assert "export ERF_SDM_VERIF_CONCURRENT_RUNS=2\n" in cold01 and "CONCURRENT_RUNS" not in cold2
   first = int(jobId(reduces[0])[0])
   assert [sorted(int(i) for i in jobId(r)) for r in reduces] == [
     [first, first + 2],
@@ -303,7 +304,7 @@ def test_points_per_job_needs_split_sweep_and_room(tmp_path):
   with pytest.raises(ConfigError, match="points_per_job needs split_sweep"):
     sweepCase(tmp_path / "a", resources={"dane": dane})
   with pytest.raises(ConfigError, match="cannot share a job"):
-    sweepCase(tmp_path / "b", split_sweep=True, resources={"dane": dane})
+    sweepCase(tmp_path / "b", split_sweep=True, resources={"tuolumne": dane})
   matrix = {"nodes": 1, "ranks": 2, "walltime": "00:10:00", "points_per_job": 4}
   with pytest.raises(ConfigError, match="4 runs of 2 ranks exceed 1 node"):
     sweepCase(tmp_path / "c", split_sweep=True, resources={"matrix": matrix})

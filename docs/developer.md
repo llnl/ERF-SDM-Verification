@@ -39,7 +39,8 @@
    restarts from the newest checkpoint that the job before finished writing. `points_per_job`
    under the machine runs one point of that many members side by side in one job, so that a run on
    one GPU does not hold a four-GPU node alone; the machine's profile must allow it
-   (`concurrent_runs`), and the runs must fit in the job's nodes together. A case with
+   (`concurrent_runs`), and the runs must fit in the job's nodes together; the job sets
+   `ERF_SDM_VERIF_CONCURRENT_RUNS` to the number of its runs for `launch.sh`. A case with
    a sweep has one segment. `peak_super_droplets` gives the largest super-droplet count of a run
    (for a case whose injection outgrows its initial super-droplets); with the machine's
    `arena_safety` it sizes the AMReX arena of every run. A metric with

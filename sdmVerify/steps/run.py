@@ -312,7 +312,8 @@ def start(ticker, step):
         for segment in range(segments):
           lines = [line for m in chunk for line in memberLines(ticker, case, m, segment, points=[point], reduce=False)]
           if len(chunk) > 1:
-            lines = [f"{{ {line}; }} &" for line in lines] + ["wait"]
+            concurrent = f"export ERF_SDM_VERIF_CONCURRENT_RUNS={len(chunk)}"
+            lines = [concurrent] + [f"{{ {line}; }} &" for line in lines] + ["wait"]
           label = f"{tags}.{point}" + (f".s{segment}" if segments > 1 else "")
           spec = job(ticker, case, lines, label, point=point)
           spec.wait_on = [len(jobs) - 1] if segment > 0 else None

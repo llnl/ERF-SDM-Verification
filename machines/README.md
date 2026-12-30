@@ -30,7 +30,9 @@ Files of a machine directory:
   (`"flux run"`); `MPIEXEC_PREFLAGS` is one space-separated string, not a CMake list.
 - `launch.sh <nodes> <ranks> <log file> <command> [arguments...]`: runs a command in parallel
   and writes its output to the log file. On Slurm a step gets the memory of the cores it holds:
-  Dane gives its one run per job the memory of the node (`--mem=0`); a Matrix GPU rank holds the
-  28 cores of its GPU and their memory, so that four runs can share a node (`points_per_job`).
+  Dane gives its one run per job the memory of the node (`--mem=0`), and each of the runs that share
+  a job only its cores and 2 GB per rank; a Matrix GPU rank holds the 28 cores of its GPU and their
+  memory, so that four runs can share a node. A `points_per_job` job sets
+  `ERF_SDM_VERIF_CONCURRENT_RUNS` to the number of its runs before it starts them.
 - `checkBuild.sh <ERF executable>` (optional): checks the linked libraries after the build; a
   failure fails the build step.
