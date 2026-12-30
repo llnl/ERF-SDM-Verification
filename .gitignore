@@ -4,6 +4,3 @@ __pycache__/
 .ruff_cache/
 config/site.yaml
 docs/_build/
-docs/results/*
-!docs/results/README.md
-!docs/results/summary.md

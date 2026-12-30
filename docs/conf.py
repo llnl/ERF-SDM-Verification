@@ -31,6 +31,9 @@ html_theme = "sphinx_rtd_theme"
 ## Static files: style sheet, status script.
 html_static_path = ["_static"]
 
+## status.json of the latest report, copied to the root of the site for the status script.
+html_extra_path = ["results/status.json"]
+
 ## Style sheets added to every page.
 html_css_files = ["custom.css"]
 

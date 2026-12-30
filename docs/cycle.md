@@ -107,3 +107,11 @@ as a chain of jobs that restart from the newest checkpoint.
 | `{scratch}/sources/ERF-{sha}/` | ERF clone of the commit |
 | `{scratch}/builds/{machine}/{sha}/` | ERF build |
 | `{scratch}/runs/{cycle}/` | run directories, deleted after reduction |
+
+## Results pages
+
+`./sdmverify report --cycle {cycle} --out {dir}` writes the results pages of a cycle, finished or
+still running, on any machine that sees `{results_dir}`: `summary.md`, one page per case,
+`figures/` and `status.json`. They hold metrics, colours, step messages (with paths cut to their
+last component) and figures, and no screen output. To publish them, replace the generated files in
+`docs/results/` of a clone with the new ones and push; Read the Docs rebuilds the front page.
