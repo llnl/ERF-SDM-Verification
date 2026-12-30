@@ -1,1 +1,99 @@
-The figures of this case come from the first cycle that reduces its members.
+Members of cycle `20261228-5a8145e3-2`.
+
+```{figure} figures/congestus3D_lwp_sdm.svg
+:width: 480px
+:alt: cloud water path, super-droplets (g m-2), ensemble test: mean of the members of each machine (line), two standard deviations (band)
+
+cloud water path, super-droplets (g m-2), ensemble test: mean of the members of each machine (line), two standard deviations (band).
+```
+
+```{figure} figures/congestus3D_rwp_sdm.svg
+:width: 480px
+:alt: rain water path, super-droplets (g m-2), ensemble test: mean of the members of each machine (line), two standard deviations (band)
+
+rain water path, super-droplets (g m-2), ensemble test: mean of the members of each machine (line), two standard deviations (band).
+```
+
+```{figure} figures/congestus3D_cloud_top_sdm.svg
+:width: 480px
+:alt: cloud top, super-droplets (m), ensemble test: mean of the members of each machine (line), two standard deviations (band)
+
+cloud top, super-droplets (m), ensemble test: mean of the members of each machine (line), two standard deviations (band).
+```
+
+```{figure} figures/congestus3D_precip_sdm.svg
+:width: 480px
+:alt: surface precipitation at 8500 s, super-droplets (mm), ensemble test: mean of the members of each machine (line), two standard deviations (band)
+
+surface precipitation at 8500 s, super-droplets (mm), ensemble test: mean of the members of each machine (line), two standard deviations (band).
+```
+
+```{figure} figures/congestus3D_qc_sdm.svg
+:width: 480px
+:alt: cloud water over 6000-8500 s, super-droplets (g kg-1), ensemble test: mean of the members of each machine (line), two standard deviations (band)
+
+cloud water over 6000-8500 s, super-droplets (g kg-1), ensemble test: mean of the members of each machine (line), two standard deviations (band).
+```
+
+```{figure} figures/congestus3D_qr_sdm.svg
+:width: 480px
+:alt: rain water over 6000-8500 s, super-droplets (g kg-1), ensemble test: mean of the members of each machine (line), two standard deviations (band)
+
+rain water over 6000-8500 s, super-droplets (g kg-1), ensemble test: mean of the members of each machine (line), two standard deviations (band).
+```
+
+```{figure} figures/congestus3D_lwp_bulk.svg
+:width: 480px
+:alt: cloud water path, Kessler (g m-2), ensemble test: mean of the members of each machine (line), two standard deviations (band)
+
+cloud water path, Kessler (g m-2), ensemble test: mean of the members of each machine (line), two standard deviations (band).
+```
+
+```{figure} figures/congestus3D_cloud_top_bulk.svg
+:width: 480px
+:alt: cloud top, Kessler (m), ensemble test: mean of the members of each machine (line), two standard deviations (band)
+
+cloud top, Kessler (m), ensemble test: mean of the members of each machine (line), two standard deviations (band).
+```
+
+```{figure} figures/congestus3D_precip_bulk.svg
+:width: 480px
+:alt: surface precipitation at 8500 s, Kessler (mm), ensemble test: mean of the members of each machine (line), two standard deviations (band)
+
+surface precipitation at 8500 s, Kessler (mm), ensemble test: mean of the members of each machine (line), two standard deviations (band).
+```
+
+```{figure} figures/congestus3D_water_paths.svg
+:width: 480px
+:alt: Cloud and rain water paths against time
+
+Cloud and rain water paths against time. tuolumne, 3 members: mean (line) and two standard deviations (band).
+```
+
+```{figure} figures/congestus3D_cloud_top.svg
+:width: 480px
+:alt: Cloud top against time
+
+Cloud top against time. tuolumne, 3 members: mean (line) and two standard deviations (band).
+```
+
+```{figure} figures/congestus3D_precipitation.svg
+:width: 480px
+:alt: Domain-mean surface precipitation against time
+
+Domain-mean surface precipitation against time. tuolumne, 3 members: mean (line) and two standard deviations (band).
+```
+
+```{figure} figures/congestus3D_cloud_water.svg
+:width: 480px
+:alt: Cloud water, mean over 6000-8500 s
+
+Cloud water, mean over 6000-8500 s. tuolumne, 3 members: mean (line) and two standard deviations (band).
+```
+
+```{figure} figures/congestus3D_rain_water.svg
+:width: 480px
+:alt: Rain water, mean over 6000-8500 s
+
+Rain water, mean over 6000-8500 s. tuolumne, 3 members: mean (line) and two standard deviations (band).
+```
