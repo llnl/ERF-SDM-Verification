@@ -34,7 +34,10 @@ from .report import writeReport
 from .schedulers import FINAL_STATES, schedulerFor
 from .steps.build import goldDirectory
 from .steps.common import Paths
-from .tick import Ticker, addCases, newCycle
+from .tick import Ticker, addCases, cycleId, newCycle
+
+## Help text of the --cycle options.
+CYCLE_HELP = "cycle id (default: the active cycle)"
 
 
 def commandInfo(args):
@@ -60,33 +63,34 @@ def commandCycleNew(args):
   """
   site = loadSite()
   machines = args.machines.split(",") if args.machines else machineNames()
-  cycle_id = newCycle(site, args.erf_ref, machines, args.mode)
+  names = [n.strip() for n in args.cases.split(",") if n.strip()] if args.cases is not None else None
+  if names == []:
+    raise SystemExit("--cases names no case")
+  cycle_id = newCycle(site, args.erf_ref, machines, args.mode, names)
   print(cycle_id)
 
 
 def commandTick(args):
-  """! @brief Advance the active cycle on this machine.
+  """! @brief Advance a cycle (default: the active one) on this machine.
   @param args parsed arguments
   """
-  Ticker(currentMachine(args.machine), loadSite(), submit=not args.no_submit).run()
+  Ticker(currentMachine(args.machine), loadSite(), submit=not args.no_submit).run(args.cycle)
 
 
 def commandCycleAdd(args):
-  """! @brief Add cases to the active cycle.
+  """! @brief Add cases to a cycle (default: the active one).
   @param args parsed arguments
   """
-  added = addCases(loadSite(), args.cases)
+  added = addCases(loadSite(), args.cases, args.cycle)
   print(f"added {', '.join(added)}" if added else "every case is already in the cycle")
 
 
 def commandCycleCancel(args):
-  """! @brief Cancel the jobs of a submitted step of the active cycle on this machine and mark it failed.
+  """! @brief Cancel the jobs of a submitted step on this machine and mark it failed.
   @param args parsed arguments
   """
   site, machine = loadSite(), currentMachine(args.machine)
-  cycle_id = currentCycle(site.results_dir)
-  if not cycle_id:
-    raise SystemExit("no active cycle")
+  cycle_id = cycleId(site, args.cycle)
   with TickLock(site.results_dir, machine.name) as lock:
     if not lock.acquired:
       raise SystemExit(f"a tick holds the lock of {machine.name}; try again after it")
@@ -105,13 +109,11 @@ def commandCycleCancel(args):
 
 
 def commandCycleRetry(args):
-  """! @brief Make a failed or skipped step of the active cycle pending again on this machine.
+  """! @brief Make a failed or skipped step pending again on this machine.
   @param args parsed arguments
   """
   site, machine = loadSite(), currentMachine(args.machine)
-  cycle_id = currentCycle(site.results_dir)
-  if not cycle_id:
-    raise SystemExit("no active cycle")
+  cycle_id = cycleId(site, args.cycle)
   with TickLock(site.results_dir, machine.name) as lock:
     if not lock.acquired:
       raise SystemExit(f"a tick holds the lock of {machine.name}; try again after it")
@@ -122,13 +124,11 @@ def commandCycleRetry(args):
 
 
 def commandGoldSave(args):
-  """! @brief Copy the plotfiles of the clean layer-1 tests of the active cycle on this machine into a new gold set.
+  """! @brief Copy the plotfiles of the clean layer-1 tests of a cycle on this machine into a new gold set.
   @param args parsed arguments
   """
   site, machine = loadSite(), currentMachine(args.machine)
-  cycle_id = currentCycle(site.results_dir)
-  if not cycle_id:
-    raise SystemExit("no active cycle")
+  cycle_id = cycleId(site, args.cycle)
   gold = goldDirectory(machine, site)
   if gold is None:
     raise SystemExit("ERF_SDM_VERIF_GOLD_FILES is not set: no gold set to take the test list from")
@@ -244,15 +244,19 @@ def parser():
   new.add_argument("--erf-ref", default="development", help="ERF branch, tag or SHA")
   new.add_argument("--machines", help="comma-separated machines (default: every profile)")
   new.add_argument("--mode", choices=("test", "baseline"), default="test")
+  new.add_argument("--cases", help="comma-separated case names (default: every case)")
   new.set_defaults(func=commandCycleNew)
-  add = cycle.add_parser("add", help="add cases to the active cycle (the next tick of each machine adds their steps)")
+  add = cycle.add_parser("add", help="add cases to a cycle (the next tick of each machine adds their steps)")
   add.add_argument("cases", nargs="+", help="case names")
+  add.add_argument("--cycle", help=CYCLE_HELP)
   add.set_defaults(func=commandCycleAdd)
   cancel = cycle.add_parser("cancel", help="cancel the jobs of a submitted step on this machine and mark it failed")
   cancel.add_argument("step", help="step id, for example run/iceShaft")
+  cancel.add_argument("--cycle", help=CYCLE_HELP)
   cancel.set_defaults(func=commandCycleCancel)
   retry = cycle.add_parser("retry", help="make a failed or skipped step pending again on this machine")
   retry.add_argument("step", help="step id, for example build")
+  retry.add_argument("--cycle", help=CYCLE_HELP)
   retry_mode = retry.add_mutually_exclusive_group()
   retry_mode.add_argument("--redo", action="store_true", help="also redo a done step and every step after it")
   retry_mode.add_argument(
@@ -262,8 +266,9 @@ def parser():
     "--alone", action="store_true", help="redo a done step alone; the steps after it keep their state"
   )
   retry.set_defaults(func=commandCycleRetry)
-  tick = sub.add_parser("tick", help="advance the active cycle on this machine")
+  tick = sub.add_parser("tick", help="advance a cycle on this machine")
   tick.add_argument("--no-submit", action="store_true", help="write job scripts without submitting")
+  tick.add_argument("--cycle", help=CYCLE_HELP)
   tick.set_defaults(func=commandTick)
   status = sub.add_parser("status", help="steps of a cycle")
   status.add_argument("--cycle", help="cycle id (default: the active cycle)")
@@ -300,7 +305,8 @@ def parser():
   gold = sub.add_parser("gold", help="gold files of the ERF regression tests").add_subparsers(
     dest="action", required=True
   )
-  gold_save = gold.add_parser("save", help="copy the clean layer-1 plotfiles of the active cycle into a new gold set")
+  gold_save = gold.add_parser("save", help="copy the clean layer-1 plotfiles of a cycle into a new gold set")
+  gold_save.add_argument("--cycle", help=CYCLE_HELP)
   gold_save.add_argument("--out", help="root of the new gold set (default: $ERF_SDM_VERIF_PATH/goldFiles/{ERF sha})")
   gold_save.set_defaults(func=commandGoldSave)
   return top

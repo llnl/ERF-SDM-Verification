@@ -2,8 +2,10 @@
 @brief A tick with a fake scheduler: steps advance and every job script calls the scripts/ commands.
 """
 
+import dataclasses
 import itertools
 
+import pytest
 import yaml
 
 from sdmVerify import tick as tickModule
@@ -90,6 +92,35 @@ def test_new_cycle_ids_are_numbered(site, monkeypatch):
   assert second == f"{first}-2"
 
 
+def test_new_cycle_with_named_cases(site, case, monkeypatch):
+  """! @brief cycle new --cases writes only the named cases into the manifest; an unknown name stops it."""
+  other = dataclasses.replace(case, name="otherCase")
+  monkeypatch.setattr(tickModule, "loadCases", lambda: [case, other])
+  monkeypatch.setattr(tickModule.erfSource, "resolveCommit", lambda *a: "b" * 40)
+  written = {}
+  monkeypatch.setattr(tickModule.erfSource, "writeManifest", lambda *a: written.update(cases=[c.name for c in a[4]]))
+  tickModule.newCycle(site, "development", ["dane"], "baseline", ["otherCase"])
+  assert written["cases"] == ["otherCase"]
+  with pytest.raises(SystemExit):
+    tickModule.newCycle(site, "development", ["dane"], "baseline", ["noSuchCase"])
+
+
+def test_tick_an_earlier_cycle(site, case, monkeypatch):
+  """! @brief A tick given a cycle id advances that cycle while another cycle is active."""
+  monkeypatch.setattr(tickModule, "loadCases", lambda: [case])
+  monkeypatch.setattr(sourceStep.erfSource, "cloneCommit", lambda *a: site.scratch)
+  monkeypatch.setattr(sourceStep.erfSource, "recordSubmodules", lambda *a: None)
+  makeCycle(site, [case])
+  setCurrentCycle(site.results_dir, "later")
+  ticker = tickModule.Ticker(loadMachine("dane"), site, log=lambda line: None)
+  monkeypatch.setattr(ticker.scheduler, "submit", lambda path: "1")
+  monkeypatch.setattr(ticker.scheduler, "queryStates", lambda job_ids: dict.fromkeys(job_ids, "queued"))
+  state = ticker.run("c1")
+  assert ticker.cycle_id == "c1" and state.steps["source"].state == "done"
+  with pytest.raises(SystemExit):
+    ticker.run()
+
+
 def test_build_reused(site, case, monkeypatch):
   """! @brief A build with a matching build key is reused without a job; another key builds again."""
   from sdmVerify.steps import build as buildStep
@@ -112,3 +143,56 @@ def test_build_reused(site, case, monkeypatch):
   (build_dir / "build.key").write_text(key + "\n")
   (site.results_dir / "cycles" / "c1" / "state.dane.json").unlink()
   assert ticker.run().steps["build"].state == "done"
+
+
+def test_build_waits_for_another_cycle(site, case, monkeypatch):
+  """! @brief A cycle waits while another cycle's build job of the same commit is queued; then it reuses it."""
+  from sdmVerify.steps import build as buildStep
+  from sdmVerify.steps.common import Paths
+
+  monkeypatch.setattr(tickModule, "loadCases", lambda: [case])
+  monkeypatch.setattr(sourceStep.erfSource, "cloneCommit", lambda *a: site.scratch)
+  monkeypatch.setattr(sourceStep.erfSource, "recordSubmodules", lambda *a: None)
+  ticker = tickModule.Ticker(loadMachine("dane"), site, log=lambda line: None)
+  monkeypatch.setattr(ticker.scheduler, "submit", lambda path: "1")
+  makeCycle(site, [case])
+  build_dir = Paths(site, "dane", "c1", "a" * 40).build
+  build_dir.mkdir(parents=True, exist_ok=True)
+  (build_dir / "build.cycle").write_text("c0\n")
+  step = ticker.run().steps["build"]
+  assert step.state == "pending" and "c0" in step.message and not step.jobs
+
+  key = buildStep.buildKey(ticker.machine, buildStep.goldDirectory(ticker.machine, site) or "")
+  (build_dir / "erf_exec.path").write_text("/bin/true\n")
+  (build_dir / "build.key").write_text(key + "\n")
+  (build_dir / "build.cycle").unlink()
+  assert ticker.run().steps["build"].state == "done"
+
+
+def test_build_job_names_its_cycle(site, case, monkeypatch):
+  """! @brief A submitted build writes build.cycle; its finish removes it."""
+  from sdmVerify.steps.common import Paths
+
+  monkeypatch.setattr(tickModule, "loadCases", lambda: [case])
+  monkeypatch.setattr(sourceStep.erfSource, "cloneCommit", lambda *a: site.scratch)
+  monkeypatch.setattr(sourceStep.erfSource, "recordSubmodules", lambda *a: None)
+  ticker = tickModule.Ticker(loadMachine("dane"), site, log=lambda line: None)
+  monkeypatch.setattr(ticker.scheduler, "submit", lambda path: "1")
+  monkeypatch.setattr(ticker.scheduler, "queryStates", lambda job_ids: dict.fromkeys(job_ids, "completed"))
+  makeCycle(site, [case])
+  build_dir = Paths(site, "dane", "c1", "a" * 40).build
+  assert ticker.run().steps["build"].state == "submitted"
+  assert (build_dir / "build.cycle").read_text().strip() == "c1"
+  assert ticker.run().steps["build"].state == "failed"
+  assert not (build_dir / "build.cycle").exists()
+
+
+def test_baseline_cycle_leaves_out_layer1(site, case, monkeypatch):
+  """! @brief A baseline cycle holds no layer-1 case."""
+  cases = [*loadCases(1), case]
+  monkeypatch.setattr(tickModule, "loadCases", lambda: cases)
+  monkeypatch.setattr(tickModule.erfSource, "resolveCommit", lambda *a: "b" * 40)
+  written = {}
+  monkeypatch.setattr(tickModule.erfSource, "writeManifest", lambda *a: written.update(cases=[c.name for c in a[4]]))
+  tickModule.newCycle(site, "development", ["dane"], "baseline")
+  assert written["cases"] == [case.name]

@@ -2,7 +2,16 @@
 
 A cycle tests one ERF commit on every machine. `sdmverify cycle new` resolves the ref (by
 default the `development` branch) to a commit, writes the manifest and makes the cycle the
-active one. Each tick then advances the cycle on its machine.
+active one. Each tick then advances the cycle on its machine. `--cases a,b` limits a cycle to the
+named cases (for example the baselines of the cases whose test runs have passed).
+
+Several cycles may run at once: `tick`, `cycle add`, `cycle cancel`, `cycle retry` and `gold save`
+act on the active cycle, or on the cycle given by `--cycle {id}`. Cycles of one commit share the
+build and keep their runs and results apart; a cycle whose build step comes while another cycle's
+build job of that commit is queued or running waits for it. A baseline cycle leaves out layer 1,
+whose CTest runs in the shared build directory. A change of the gold-file directory changes the
+build key, so the next build step rebuilds in place: change it, and run `cycle retry --redo build`,
+only when no job of another cycle on that commit is queued or running.
 
 ## Steps
 

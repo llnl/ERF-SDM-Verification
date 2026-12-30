@@ -2,7 +2,8 @@
 @brief Step build: configure and build ERF with its tests, in one job.
 
 The build directory is keyed by the ERF commit. A build is reused by later cycles when its
-build.key matches: a hash of the machine's CMake files and the gold-file directory.
+build.key matches: a hash of the machine's CMake files and the gold-file directory. build.cycle
+names the cycle whose build job is queued or running; another cycle on the same commit waits for it.
 """
 
 import hashlib
@@ -51,6 +52,10 @@ def start(ticker, step):
   if exe.is_file() and exe.read_text().strip() and key_file.is_file() and key_file.read_text().strip() == key:
     step.setState("done", "green", "reused the build of an earlier cycle")
     return
+  owner = paths.build / "build.cycle"
+  if owner.is_file() and owner.read_text().strip() != ticker.cycle_id:
+    step.setState("pending", "grey", f"waiting for the build of cycle {owner.read_text().strip()} ({owner})")
+    return
   job = JobSpec(
     name=f"sdmv-build-{ticker.cycle_id}",
     nodes=1,
@@ -72,6 +77,8 @@ def start(ticker, step):
       )
     ],
   )
+  paths.build.mkdir(parents=True, exist_ok=True)
+  owner.write_text(ticker.cycle_id + "\n")
   ticker.submitJobs(step, [job])
 
 
@@ -81,7 +88,9 @@ def finish(ticker, step, failed_jobs):
   @param step Step
   @param failed_jobs ids of jobs that did not complete
   """
-  exe = ticker.paths.build / "erf_exec.path"
+  exe, owner = ticker.paths.build / "erf_exec.path", ticker.paths.build / "build.cycle"
+  if owner.is_file() and owner.read_text().strip() == ticker.cycle_id:
+    owner.unlink()
   if exe.is_file() and exe.read_text().strip():
     step.setState("done", "green", "built")
   else:

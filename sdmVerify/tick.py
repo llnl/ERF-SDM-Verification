@@ -25,17 +25,27 @@ from .steps.common import Paths
 UNKNOWN_GRACE_SECONDS = 3600
 
 
-def newCycle(site, ref, machines, mode="test"):
+def newCycle(site, ref, machines, mode="test", names=None):
   """! @brief Start a cycle on the commit a ref points to, and make it the active cycle.
 
   The cycle id is {date}-{sha8}[-baseline], with -2, -3, ... for further cycles of the same day,
-  commit and mode.
+  commit and mode. A baseline cycle leaves out layer 1, whose tests have gold files and no
+  baselines, and which runs CTest in the build directory that cycles of one commit share.
   @param site Site
   @param ref branch, tag or SHA of ERF
   @param machines machine names
   @param mode test or baseline
+  @param names names of the cases of the cycle (default: every case)
   @return cycle id
   """
+  cases = loadCases()
+  if names:
+    unknown = sorted(set(names) - {c.name for c in cases})
+    if unknown:
+      raise SystemExit(f"no case {', '.join(unknown)}")
+    cases = [c for c in cases if c.name in names]
+  if mode == "baseline":
+    cases = [c for c in cases if c.layer != 1]
   sha = erfSource.resolveCommit(site.erf_repository, ref)
   base = f"{time.strftime('%Y%m%d')}-{sha[:8]}" + ("-baseline" if mode == "baseline" else "")
   cycle_id, count = base, 1
@@ -44,20 +54,33 @@ def newCycle(site, ref, machines, mode="test"):
     cycle_id = f"{base}-{count}"
   cycle_dir = cyclesDir(site.results_dir) / cycle_id
   cycle_dir.mkdir(parents=True)
-  erfSource.writeManifest(cycle_dir, site, sha, ref, loadCases(), machines, mode)
+  erfSource.writeManifest(cycle_dir, site, sha, ref, cases, machines, mode)
   setCurrentCycle(site.results_dir, cycle_id)
   return cycle_id
 
 
-def addCases(site, names):
-  """! @brief Add cases to the active cycle; the next tick of each machine adds their steps.
+def cycleId(site, cycle_id=None):
+  """! @brief A cycle given by its id, or the active cycle.
   @param site Site
-  @param names case names
-  @return names of the cases added (those already in the cycle are left out)
+  @param cycle_id cycle id, or None for the active cycle
+  @return cycle id
   """
-  cycle_id = currentCycle(site.results_dir)
+  cycle_id = cycle_id or currentCycle(site.results_dir)
   if cycle_id is None:
     raise SystemExit("no active cycle")
+  if not (cyclesDir(site.results_dir) / cycle_id / "manifest.yaml").is_file():
+    raise SystemExit(f"no cycle {cycle_id}")
+  return cycle_id
+
+
+def addCases(site, names, cycle_id=None):
+  """! @brief Add cases to a cycle; the next tick of each machine adds their steps.
+  @param site Site
+  @param names case names
+  @param cycle_id cycle id, or None for the active cycle
+  @return names of the cases added (those already in the cycle are left out)
+  """
+  cycle_id = cycleId(site, cycle_id)
   cases = {c.name: c for c in loadCases()}
   unknown = sorted(set(names) - set(cases))
   if unknown:
@@ -110,18 +133,19 @@ class Ticker:
     buildGraph(self.state, list(self.cases.values()), self.machine.name)
     return True
 
-  def run(self):
-    """! @brief Advance the active cycle on this machine.
-    @return the MachineState, or None when there is nothing to do
+  def run(self, cycle_id=None):
+    """! @brief Advance a cycle on this machine.
+    @param cycle_id cycle id, or None for the active cycle
+    @return the MachineState, or None when there is no active cycle or it does not run here
     """
     with TickLock(self.site.results_dir, self.machine.name) as lock:
       if not lock.acquired:
         self.log("another tick holds the lock")
         return None
-      cycle_id = currentCycle(self.site.results_dir)
-      if cycle_id is None:
+      if cycle_id is None and currentCycle(self.site.results_dir) is None:
         self.log("no active cycle")
         return None
+      cycle_id = cycleId(self.site, cycle_id)
       if not self.load(cycle_id):
         self.log(f"cycle {cycle_id} does not run on {self.machine.name}")
         return None
