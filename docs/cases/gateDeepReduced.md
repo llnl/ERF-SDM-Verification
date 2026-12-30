@@ -14,10 +14,8 @@ ensemble, with a Morrison bulk control.
   and 0.001133 (moisture), surface potential temperature 298.7 K and saturation mixing ratio 0.021833.
 - Large-scale heating and moistening of ERF's GATE problem, subsidence, geostrophic wind and Coriolis
   force ($f$ = 0.376e-4 s$^{-1}$).
-- The deck keeps `erf.custom_forcing_uses_primitive_vars = false` of the full-domain deep GATE runs
-  it reduces. ERF then adds the GATE rates, which are rates per unit mass, to the conserved variables
-  directly, so the applied rates are the per-mass rates divided by the density: about 0.9 times them
-  at the surface, 2.4 times at 10 km and 4 times at 14 km.
+- The GATE heating and moistening rates are rates per unit mass, so the deck sets
+  `erf.custom_forcing_uses_primitive_vars = true`, as ERF's own GATE decks do.
 - Velocity and temperature are damped in the top 2000 m.
 - Control: the `Morrison` moisture model in the same set-up.
 - Set-up: ERF's `GATE` problem with the GATE sounding.

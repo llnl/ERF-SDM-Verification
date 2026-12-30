@@ -66,7 +66,7 @@ erf.add_custom_rhotheta_forcing = true
 erf.add_custom_moisture_forcing = true
 erf.add_custom_geostrophic_profile = true
 erf.add_custom_w_subsidence    = true
-erf.custom_forcing_uses_primitive_vars = false
+erf.custom_forcing_uses_primitive_vars = true
 
 prob.pert_ref_height           = 1600.0
 prob.T_0_Pert_Mag              = 0.1
