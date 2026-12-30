@@ -34,7 +34,7 @@ from .report import writeReport
 from .schedulers import FINAL_STATES, schedulerFor
 from .steps.build import goldDirectory
 from .steps.common import Paths
-from .tick import Ticker, newCycle
+from .tick import Ticker, addCases, newCycle
 
 
 def commandInfo(args):
@@ -69,6 +69,14 @@ def commandTick(args):
   @param args parsed arguments
   """
   Ticker(currentMachine(args.machine), loadSite(), submit=not args.no_submit).run()
+
+
+def commandCycleAdd(args):
+  """! @brief Add cases to the active cycle.
+  @param args parsed arguments
+  """
+  added = addCases(loadSite(), args.cases)
+  print(f"added {', '.join(added)}" if added else "every case is already in the cycle")
 
 
 def commandCycleCancel(args):
@@ -237,6 +245,9 @@ def parser():
   new.add_argument("--machines", help="comma-separated machines (default: every profile)")
   new.add_argument("--mode", choices=("test", "baseline"), default="test")
   new.set_defaults(func=commandCycleNew)
+  add = cycle.add_parser("add", help="add cases to the active cycle (the next tick of each machine adds their steps)")
+  add.add_argument("cases", nargs="+", help="case names")
+  add.set_defaults(func=commandCycleAdd)
   cancel = cycle.add_parser("cancel", help="cancel the jobs of a submitted step on this machine and mark it failed")
   cancel.add_argument("step", help="step id, for example run/iceShaft")
   cancel.set_defaults(func=commandCycleCancel)

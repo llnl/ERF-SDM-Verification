@@ -6,6 +6,7 @@ inputs: inputs
 members: {baseline: 8, test: 3, rerun: 4}
 peak_super_droplets: 8.0e6          # SDA10 near its end; SD has 5.0e6 at 39000 s
 split_sweep: true
+blocks_layer3: false               # runs of days: layer 3 does not wait for them
 sweep:
   S: "stop_time=180000.0 super_droplets_moisture.include_phase_change=false
     super_droplets_moisture.include_coalescence=false"

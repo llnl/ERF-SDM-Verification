@@ -16,7 +16,7 @@ import yaml
 
 from . import erfSource
 from .config import loadCases
-from .cycleState import GREY, MachineState, TickLock, currentCycle, cyclesDir, setCurrentCycle
+from .cycleState import GREY, MachineState, TickLock, currentCycle, cyclesDir, setCurrentCycle, writeAtomic
 from .schedulers import FINAL_STATES, schedulerFor
 from .steps import buildGraph, stepModule
 from .steps.common import Paths
@@ -47,6 +47,33 @@ def newCycle(site, ref, machines, mode="test"):
   erfSource.writeManifest(cycle_dir, site, sha, ref, loadCases(), machines, mode)
   setCurrentCycle(site.results_dir, cycle_id)
   return cycle_id
+
+
+def addCases(site, names):
+  """! @brief Add cases to the active cycle; the next tick of each machine adds their steps.
+  @param site Site
+  @param names case names
+  @return names of the cases added (those already in the cycle are left out)
+  """
+  cycle_id = currentCycle(site.results_dir)
+  if cycle_id is None:
+    raise SystemExit("no active cycle")
+  cases = {c.name: c for c in loadCases()}
+  unknown = sorted(set(names) - set(cases))
+  if unknown:
+    raise SystemExit(f"no case {', '.join(unknown)}")
+  path = cyclesDir(site.results_dir) / cycle_id / "manifest.yaml"
+  manifest = yaml.safe_load(path.read_text())
+  added = [n for n in names if n not in manifest["cases"]]
+  for name in added:
+    case = cases[name]
+    manifest["cases"][name] = {
+      "layer": case.layer,
+      "hash": erfSource.fileHash(case.directory / "case.yaml"),
+      "added": True,
+    }
+  writeAtomic(path, yaml.safe_dump(manifest, sort_keys=False))
+  return added
 
 
 class Ticker:

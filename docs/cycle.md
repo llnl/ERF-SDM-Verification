@@ -17,7 +17,9 @@ active one. Each tick then advances the cycle on its machine.
 
 A step starts when every step it depends on is done. Layer-2 runs wait for `layer1` (which fails
 only when a regression test crashes; a failed unit test makes it red but done); layer-3
-runs wait for their smoke run and for every layer-2 run. A step whose dependency failed is
+runs wait for their smoke run and for every layer-2 run, but those of cases with
+`blocks_layer3: false` (runs that take days, such as the ice shaft). The smoke run runs every
+sweep point of the case for `smoke_steps` steps. A step whose dependency failed is
 skipped and shown grey. After a fix (a module, a machine file), `sdmverify cycle retry <step>`
 makes a failed or skipped step pending again on the machine, with the steps it skipped, and the
 next tick submits it. With `--keep-points`, a run step of a case with `split_sweep` keeps the points
@@ -28,7 +30,8 @@ after a change of the CTest launcher in the machine file). With `--alone`, a don
 the steps after it keep their state, for a change that only adds to what the step writes (for
 example layer 1 after a new curve in `ctest_environment`). `sdmverify cycle cancel <step>` cancels
 the jobs of a submitted step and marks it failed, for a step whose jobs run an outdated deck; a
-`retry` then submits it again.
+`retry` then submits it again. `sdmverify cycle add <case>...` adds new cases to the active cycle,
+whose steps the next tick of each machine adds.
 
 The gold files of layer 1 come from `ERF_SDM_VERIF_GOLD_FILES`. After a cycle whose layer-1 tests
 all ran cleanly, and whose layer-2 cases pass, `sdmverify gold save` copies the plotfile of each

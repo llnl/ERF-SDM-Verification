@@ -17,9 +17,12 @@ def start(ticker, step):
 
 
 def finish(ticker, step, failed_jobs):
-  """! @brief The smoke run passes when its log is complete and clean.
+  """! @brief The smoke run passes when its log (every sweep point's log) is complete and clean.
   @param ticker Ticker
   @param step Step
   @param failed_jobs ids of jobs that did not complete
   """
-  judgeMembers(step, ticker.paths.caseResults(step.case), ["smoke"], need_metrics=False)
+  results = ticker.paths.caseResults(step.case)
+  points = ticker.cases[step.case].extra.get("sweep") or {}
+  required = (lambda tag: [results / f"{tag}.{p}.log" for p in points]) if points else None
+  judgeMembers(step, results, ["smoke"], need_metrics=False, required=required)

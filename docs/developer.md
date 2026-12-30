@@ -14,7 +14,8 @@
    erf_options: ""                      # ERF options added to every run
    members: {baseline: 50, test: 5, rerun: 10}
    segments: 1                          # chained jobs per member
-   smoke_steps: 0                       # steps of the smoke run (layer 3)
+   smoke_steps: 0                       # steps of the smoke run of each sweep point (layer 3)
+   blocks_layer3: true                  # false: a layer-2 run that layer 3 does not wait for
    resources:                           # machines without an entry skip the case
      dane: {nodes: 1, ranks: 32, walltime: "00:30:00", erf_options: "amr.max_grid_size=4"}
    metrics:

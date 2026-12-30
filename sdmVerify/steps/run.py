@@ -141,7 +141,7 @@ def memberLines(ticker, case, member, segment=0, smoke=False, points=None, reduc
   @param case Case
   @param member [index, seed]
   @param segment segment number
-  @param smoke True for the smoke run (case.smoke_steps steps, no reduction)
+  @param smoke True for the smoke run (case.smoke_steps steps of every sweep point, no reduction)
   @param points names of the sweep points to run, all when None
   @param reduce False to leave out the reduction (a sweep point of a split member)
   @return list of shell lines
@@ -169,12 +169,12 @@ def memberLines(ticker, case, member, segment=0, smoke=False, points=None, reduc
   ]
   if smoke:
     options.append(f"max_step={case.smoke_steps}")
-  sweep = {} if smoke else case.extra.get("sweep") or {}
+  sweep = case.extra.get("sweep") or {}
   chosen = sweep if points is None else {p: sweep[p] for p in points}
   runs = []
   for point, point_options in chosen.items():
     point_options = str(point_options).split()
-    if pointSegments(ticker, case, point) > 1:
+    if not smoke and pointSegments(ticker, case, point) > 1:
       point_log = results / f"{tag}.{point}.s{segment}.log"
       point_options.append(f"erf.check_int={int(resources.get('checkpoint_interval', 1000))}")
     else:
@@ -198,6 +198,9 @@ def memberLines(ticker, case, member, segment=0, smoke=False, points=None, reduc
       *point_options,
     )
     lines.append(run.replace("EXE", paths.executable, 1) + " || true")
+  if smoke and sweep:
+    parts = " ".join(shlex.quote(str(path)) for _, path, _ in runs)
+    return [*lines, f"cat {parts} > {shlex.quote(str(log))} || true"]
   if smoke or not reduce or segment < case.segments - 1:
     return lines
   return lines + reduceLines(ticker, case, index)
