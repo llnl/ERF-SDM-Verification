@@ -4,7 +4,7 @@ processes: [condensation, evaporation, coalescence, sedimentation]
 stochastic: true
 inputs: inputs
 members: {baseline: 25, test: 3, rerun: 6}
-smoke_steps: 20
+smoke_steps: 200
 split_sweep: true
 sweep:
   sdm: ""
