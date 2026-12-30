@@ -18,6 +18,15 @@ of its members. The figures show the ensembles of the machines, not a test again
 | [Riming](cases/riming.md) | 2 | [`rimingShaft`](cases/rimingShaft.md) | riming, sedimentation | continuous-collection equation with ERF's kernel and rime density, sweep of 3 water contents |
 | [Aggregation](cases/aggregation.md) | 2 | [`iceAggregationBox`](cases/iceAggregationBox.md) | aggregation, fall speed | baseline ensemble; conserved ice mass |
 | [Several ice processes](cases/iceProcesses.md) | 2 | [`iceShaft`](cases/iceShaft.md) | deposition, sublimation, aggregation, sedimentation | baseline ensemble (Brdar and Seifert 2018 column, Fig. 7) |
+| [Stratocumulus](cases/stratocumulus.md) | 3 | [`dycomsRF01`](cases/dycomsRF01.md) | condensation, evaporation, coalescence, sedimentation, radiative cooling | baseline ensemble; bulk-microphysics control (Kessler) |
+| [Shallow cumulus](cases/shallowCumulus.md) | 3 | [`rico3D`](cases/rico3D.md) | condensation, evaporation, coalescence, sedimentation | baseline ensemble; bulk-microphysics control (Kessler) |
+| [Cumulus congestus](cases/congestus.md) | 3 | [`congestus3D`](cases/congestus3D.md) | condensation, evaporation, coalescence, sedimentation | baseline ensemble; bulk-microphysics control (Kessler) |
+| [Cumulus congestus](cases/congestus.md) | 3 | [`congestusCold2D`](cases/congestusCold2D.md) | condensation, evaporation, coalescence, sedimentation, freezing, deposition, sublimation, riming, aggregation, melting | baseline ensemble; bulk-microphysics control (Morrison) |
+| [Cumulus congestus](cases/congestus.md) | 3 | [`congestusCold3D`](cases/congestusCold3D.md) | condensation, evaporation, coalescence, sedimentation, freezing, deposition, sublimation, riming, aggregation, melting | baseline ensemble; bulk-microphysics control (Morrison) |
+| [Deep convection](cases/deepConvection.md) | 3 | [`gateDeepReduced`](cases/gateDeepReduced.md) | condensation, evaporation, coalescence, sedimentation, freezing, deposition, sublimation, riming, aggregation, melting | baseline ensemble; bulk-microphysics control (Morrison) |
+
+The layer-3 cases without a `dane` entry in `resources` (`rico3D`, `congestusCold3D` and
+`gateDeepReduced`) run on Matrix and Tuolumne only.
 
 GPU builds of ERF leave out the collision tests of the test suite, so on GPUs coalescence,
 aggregation and riming are verified by the layer-2 cases only.
@@ -34,4 +43,8 @@ Deposition and sublimation <cases/depositionSublimation>
 Riming <cases/riming>
 Aggregation <cases/aggregation>
 Several ice processes <cases/iceProcesses>
+Stratocumulus <cases/stratocumulus>
+Shallow cumulus <cases/shallowCumulus>
+Cumulus congestus <cases/congestus>
+Deep convection <cases/deepConvection>
 ```
