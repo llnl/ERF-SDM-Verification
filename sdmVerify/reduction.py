@@ -306,11 +306,12 @@ def sweepRuns(run_dir, log_path):
   """! @brief Run directories and screen output of the points of a member of a case with a sweep.
 
   Each point of the sweep runs in run_dir/{point} and writes {tag}.{point}.log next to the
-  member's joined screen output {tag}.log (log_path).
+  member's joined screen output {tag}.log (log_path). An AMReX plotfile or checkpoint (a directory
+  with a Header file), left by an earlier attempt that ran the member in run_dir itself, is no point.
   @param run_dir run directory of the member
   @param log_path joined screen output of the member, {tag}.log
   @return dictionary from point name to (run directory, screen output)
   """
   run_dir, log_path = Path(run_dir), Path(log_path)
-  points = sorted(p.name for p in run_dir.iterdir() if p.is_dir())
+  points = sorted(p.name for p in run_dir.iterdir() if p.is_dir() and not (p / "Header").is_file())
   return {p: (run_dir / p, log_path.with_name(f"{log_path.stem}.{p}.log")) for p in points}

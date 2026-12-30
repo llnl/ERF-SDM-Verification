@@ -260,12 +260,14 @@ def test_judge_needs_every_point(tmp_path):
 
 
 def test_sweep_runs(tmp_path):
-  """! @brief Each point's run directory comes with its own screen output."""
-  member = tmp_path / "m000"
-  (member / "cold").mkdir(parents=True)
-  (member / "warm").mkdir()
-  points = sweepRuns(member, tmp_path / "results" / "m000.log")
-  assert points["warm"] == (member / "warm", tmp_path / "results" / "m000.warm.log")
+  """! @brief Each point's run directory comes with its own screen output; a plotfile left in the member is no point."""
+  member, results = tmp_path / "m000", tmp_path / "results"
+  for name in ("cold", "warm", "plt00000"):
+    (member / name).mkdir(parents=True)
+  (member / "plt00000" / "Header").write_text("HyperCLaw-V1.1\n")
+  points = sweepRuns(member, results / "m000.log")
+  assert sorted(points) == ["cold", "warm"]
+  assert points["warm"] == (member / "warm", results / "m000.warm.log")
 
 
 def sharing(monkeypatch):
