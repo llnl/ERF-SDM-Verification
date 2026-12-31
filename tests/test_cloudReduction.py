@@ -1,10 +1,19 @@
 """! @file test_cloudReduction.py
-@brief Data-log profiles after a restart, water paths, cloud-top heights.
+@brief Data-log profiles after a restart, water paths, cloud-top heights, missing plotfile fields.
 """
 
 import numpy as np
+import pytest
 
-from sdmVerify.cloudReduction import MEAN_COLUMNS, layerThickness, readProfileLog, topHeight, waterPath, windowMean
+from sdmVerify.cloudReduction import (
+  MEAN_COLUMNS,
+  cloudStatistics,
+  layerThickness,
+  readProfileLog,
+  topHeight,
+  waterPath,
+  windowMean,
+)
 
 HEIGHTS = np.array([25.0, 75.0, 125.0])
 
@@ -59,3 +68,11 @@ def test_restart_copies_and_cut_blocks(tmp_path):
 def test_layer_thickness_of_a_stretched_grid():
   """! @brief Thicknesses follow from the cell centres, from the ground up."""
   assert np.allclose(layerThickness([25.0, 75.0, 150.0]), [50.0, 50.0, 100.0])
+
+
+def test_missing_plotfile_field(tmp_path):
+  """! @brief A plotfile without a requested field stops the reduction instead of counting the field as zero."""
+  (tmp_path / "plt00000").mkdir()
+  (tmp_path / "plt00000" / "Header").write_text("HyperCLaw-V1.1\n3\nqc\nz_velocity\nqrain\n3\n")
+  with pytest.raises(KeyError, match="rain_accum"):
+    cloudStatistics(tmp_path)

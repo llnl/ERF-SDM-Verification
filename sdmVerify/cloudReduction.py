@@ -103,27 +103,28 @@ def cloudStatistics(run_dir, precipitation=("rain_accum",), condensate=("qc",)):
   A cell is cloudy when its condensate exceeds CLOUD_THRESHOLD. The accumulated precipitation
   fields hold their values in the lowest level.
   @param run_dir run directory
-  @param precipitation accumulated precipitation fields (mm) summed into the surface precipitation;
-         a field that the run does not write counts as zero
+  @param precipitation accumulated precipitation fields (mm) summed into the surface precipitation
   @param condensate mixing ratios summed into the condensate of a cell (qc; qc qi qsnow qgraup for
-         clouds with ice); a field that the run does not write counts as zero
+         clouds with ice)
   @return dictionary of arrays over the plotfiles: t (s), cloud_cover (fraction of columns),
           cloud_top (m, 0 without cloud), w_max (m s-1), precipitation (domain mean, mm)
+  @throws KeyError when a plotfile lacks one of the fields
   """
   out = {key: [] for key in ("t", "cloud_cover", "cloud_top", "w_max", "precipitation")}
   for path in plotfiles(run_dir):
-    names = available(path)
-    present = [f for f in condensate if f in names]
-    fields = [*present, "z_velocity", *[p for p in precipitation if p in names]]
+    fields = [*condensate, "z_velocity", *precipitation]
+    missing = sorted(set(fields) - available(path))
+    if missing:
+      raise KeyError(f"{path} has no field {', '.join(missing)}")
     data, coords, time = readPlotfile(path, fields)
-    cloudy = sum(data[f] for f in present) > CLOUD_THRESHOLD
+    cloudy = sum(data[f] for f in condensate) > CLOUD_THRESHOLD
     columns = cloudy.any(axis=2)
     levels = cloudy.any(axis=(0, 1))
     out["t"].append(time)
     out["cloud_cover"].append(columns.mean())
     out["cloud_top"].append(coords["z"][levels].max() if levels.any() else 0.0)
     out["w_max"].append(data["z_velocity"].max())
-    out["precipitation"].append(sum(data[p][:, :, 0].mean() for p in precipitation if p in names))
+    out["precipitation"].append(sum(data[p][:, :, 0].mean() for p in precipitation))
   return {key: np.asarray(values, dtype=float) for key, values in out.items()}
 
 
