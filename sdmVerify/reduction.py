@@ -11,7 +11,6 @@ output (SDM time per step, peak memory), checks the result against case.yaml, an
 """
 
 import importlib.util
-import re
 from pathlib import Path
 
 import numpy as np
@@ -49,28 +48,24 @@ def loadReducer(case_dir):
   return loadCaseModule(case_dir, "reduce").reduce
 
 
-def stepCount(log_path):
-  """! @brief Number of coarse time steps in the screen output.
-  @param log_path log file
-  @return count of "Coarse STEP" lines
-  """
-  pattern = re.compile(r"Coarse STEP\s+\d+\s+ends")
-  with Path(log_path).open(errors="replace") as handle:
-    return sum(1 for line in handle if pattern.search(line))
-
-
 def workflowEntries(log_path, prefixes=SDM_REGION_PREFIXES):
   """! @brief SDM time per step and peak memory from the screen output.
+
+  The time per step comes from the launches whose profiler table has SDM regions: a segment that its
+  time limit stopped prints no table, and a bulk sweep point has no SDM regions.
   @param log_path log file
   @param prefixes profiler-region prefixes counted as SDM time
   @return dictionary of 0-d arrays
   """
   summary = scanLog(log_path)
   entries = {}
-  steps = stepCount(log_path)
-  sdm_time = sum(t for name, t in summary.region_times.items() if name.startswith(tuple(prefixes)))
-  if steps > 0 and sdm_time > 0:
-    entries["_sdm_seconds_per_step"] = np.array(sdm_time / steps)
+  timed = [
+    (launch.steps, sum(t for name, t in launch.region_times.items() if name.startswith(tuple(prefixes))))
+    for launch in summary.launches
+  ]
+  timed = [(steps, seconds) for steps, seconds in timed if steps > 0 and seconds > 0]
+  if timed:
+    entries["_sdm_seconds_per_step"] = np.array(sum(s for _, s in timed) / sum(n for n, _ in timed))
   if summary.memory_mb:
     entries["_peak_memory_mb"] = np.array(max(summary.memory_mb.values()))
   return entries

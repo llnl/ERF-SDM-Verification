@@ -2,8 +2,9 @@
 @brief Reading ERF screen output: completion, NaN and abort markers, profiler times, memory.
 
 The patterns match the AMReX and ERF output of the commits tested so far. A run is complete
-when AMReX reports that it finalized. TinyProfiler tables give the time of each region; the
-SDM regions named in a case are compared with the recent history of that case.
+when AMReX reports that it finalized. TinyProfiler tables give the time of each region, per launch of
+the program: a log of several segments or sweep points holds one table for each launch that finalized.
+The tables of profiled code regions (BEGIN REGION ... END REGION) that follow the main table are skipped.
 """
 
 import re
@@ -12,6 +13,8 @@ from pathlib import Path
 
 ## Line that AMReX prints when it finalizes; its presence marks a complete run.
 COMPLETION_PATTERN = re.compile(r"AMReX \(.*\) finalized")
+## Line that AMReX prints when it starts; it opens each launch of a joined log.
+START_PATTERN = re.compile(r"AMReX \(.*\) initialized")
 
 ## Markers of a NaN, a floating-point exception or an abort.
 FAILURE_PATTERNS = (
@@ -41,13 +44,24 @@ MEMORY_PATTERN = re.compile(r"\[The\s+(\w+)\s+Arena\] space \(MB\) used spread a
 
 
 @dataclass
+class ProfiledLaunch:
+  """! @brief One launch of the program that printed a TinyProfiler table.
+  @arg steps coarse steps that ended in the launch
+  @arg region_times maximum over ranks of the exclusive time of each profiler region, seconds
+  """
+
+  steps: int = 0
+  region_times: dict = field(default_factory=dict)
+
+
+@dataclass
 class LogSummary:
   """! @brief What the screen output of one run shows.
   @arg path log file
   @arg complete whether AMReX finalized
   @arg failures failure markers found, with their line numbers
   @arg erf_version ERF git hash printed at start-up, or ""
-  @arg region_times maximum over ranks of the exclusive time of each profiler region, seconds
+  @arg launches launches that printed a profiler table, in log order (ProfiledLaunch)
   @arg memory_mb largest arena use over ranks, per arena, megabytes
   @arg last_step last coarse step that ended, 0 when none did
   @arg evolve_seconds maximum over ranks of the inclusive time of the time loop (EVOLVE_REGION), seconds
@@ -57,7 +71,7 @@ class LogSummary:
   complete: bool = False
   failures: list = field(default_factory=list)
   erf_version: str = ""
-  region_times: dict = field(default_factory=dict)
+  launches: list = field(default_factory=list)
   memory_mb: dict = field(default_factory=dict)
   last_step: int = 0
   evolve_seconds: float = 0.0
@@ -80,11 +94,14 @@ def scanLog(path, max_failures=20):
   if not summary.path.is_file():
     summary.failures.append("log file missing")
     return summary
-  in_exclusive_table = in_inclusive_table = False
+  in_exclusive_table = in_inclusive_table = in_region = False
+  steps = 0
   with summary.path.open(errors="replace") as handle:
     for number, line in enumerate(handle, start=1):
       if COMPLETION_PATTERN.search(line):
         summary.complete = True
+      if START_PATTERN.search(line):
+        steps, in_region = 0, False
       if len(summary.failures) < max_failures and any(p.search(line) for p in FAILURE_PATTERNS):
         summary.failures.append(f"{number}: {line.strip()[:200]}")
       match = GIT_HASH_PATTERN.search(line)
@@ -93,7 +110,16 @@ def scanLog(path, max_failures=20):
       match = STEP_END_PATTERN.search(line)
       if match:
         summary.last_step = int(match.group(1))
+        steps += 1
+      if line.startswith(("BEGIN REGION", "END REGION")):
+        in_region = line.startswith("BEGIN")
+        in_exclusive_table = in_inclusive_table = False
+        continue
+      if in_region:
+        continue
       if "Excl. Min" in line:
+        summary.launches.append(ProfiledLaunch(steps))
+        steps = 0
         in_exclusive_table, in_inclusive_table = True, False
         continue
       if "Incl. Min" in line:
@@ -102,7 +128,7 @@ def scanLog(path, max_failures=20):
       if in_exclusive_table or in_inclusive_table:
         row = PROFILER_ROW.match(line.strip())
         if row and in_exclusive_table:
-          summary.region_times[row.group("name")] = float(row.group("max"))
+          summary.launches[-1].region_times[row.group("name")] = float(row.group("max"))
         elif row and row.group("name") == EVOLVE_REGION and not summary.evolve_seconds:
           summary.evolve_seconds = float(row.group("max"))
       match = MEMORY_PATTERN.search(line)

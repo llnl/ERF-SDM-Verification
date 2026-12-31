@@ -4,13 +4,19 @@
 
 from sdmVerify.logScan import scanLog
 
-## Screen output of a short clean run with a TinyProfiler table.
+## Screen output of a short clean run with a TinyProfiler table and the table of a profiled code region.
 CLEAN_LOG = """ERF git hash: 26.11-192-g5a8145e3f82c
 Coarse STEP 1 ends.
 Name                                   NCalls  Excl. Min  Excl. Avg  Excl. Max   Max %
 SuperDropletsMoist::phaseChange()          10      1.000      1.500      2.000  40.00%
 ERF::advance                               10      0.500      0.700      0.900  20.00%
 Name                                   NCalls  Incl. Min  Incl. Avg  Incl. Max   Max %
+
+
+BEGIN REGION MRI_advance
+Name                                   NCalls  Excl. Min  Excl. Avg  Excl. Max   Max %
+SuperDropletsMoist::phaseChange()           5      0.100      0.200      0.300  10.00%
+END REGION MRI_advance
 AMReX (26.11) finalized
 """
 
@@ -22,7 +28,9 @@ def test_clean_run(tmp_path):
   summary = scanLog(path)
   assert summary.clean
   assert summary.erf_version == "26.11-192-g5a8145e3f82c"
-  assert summary.region_times["SuperDropletsMoist::phaseChange()"] == 2.0
+  assert len(summary.launches) == 1
+  assert summary.launches[0].steps == 1
+  assert summary.launches[0].region_times["SuperDropletsMoist::phaseChange()"] == 2.0
 
 
 def test_nan_is_failure(tmp_path):

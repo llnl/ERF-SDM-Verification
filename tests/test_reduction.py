@@ -4,7 +4,13 @@
 
 import numpy as np
 
-from sdmVerify.reduction import coalescenceBoxCount, inputValues, readSpectrum, spectrumFile
+from sdmVerify.reduction import (
+  coalescenceBoxCount,
+  inputValues,
+  readSpectrum,
+  spectrumFile,
+  workflowEntries,
+)
 
 
 def test_input_values_and_boxes(tmp_path):
@@ -32,3 +38,32 @@ def test_diagnostic_series(tmp_path):
 
   assert list(diagnosticSeries(log, "ice")) == [2.0, 1.0]
   assert list(diagnosticSeries(log, "ice", column=1)) == [3.0, 1.5]
+
+
+def launchLog(steps, sdm_seconds=None, finalized=True):
+  """! @brief Screen output of one launch, with a profiler table when it finalized.
+  @param steps coarse steps that end
+  @param sdm_seconds exclusive time of an SDM region, or None for a run without SDM
+  @param finalized whether the launch prints its table and finalizes
+  @return text
+  """
+  text = "AMReX (26.11) initialized\n" + "".join(f"Coarse STEP {k} ends.\n" for k in range(1, steps + 1))
+  if not finalized:
+    return text
+  text += "Name                       NCalls  Excl. Min  Excl. Avg  Excl. Max   Max %\n"
+  if sdm_seconds is not None:
+    text += f"SuperDropletsMoist::advect()   10  1.0  1.0  {sdm_seconds:.1f}  40.00%\n"
+  text += "ERF::advance                   10  0.5  0.5  0.9  20.00%\n"
+  text += "Name                       NCalls  Incl. Min  Incl. Avg  Incl. Max   Max %\n"
+  region = "Name                       NCalls  Excl. Min  Excl. Avg  Excl. Max   Max %\n"
+  region += "SuperDropletsMoist::advect()   10  0.1  0.1  0.3  10.00%\n"
+  return text + f"\n\nBEGIN REGION MRI_advance\n{region}END REGION MRI_advance\nAMReX (26.11) finalized\n"
+
+
+def test_sdm_seconds_per_step_of_joined_log(tmp_path):
+  """! @brief Only the main profiler tables of launches with SDM regions count: not a cut segment, a bulk
+  point, or the table of a profiled code region.
+  """
+  log = tmp_path / "m000.log"
+  log.write_text(launchLog(3, finalized=False) + launchLog(2, sdm_seconds=4.0) + launchLog(5))
+  assert float(workflowEntries(log)["_sdm_seconds_per_step"]) == 2.0
