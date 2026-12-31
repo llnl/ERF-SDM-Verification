@@ -34,5 +34,7 @@ Files of a machine directory:
   a job only its cores and 2 GB per rank; a Matrix GPU rank holds the 28 cores of its GPU and their
   memory, so that four runs can share a node. A `points_per_job` job sets
   `ERF_SDM_VERIF_CONCURRENT_RUNS` to the number of its runs before it starts them.
+  On Tuolumne, a run whose log shows no `AMReX (...) initialized` after 20 minutes is cancelled and
+  launched once more.
 - `checkBuild.sh <ERF executable>` (optional): checks the linked libraries after the build; a
   failure fails the build step.
