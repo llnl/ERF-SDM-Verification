@@ -11,9 +11,9 @@ sweep:
   bulk: "erf.moisture_model=Morrison"
 resources:
   matrix:
-    {nodes: 8, walltime: "08:00:00", reduce_walltime: "01:00:00",
+    {nodes: 4, walltime: "08:00:00", reduce_walltime: "01:00:00",
      point_segments: {sdmIce: 2}, point_walltime: {sdmIce: "24:00:00"}, checkpoint_interval: 12500,
-     erf_options: "amr.max_grid_size_x=32 amr.max_grid_size_y=16"}
+     erf_options: "amr.max_grid_size_x=32 amr.max_grid_size_y=32"}
   tuolumne:
     {nodes: 8, walltime: "08:00:00", reduce_walltime: "01:00:00",
      point_segments: {sdmIce: 2}, point_walltime: {sdmIce: "24:00:00"}, checkpoint_interval: 12500,

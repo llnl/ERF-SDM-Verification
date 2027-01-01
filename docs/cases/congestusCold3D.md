@@ -80,7 +80,9 @@ Sweep points:
 - Stochastic: 25 baseline members, 3 test members, 6 rerun members.
 - Each point of a member runs as its own job, all at once, and a reduce job (walltime 1 h) reduces
   the member after its points.
-- Eight nodes per job on Matrix and Tuolumne, boxes of 32 x 16 x 300 cells. The case has no Dane entry.
+- Four nodes per job on Matrix, boxes of 32 x 32 x 300 cells; eight nodes on Tuolumne, boxes of
+  32 x 16 x 300 cells. The case has no Dane entry. On Matrix, eight nodes with boxes of 32 x 16 x 300
+  cells gave non-finite temperatures in the first step of both points.
 - Walltime: 24 h per job for `sdmIce`, which runs as a chain of two jobs that restart from checkpoints
   written every 12500 steps; 8 h for `bulk`.
 - Time per step, from smoke runs of 20 steps (inclusive `ERF::Evolve()` time over 20; "-": not
