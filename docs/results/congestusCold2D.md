@@ -10,7 +10,40 @@ Result: pending.
 
 ## matrix
 
-Result: pending.
+Result: <span class="sdmv-grey">not run</span>. 10 grey
+
+| Metric | Test | Result | Value |
+|---|---|---|---|
+| lwp_sdmIce | ensemble | not run |  |
+| iwp_sdmIce | ensemble | not run |  |
+| precip_sdmIce | ensemble | not run |  |
+| rwp_sdmIce | ensemble | not run |  |
+| qice_sdmIce | ensemble | not run |  |
+| lwp_sdmWarm | ensemble | not run |  |
+| rwp_sdmWarm | ensemble | not run |  |
+| lwp_bulk | ensemble | not run |  |
+| iwp_bulk | ensemble | not run |  |
+| precip_bulk | ensemble | not run |  |
+
+![lwp_sdmIce on matrix](figures/congestusCold2D_matrix_lwp_sdmIce.svg)
+
+![iwp_sdmIce on matrix](figures/congestusCold2D_matrix_iwp_sdmIce.svg)
+
+![precip_sdmIce on matrix](figures/congestusCold2D_matrix_precip_sdmIce.svg)
+
+![rwp_sdmIce on matrix](figures/congestusCold2D_matrix_rwp_sdmIce.svg)
+
+![qice_sdmIce on matrix](figures/congestusCold2D_matrix_qice_sdmIce.svg)
+
+![lwp_sdmWarm on matrix](figures/congestusCold2D_matrix_lwp_sdmWarm.svg)
+
+![rwp_sdmWarm on matrix](figures/congestusCold2D_matrix_rwp_sdmWarm.svg)
+
+![lwp_bulk on matrix](figures/congestusCold2D_matrix_lwp_bulk.svg)
+
+![iwp_bulk on matrix](figures/congestusCold2D_matrix_iwp_bulk.svg)
+
+![precip_bulk on matrix](figures/congestusCold2D_matrix_precip_bulk.svg)
 
 ## tuolumne
 

@@ -28,14 +28,14 @@ Result: <span class="sdmv-green">pass</span>. 5 green
 
 ## matrix
 
-Result: <span class="sdmv-green">pass</span>. 1 green, 4 grey
+Result: <span class="sdmv-green">pass</span>. 5 green
 
 | Metric | Test | Result | Value |
 |---|---|---|---|
-| g_600 | ensemble | not run |  |
-| g_1200 | ensemble | not run |  |
-| g_1800 | ensemble | not run |  |
-| number_ratio_1800 | ensemble | not run |  |
+| g_600 | ensemble | pass | p 0.498, deviation 2.18, calibration_max 8.41 |
+| g_1200 | ensemble | pass | p 0.377, deviation 2.4, calibration_max 10.8 |
+| g_1800 | ensemble | pass | p 0.233, deviation 2.59, calibration_max 11.8 |
+| number_ratio_1800 | ensemble | pass | p_mean 0.558, p_var 0.684, t 0.59 |
 | mass_ratio_1800 | invariant | pass | error 2.22e-16, tolerance 1e-09 |
 
 ![g_600 on matrix](figures/coalescenceHall_matrix_g_600.svg)

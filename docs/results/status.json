@@ -4,7 +4,7 @@
  "erf_sha": "5a8145e3f82c7cd00111ba89fc6949077e6d5ed5",
  "erf_ref": "5a8145e3f82c7cd00111ba89fc6949077e6d5ed5",
  "created": "2026-12-28T15:49:41-0800",
- "written": "2026-12-30T06:38:44-0800",
+ "written": "2027-01-01T02:18:47-0800",
  "running": true,
  "machines": {
   "dane": {
@@ -57,10 +57,10 @@
     "updated": 1798507093.328589
    },
    "run/iceAggregationBox": {
-    "state": "submitted",
-    "status": "grey",
-    "message": "job(s) 10108761, 10108762, 10108763, 10108764, 10108765",
-    "updated": 1798640647.0195968
+    "state": "done",
+    "status": "green",
+    "message": "15 member(s) clean",
+    "updated": 1798646555.6781614
    },
    "run/iceShaft": {
     "state": "submitted",
@@ -135,10 +135,10 @@
     "updated": 1798507093.3899655
    },
    "accept/iceAggregationBox": {
-    "state": "pending",
-    "status": "grey",
-    "message": "waiting for the rerun",
-    "updated": 1798640646.4451919
+    "state": "done",
+    "status": "green",
+    "message": "10 green",
+    "updated": 1798646556.0711257
    },
    "accept/iceShaft": {
     "state": "pending",
@@ -232,9 +232,9 @@
    },
    "accept/dycomsRF01": {
     "state": "done",
-    "status": "grey",
-    "message": "8 grey",
-    "updated": 1798612072.509129
+    "status": "green",
+    "message": "8 green",
+    "updated": 1798656530.8484378
    }
   },
   "matrix": {
@@ -293,10 +293,10 @@
     "updated": 1798523057.8974528
    },
    "run/iceShaft": {
-    "state": "submitted",
-    "status": "grey",
-    "message": "job(s) 586218, 586219, 586220, 586221, 586222, 586223, 586224",
-    "updated": 1798587858.3505034
+    "state": "done",
+    "status": "green",
+    "message": "3 member(s) clean",
+    "updated": 1798797923.3662465
    },
    "run/meltingBox": {
     "state": "done",
@@ -337,20 +337,20 @@
    "accept/coalescenceGolovin": {
     "state": "done",
     "status": "green",
-    "message": "5 green, 3 grey",
-    "updated": 1798515615.5386956
+    "message": "8 green",
+    "updated": 1798646653.7817757
    },
    "accept/coalescenceHall": {
     "state": "done",
     "status": "green",
-    "message": "1 green, 4 grey",
-    "updated": 1798534164.7936277
+    "message": "5 green",
+    "updated": 1798661710.1999745
    },
    "accept/coalescenceLong": {
     "state": "done",
     "status": "green",
-    "message": "1 green, 4 grey",
-    "updated": 1798534164.8246913
+    "message": "5 green",
+    "updated": 1798666874.9106593
    },
    "accept/freezingBox": {
     "state": "done",
@@ -367,14 +367,14 @@
    "accept/iceAggregationBox": {
     "state": "done",
     "status": "green",
-    "message": "2 green, 8 grey",
-    "updated": 1798523057.9156225
+    "message": "10 green",
+    "updated": 1798798678.0895188
    },
    "accept/iceShaft": {
-    "state": "pending",
+    "state": "done",
     "status": "grey",
-    "message": "retried",
-    "updated": 1798514556.479322
+    "message": "19 grey",
+    "updated": 1798797989.6798956
    },
    "accept/meltingBox": {
     "state": "done",
@@ -396,9 +396,9 @@
    },
    "accept/sineMassFlux": {
     "state": "done",
-    "status": "grey",
-    "message": "9 grey",
-    "updated": 1798513072.8107874
+    "status": "green",
+    "message": "9 green",
+    "updated": 1798798678.5526938
    },
    "accept/sublimationShaft": {
     "state": "done",
@@ -413,16 +413,16 @@
     "updated": 1798513072.8436167
    },
    "smoke/congestus3D": {
-    "state": "submitted",
-    "status": "grey",
-    "message": "job(s) 586341",
-    "updated": 1798599939.9554732
+    "state": "done",
+    "status": "green",
+    "message": "clean; projected sdm 3.0 h of 12.0 h; bulk 0.4 h of 12.0 h",
+    "updated": 1798797923.42338
    },
    "run/congestus3D": {
-    "state": "pending",
+    "state": "submitted",
     "status": "grey",
-    "message": "",
-    "updated": 0.0
+    "message": "job(s) 592325, 592326, 592327, 592328, 592329, 592330, 592331, 592332, 592333",
+    "updated": 1798797989.9612062
    },
    "smoke/congestusCold2D": {
     "state": "done",
@@ -431,10 +431,10 @@
     "updated": 1798601692.0007951
    },
    "run/congestusCold2D": {
-    "state": "submitted",
-    "status": "grey",
-    "message": "job(s) 586389, 586390, 586391, 586392, 586393, 586394, 586395, 586396, 586397, 586398, 586399, 586400",
-    "updated": 1798602087.0628731
+    "state": "done",
+    "status": "green",
+    "message": "3 member(s) clean",
+    "updated": 1798797977.7382977
    },
    "smoke/dycomsRF01": {
     "state": "done",
@@ -443,10 +443,10 @@
     "updated": 1798601692.0375452
    },
    "run/dycomsRF01": {
-    "state": "submitted",
-    "status": "grey",
-    "message": "job(s) 586401, 586402, 586403, 586404, 586405, 586406, 586407, 586408, 586409",
-    "updated": 1798602087.3317394
+    "state": "done",
+    "status": "green",
+    "message": "3 member(s) clean",
+    "updated": 1798797989.5569384
    },
    "accept/congestus3D": {
     "state": "pending",
@@ -455,16 +455,16 @@
     "updated": 0.0
    },
    "accept/congestusCold2D": {
-    "state": "pending",
+    "state": "done",
     "status": "grey",
-    "message": "",
-    "updated": 0.0
+    "message": "10 grey",
+    "updated": 1798797989.9943995
    },
    "accept/dycomsRF01": {
-    "state": "pending",
+    "state": "done",
     "status": "grey",
-    "message": "",
-    "updated": 0.0
+    "message": "8 grey",
+    "updated": 1798797990.015941
    },
    "smoke/congestusCold3D": {
     "state": "submitted",
@@ -479,28 +479,28 @@
     "updated": 0.0
    },
    "smoke/gateDeepReduced": {
-    "state": "submitted",
-    "status": "grey",
-    "message": "job(s) 586411",
-    "updated": 1798602140.9748964
+    "state": "done",
+    "status": "green",
+    "message": "clean; projected sdm 13.5 h of 30.3 h; bulk 7.4 h of 12.0 h",
+    "updated": 1798797989.6100662
    },
    "run/gateDeepReduced": {
-    "state": "pending",
-    "status": "grey",
-    "message": "",
-    "updated": 0.0
-   },
-   "smoke/rico3D": {
     "state": "submitted",
     "status": "grey",
-    "message": "job(s) 586412",
-    "updated": 1798602141.0067198
+    "message": "job(s) 592334, 592335, 592336, 592337, 592338, 592339, 592340, 592341, 592342, 592343, 592344, 592345",
+    "updated": 1798797990.375531
+   },
+   "smoke/rico3D": {
+    "state": "done",
+    "status": "green",
+    "message": "clean; projected sdm 8.4 h of 12.0 h; bulk 1.8 h of 12.0 h",
+    "updated": 1798797989.654231
    },
    "run/rico3D": {
-    "state": "pending",
+    "state": "submitted",
     "status": "grey",
-    "message": "",
-    "updated": 0.0
+    "message": "job(s) 592346, 592347, 592348, 592349, 592350, 592351, 592352, 592353, 592354",
+    "updated": 1798797990.6522346
    },
    "accept/congestusCold3D": {
     "state": "pending",
@@ -759,8 +759,8 @@
    "run/congestusCold3D": {
     "state": "submitted",
     "status": "grey",
-    "message": "job(s) f3twknFYon5d, f3twknWjSRUT, f3twknmCZQyd, f3twko1BWe8F, f3twkoBcPb6w, f3twkoN9CVD1, f3twkoYmwLST, f3twkok5Drzs, f3twkovtLdCj, f3twkp7d1RZZ, f3twkpLKqGcw, f3twkpWqABSf",
-    "updated": 1798608359.2182782
+    "message": "job(s) f3uA5vNyPzHD, f3uA5vX3t5LB, f3uA5vfEJ7WX, f3uA5voVA7Xu, f3uA5vwVCEjq, f3uA5w5ZgKno",
+    "updated": 1798702472.4057982
    },
    "smoke/gateDeepReduced": {
     "state": "done",
@@ -771,8 +771,8 @@
    "run/gateDeepReduced": {
     "state": "submitted",
     "status": "grey",
-    "message": "job(s) f3txHn13WGuu, f3txHn9de7bm, f3txHnJXZofm, f3txHnSc3tij, f3txHnai1y43, f3txHni9SN4P, f3txHnqpCebq, f3txHnyBB5m9, f3txHo6EMfYK, f3txHoEBRpBZ, f3txHoMpi7Sf, f3txHoVPYSrj",
-    "updated": 1798612436.5923529
+    "message": "job(s) f3u55JWPNb6F, f3u55JepcW63, f3u55JnQvpnT, f3u55Jv8f5tb, f3u55K4D9AwZ, f3u55KDciceT, f3u55KPP3tJB, f3u55KXtjm91, f3u55KgQRdyq, f3u55KqDuNCo, f3u55KyWFMWX, f3u55L7gfPgs",
+    "updated": 1798664227.3102508
    },
    "smoke/rico3D": {
     "state": "done",
@@ -795,8 +795,8 @@
    "accept/gateDeepReduced": {
     "state": "pending",
     "status": "grey",
-    "message": "",
-    "updated": 0.0
+    "message": "retried",
+    "updated": 1798664215.67721
    },
    "accept/rico3D": {
     "state": "done",

@@ -2,34 +2,34 @@
 
 - Cycle: `20261228-5a8145e3-2` (test)
 - ERF commit: `5a8145e3f82c` (5a8145e3f82c7cd00111ba89fc6949077e6d5ed5)
-- Started: 2026-12-28T15:49:41-0800; this page written: 2026-12-30T06:38:44-0800
+- Started: 2026-12-28T15:49:41-0800; this page written: 2027-01-01T02:18:47-0800
 
 | Step | dane | matrix | tuolumne |
 |---|---|---|---|
 | Build | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> |
 | SDM regression tests | <span class="sdmv-red">fail</span> | <span class="sdmv-red">fail</span> | <span class="sdmv-red">fail</span> |
-| Smoke run: congestus3D | <span class="sdmv-green">pass</span> | submitted | <span class="sdmv-green">pass</span> |
+| Smoke run: congestus3D | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> |
 | Smoke run: congestusCold2D | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> |
 | Smoke run: congestusCold3D | - | submitted | <span class="sdmv-green">pass</span> |
 | Smoke run: dycomsRF01 | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> |
-| Smoke run: gateDeepReduced | - | submitted | <span class="sdmv-green">pass</span> |
-| Smoke run: rico3D | - | submitted | <span class="sdmv-green">pass</span> |
+| Smoke run: gateDeepReduced | - | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> |
+| Smoke run: rico3D | - | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> |
 | [coalescenceGolovin](results/coalescenceGolovin.md) (layer 2) | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> |
 | [coalescenceHall](results/coalescenceHall.md) (layer 2) | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> |
 | [coalescenceLong](results/coalescenceLong.md) (layer 2) | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> |
 | [freezingShaft](results/freezingShaft.md) (layer 2) | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> |
-| [iceAggregationBox](results/iceAggregationBox.md) (layer 2) | pending | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> |
-| [iceShaft](results/iceShaft.md) (layer 2) | pending | pending | pending |
+| [iceAggregationBox](results/iceAggregationBox.md) (layer 2) | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> |
+| [iceShaft](results/iceShaft.md) (layer 2) | pending | <span class="sdmv-grey">not run</span> | pending |
 | [meltingBox](results/meltingBox.md) (layer 2) | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> |
 | [meltingLayer](results/meltingLayer.md) (layer 2) | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> |
 | [rimingShaft](results/rimingShaft.md) (layer 2) | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> |
-| [sineMassFlux](results/sineMassFlux.md) (layer 2) | <span class="sdmv-green">pass</span> | <span class="sdmv-grey">not run</span> | <span class="sdmv-green">pass</span> |
+| [sineMassFlux](results/sineMassFlux.md) (layer 2) | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> |
 | [sublimationShaft](results/sublimationShaft.md) (layer 2) | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> |
 | [ventilationFactor](results/ventilationFactor.md) (layer 2) | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> | <span class="sdmv-green">pass</span> |
 | [congestus3D](results/congestus3D.md) (layer 3) | pending | pending | <span class="sdmv-grey">not run</span> |
-| [congestusCold2D](results/congestusCold2D.md) (layer 3) | pending | pending | <span class="sdmv-green">pass</span> |
+| [congestusCold2D](results/congestusCold2D.md) (layer 3) | pending | <span class="sdmv-grey">not run</span> | <span class="sdmv-green">pass</span> |
 | [congestusCold3D](results/congestusCold3D.md) (layer 3) | - | pending | pending |
-| [dycomsRF01](results/dycomsRF01.md) (layer 3) | <span class="sdmv-grey">not run</span> | pending | <span class="sdmv-green">pass</span> |
+| [dycomsRF01](results/dycomsRF01.md) (layer 3) | <span class="sdmv-green">pass</span> | <span class="sdmv-grey">not run</span> | <span class="sdmv-green">pass</span> |
 | [gateDeepReduced](results/gateDeepReduced.md) (layer 3) | - | pending | pending |
 | [rico3D](results/rico3D.md) (layer 3) | - | pending | <span class="sdmv-grey">not run</span> |
 

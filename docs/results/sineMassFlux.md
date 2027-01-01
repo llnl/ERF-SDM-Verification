@@ -40,19 +40,19 @@ Result: <span class="sdmv-green">pass</span>. 9 green
 
 ## matrix
 
-Result: <span class="sdmv-grey">not run</span>. 9 grey
+Result: <span class="sdmv-green">pass</span>. 9 green
 
 | Metric | Test | Result | Value |
 |---|---|---|---|
-| cwp_cond | ensemble | not run |  |
-| qc_cond_600 | ensemble | not run |  |
-| radius_cond_600 | ensemble | not run |  |
-| cwp_coal | ensemble | not run |  |
-| rwp_coal | ensemble | not run |  |
-| qc_coal_600 | ensemble | not run |  |
-| qr_coal_mean | ensemble | not run |  |
-| number_coal_1200 | ensemble | not run |  |
-| precip_coal | ensemble | not run |  |
+| cwp_cond | ensemble | pass | p 0.727, deviation 1.15, calibration_max 4.35 |
+| qc_cond_600 | ensemble | pass | p 0.557, deviation 1.77, calibration_max 4.78 |
+| radius_cond_600 | ensemble | pass | p 0.917, deviation 1.35, calibration_max 4.87 |
+| cwp_coal | ensemble | pass | p 0.746, deviation 1.49, calibration_max 7.14 |
+| rwp_coal | ensemble | pass | p 0.452, deviation 1.99, calibration_max 14.8 |
+| qc_coal_600 | ensemble | pass | p 0.396, deviation 2.49, calibration_max 5.64 |
+| qr_coal_mean | ensemble | pass | p 0.636, deviation 1.73, calibration_max 11.7 |
+| number_coal_1200 | ensemble | pass | p 0.29, deviation 2.79, calibration_max 5.56 |
+| precip_coal | ensemble | pass | p_mean 0.145, p_var 0.533, t 1.48 |
 
 ![cwp_cond on matrix](figures/sineMassFlux_matrix_cwp_cond.svg)
 

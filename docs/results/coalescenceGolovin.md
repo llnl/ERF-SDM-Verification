@@ -37,13 +37,13 @@ Result: <span class="sdmv-green">pass</span>. 8 green
 
 ## matrix
 
-Result: <span class="sdmv-green">pass</span>. 5 green, 3 grey
+Result: <span class="sdmv-green">pass</span>. 8 green
 
 | Metric | Test | Result | Value |
 |---|---|---|---|
-| g_1200 | ensemble | not run |  |
-| g_2400 | ensemble | not run |  |
-| g_3600 | ensemble | not run |  |
+| g_1200 | ensemble | pass | p 0.811, deviation 1.9, calibration_max 9.9 |
+| g_2400 | ensemble | pass | p 0.561, deviation 2.21, calibration_max 19.8 |
+| g_3600 | ensemble | pass | p 0.0145, deviation 5.32, calibration_max 13.9 |
 | g_1200_vs_analytic | reference | pass | error 0.0155, tolerance 0.1 |
 | g_3600_vs_analytic | reference | pass | error 0.0401, tolerance 0.1 |
 | number_ratio_1200 | reference | pass | error 0.00578, tolerance 0.05 |

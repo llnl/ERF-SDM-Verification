@@ -6,20 +6,20 @@ Processes: aggregation, fall speed.
 
 ## dane
 
-Result: pending. waiting for the rerun
+Result: <span class="sdmv-green">pass</span>. 10 green
 
 | Metric | Test | Result | Value |
 |---|---|---|---|
-| g_fast_2000 | ensemble | pass | p 0.896, deviation 1.47, calibration_max 45.8 |
-| g_fast_5000 | ensemble | pass | p 0.677, deviation 1.83, calibration_max 16.5 |
-| g_fast_15000 | ensemble | pass | p 0.445, deviation 2.26, calibration_max 5.71 |
-| number_ratio_fast_5000 | ensemble | pass | p_mean 0.511, p_var 0.0318, t 0.662 |
+| g_fast_2000 | ensemble | pass | p 0.95, deviation 1.45, calibration_max 24.7 |
+| g_fast_5000 | ensemble | pass | p 0.0025, deviation 10.1, calibration_max 34.1 |
+| g_fast_15000 | ensemble | pass | p 0.499, deviation 2.17, calibration_max 10.3 |
+| number_ratio_fast_5000 | ensemble | pass | p_mean 0.694, p_var 0.0199, t 0.395 |
 | mass_ratio_fast_15000 | invariant | pass | error 2.22e-16, tolerance 1e-09 |
-| g_slow_100000 | ensemble | pass | p 0.803, deviation 1.73, calibration_max 29.3 |
-| g_slow_200000 | ensemble | inconclusive | p 0.0005, deviation 23.6, calibration_max 22 |
-| g_slow_300000 | ensemble | pass | p 0.592, deviation 2.01, calibration_max 21.3 |
-| number_ratio_slow_300000 | ensemble | pass | p_mean 0.776, p_var 0.194, t 0.286 |
-| mass_ratio_slow_300000 | invariant | pass | error 0, tolerance 1e-09 |
+| g_slow_100000 | ensemble | pass | p 0.994, deviation 1.07, calibration_max 57.9 |
+| g_slow_200000 | ensemble | pass | p 0.0045, deviation 12.5, calibration_max 34.3 |
+| g_slow_300000 | ensemble | pass | p 0.681, deviation 1.9, calibration_max 81.9 |
+| number_ratio_slow_300000 | ensemble | pass | p_mean 0.625, p_var 0.0814, t 0.492 |
+| mass_ratio_slow_300000 | invariant | pass | error 2.22e-16, tolerance 1e-09 |
 
 ![g_fast_2000 on dane](figures/iceAggregationBox_dane_g_fast_2000.svg)
 
@@ -43,19 +43,19 @@ Result: pending. waiting for the rerun
 
 ## matrix
 
-Result: <span class="sdmv-green">pass</span>. 2 green, 8 grey
+Result: <span class="sdmv-green">pass</span>. 10 green
 
 | Metric | Test | Result | Value |
 |---|---|---|---|
-| g_fast_2000 | ensemble | not run |  |
-| g_fast_5000 | ensemble | not run |  |
-| g_fast_15000 | ensemble | not run |  |
-| number_ratio_fast_5000 | ensemble | not run |  |
+| g_fast_2000 | ensemble | pass | p 0.538, deviation 2.14, calibration_max 42.8 |
+| g_fast_5000 | ensemble | pass | p 0.891, deviation 1.55, calibration_max 21.8 |
+| g_fast_15000 | ensemble | pass | p 0.47, deviation 2.07, calibration_max 9.73 |
+| number_ratio_fast_5000 | ensemble | pass | p_mean 0.533, p_var 0.524, t 0.627 |
 | mass_ratio_fast_15000 | invariant | pass | error 2.22e-16, tolerance 1e-09 |
-| g_slow_100000 | ensemble | not run |  |
-| g_slow_200000 | ensemble | not run |  |
-| g_slow_300000 | ensemble | not run |  |
-| number_ratio_slow_300000 | ensemble | not run |  |
+| g_slow_100000 | ensemble | pass | p 0.953, deviation 1.38, calibration_max 9.61 |
+| g_slow_200000 | ensemble | pass | p 0.908, deviation 1.44, calibration_max 30.3 |
+| g_slow_300000 | ensemble | pass | p 0.992, deviation 1.06, calibration_max 112 |
+| number_ratio_slow_300000 | ensemble | pass | p_mean 0.808, p_var 0.297, t -0.244 |
 | mass_ratio_slow_300000 | invariant | pass | error 0, tolerance 1e-09 |
 
 ![g_fast_2000 on matrix](figures/iceAggregationBox_matrix_g_fast_2000.svg)
