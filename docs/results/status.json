@@ -4,7 +4,7 @@
  "erf_sha": "5a8145e3f82c7cd00111ba89fc6949077e6d5ed5",
  "erf_ref": "5a8145e3f82c7cd00111ba89fc6949077e6d5ed5",
  "created": "2026-12-28T15:49:41-0800",
- "written": "2027-01-01T02:18:47-0800",
+ "written": "2027-01-02T02:15:01-0800",
  "running": true,
  "machines": {
   "dane": {
@@ -63,10 +63,10 @@
     "updated": 1798646555.6781614
    },
    "run/iceShaft": {
-    "state": "submitted",
-    "status": "grey",
-    "message": "job(s) 10092764, 10092765, 10092766, 10092767, 10092768, 10092769, 10092770, 10092771, 10092772, 10092773, 10092774, 10092775, 10092776, 10092777",
-    "updated": 1798594526.0357912
+    "state": "done",
+    "status": "green",
+    "message": "3 member(s) clean; job(s) 10092764, 10092771 did not complete",
+    "updated": 1798872514.1579723
    },
    "run/meltingBox": {
     "state": "done",
@@ -141,10 +141,10 @@
     "updated": 1798646556.0711257
    },
    "accept/iceShaft": {
-    "state": "pending",
+    "state": "done",
     "status": "grey",
-    "message": "retried",
-    "updated": 1798519043.27786
+    "message": "19 grey",
+    "updated": 1798872514.2171545
    },
    "accept/meltingBox": {
     "state": "done",
@@ -201,10 +201,10 @@
     "updated": 1798601686.231488
    },
    "run/congestusCold2D": {
-    "state": "submitted",
-    "status": "grey",
-    "message": "job(s) 10096664, 10096665, 10096666, 10096667, 10096668, 10096669, 10096670, 10096671, 10096672, 10096673, 10096674, 10096675, 10096676, 10096677, 10096678, 10096679, 10096680, 10096681, 10096682, 10096683, 10096684, 10096685, 10096686, 10096687",
-    "updated": 1798602076.4056542
+    "state": "done",
+    "status": "green",
+    "message": "3 member(s) clean; job(s) 10096668, 10096672 did not complete",
+    "updated": 1798857284.3060508
    },
    "smoke/dycomsRF01": {
     "state": "done",
@@ -225,10 +225,10 @@
     "updated": 1798602074.247611
    },
    "accept/congestusCold2D": {
-    "state": "pending",
+    "state": "done",
     "status": "grey",
-    "message": "",
-    "updated": 0.0
+    "message": "10 grey",
+    "updated": 1798857284.3275075
    },
    "accept/dycomsRF01": {
     "state": "done",
@@ -372,9 +372,9 @@
    },
    "accept/iceShaft": {
     "state": "done",
-    "status": "grey",
-    "message": "19 grey",
-    "updated": 1798797989.6798956
+    "status": "green",
+    "message": "19 green",
+    "updated": 1798874285.4606953
    },
    "accept/meltingBox": {
     "state": "done",
@@ -419,10 +419,10 @@
     "updated": 1798797923.42338
    },
    "run/congestus3D": {
-    "state": "submitted",
-    "status": "grey",
-    "message": "job(s) 592325, 592326, 592327, 592328, 592329, 592330, 592331, 592332, 592333",
-    "updated": 1798797989.9612062
+    "state": "done",
+    "status": "green",
+    "message": "3 member(s) clean",
+    "updated": 1798813295.619936
    },
    "smoke/congestusCold2D": {
     "state": "done",
@@ -449,34 +449,34 @@
     "updated": 1798797989.5569384
    },
    "accept/congestus3D": {
-    "state": "pending",
+    "state": "done",
     "status": "grey",
-    "message": "",
-    "updated": 0.0
+    "message": "9 grey",
+    "updated": 1798813295.6566696
    },
    "accept/congestusCold2D": {
     "state": "done",
-    "status": "grey",
-    "message": "10 grey",
-    "updated": 1798797989.9943995
+    "status": "green",
+    "message": "10 green",
+    "updated": 1798874285.9166873
    },
    "accept/dycomsRF01": {
     "state": "done",
-    "status": "grey",
-    "message": "8 grey",
-    "updated": 1798797990.015941
+    "status": "green",
+    "message": "8 green",
+    "updated": 1798874286.2936313
    },
    "smoke/congestusCold3D": {
-    "state": "submitted",
-    "status": "grey",
-    "message": "job(s) 586410",
-    "updated": 1798602140.9383957
+    "state": "done",
+    "status": "green",
+    "message": "clean; projected sdmIce 18.9 h of 43.3 h; bulk 3.4 h of 8.0 h",
+    "updated": 1798872535.4431028
    },
    "run/congestusCold3D": {
-    "state": "pending",
+    "state": "submitted",
     "status": "grey",
-    "message": "",
-    "updated": 0.0
+    "message": "job(s) 594177, 594178, 594179, 594180, 594181, 594182, 594183, 594184, 594185, 594186, 594187, 594188",
+    "updated": 1798872641.7614102
    },
    "smoke/gateDeepReduced": {
     "state": "done",
@@ -485,10 +485,10 @@
     "updated": 1798797989.6100662
    },
    "run/gateDeepReduced": {
-    "state": "submitted",
-    "status": "grey",
-    "message": "job(s) 592334, 592335, 592336, 592337, 592338, 592339, 592340, 592341, 592342, 592343, 592344, 592345",
-    "updated": 1798797990.375531
+    "state": "failed",
+    "status": "red",
+    "message": "m000: 906849: amrex::Abort::6::CUDA error 700 in file AMReX_GpuDevice.cpp line 188: an illegal memory access was encountered",
+    "updated": 1798872639.1518915
    },
    "smoke/rico3D": {
     "state": "done",
@@ -497,28 +497,28 @@
     "updated": 1798797989.654231
    },
    "run/rico3D": {
-    "state": "submitted",
-    "status": "grey",
-    "message": "job(s) 592346, 592347, 592348, 592349, 592350, 592351, 592352, 592353, 592354",
-    "updated": 1798797990.6522346
+    "state": "failed",
+    "status": "red",
+    "message": "m000: 40002: amrex::Abort::3::CUDA error 700 in file AMReX_GpuDevice.cpp line 188: an illegal memory access was encountered; m001: 14213: amrex::Abort::3::CUDA error 700 in file AMReX_GpuDevice.cpp line 188: an illegal memory access was encountered; m002: incomplete; job(s) 592348 did not complete",
+    "updated": 1798872641.2334151
    },
    "accept/congestusCold3D": {
     "state": "pending",
     "status": "grey",
-    "message": "",
-    "updated": 0.0
+    "message": "retried",
+    "updated": 1798813539.3590453
    },
    "accept/gateDeepReduced": {
-    "state": "pending",
+    "state": "skipped",
     "status": "grey",
-    "message": "",
-    "updated": 0.0
+    "message": "not run: run/gateDeepReduced did not succeed",
+    "updated": 1798872641.2334592
    },
    "accept/rico3D": {
-    "state": "pending",
+    "state": "skipped",
     "status": "grey",
-    "message": "",
-    "updated": 0.0
+    "message": "not run: run/rico3D did not succeed",
+    "updated": 1798872641.2334616
    }
   },
   "tuolumne": {
@@ -577,10 +577,10 @@
     "updated": 1798521096.48327
    },
    "run/iceShaft": {
-    "state": "submitted",
-    "status": "grey",
-    "message": "job(s) f3u11YghNtNj, f3u11Yq78p6B, f3u11YyK2qYs, f3u11Z7hJmyy, f3u11ZFiptUF, f3u11ZPoJyXD, f3u11ZXiu8t7, f3u11Zfd1Jxf, f3u11Zod3SAb, f3u11ZwBsmaf, f3u11a5LopUf, f3u11aCRUPYB, f3u11aLRWWk7, f3u11aUJ8hYK, f3u11acJApkF",
-    "updated": 1798633201.1253235
+    "state": "done",
+    "status": "green",
+    "message": "3 member(s) clean",
+    "updated": 1798828289.0668588
    },
    "run/meltingBox": {
     "state": "done",
@@ -655,10 +655,10 @@
     "updated": 1798632940.3865664
    },
    "accept/iceShaft": {
-    "state": "pending",
+    "state": "done",
     "status": "grey",
-    "message": "retried",
-    "updated": 1798633159.1860096
+    "message": "19 grey",
+    "updated": 1798828289.0996923
    },
    "accept/meltingBox": {
     "state": "done",
@@ -734,9 +734,9 @@
    },
    "accept/congestus3D": {
     "state": "done",
-    "status": "grey",
-    "message": "9 grey",
-    "updated": 1798621728.7869742
+    "status": "green",
+    "message": "9 green",
+    "updated": 1798857803.8744855
    },
    "accept/congestusCold2D": {
     "state": "done",
@@ -757,10 +757,10 @@
     "updated": 1798608353.2304797
    },
    "run/congestusCold3D": {
-    "state": "submitted",
-    "status": "grey",
-    "message": "job(s) f3uA5vNyPzHD, f3uA5vX3t5LB, f3uA5vfEJ7WX, f3uA5voVA7Xu, f3uA5vwVCEjq, f3uA5w5ZgKno",
-    "updated": 1798702472.4057982
+    "state": "done",
+    "status": "green",
+    "message": "3 member(s) clean",
+    "updated": 1798873472.027797
    },
    "smoke/gateDeepReduced": {
     "state": "done",
@@ -769,10 +769,10 @@
     "updated": 1798604605.7681484
    },
    "run/gateDeepReduced": {
-    "state": "submitted",
-    "status": "grey",
-    "message": "job(s) f3u55JWPNb6F, f3u55JepcW63, f3u55JnQvpnT, f3u55Jv8f5tb, f3u55K4D9AwZ, f3u55KDciceT, f3u55KPP3tJB, f3u55KXtjm91, f3u55KgQRdyq, f3u55KqDuNCo, f3u55KyWFMWX, f3u55L7gfPgs",
-    "updated": 1798664227.3102508
+    "state": "failed",
+    "status": "red",
+    "message": "m000: 3012662: ERF: exit() was called while AMReX was still initialised, so the run stopped before finishing; the reason should be printed above (a Fortran STOP in a coupled library such as Noah-MP, an error exit in",
+    "updated": 1798873585.9211473
    },
    "smoke/rico3D": {
     "state": "done",
@@ -787,22 +787,22 @@
     "updated": 1798629534.3597243
    },
    "accept/congestusCold3D": {
-    "state": "pending",
+    "state": "done",
     "status": "grey",
-    "message": "retried",
-    "updated": 1798604694.4236014
+    "message": "16 grey",
+    "updated": 1798873585.951184
    },
    "accept/gateDeepReduced": {
-    "state": "pending",
+    "state": "skipped",
     "status": "grey",
-    "message": "retried",
-    "updated": 1798664215.67721
+    "message": "not run: run/gateDeepReduced did not succeed",
+    "updated": 1798873585.92123
    },
    "accept/rico3D": {
     "state": "done",
-    "status": "grey",
-    "message": "14 grey",
-    "updated": 1798629534.3840005
+    "status": "green",
+    "message": "14 green",
+    "updated": 1798857804.8697233
    }
   }
  }

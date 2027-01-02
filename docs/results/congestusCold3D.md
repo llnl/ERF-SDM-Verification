@@ -6,11 +6,30 @@ Processes: condensation, evaporation, coalescence, sedimentation, freezing, depo
 
 ## matrix
 
-Result: pending.
+Result: pending. retried
 
 ## tuolumne
 
-Result: pending. retried
+Result: <span class="sdmv-grey">no baseline</span>. 16 grey
+
+| Metric | Test | Result | Value |
+|---|---|---|---|
+| lwp_sdmIce | ensemble | not run |  |
+| rwp_sdmIce | ensemble | not run |  |
+| iwp_sdmIce | ensemble | not run |  |
+| cloud_top_sdmIce | ensemble | not run |  |
+| precip_sdmIce | ensemble | not run |  |
+| qc_sdmIce | ensemble | not run |  |
+| qr_sdmIce | ensemble | not run |  |
+| qice_sdmIce | ensemble | not run |  |
+| lwp_bulk | ensemble | not run |  |
+| rwp_bulk | ensemble | not run |  |
+| iwp_bulk | ensemble | not run |  |
+| cloud_top_bulk | ensemble | not run |  |
+| precip_bulk | ensemble | not run |  |
+| qc_bulk | ensemble | not run |  |
+| qr_bulk | ensemble | not run |  |
+| qice_bulk | ensemble | not run |  |
 
 ![lwp_sdmIce on tuolumne](figures/congestusCold3D_tuolumne_lwp_sdmIce.svg)
 

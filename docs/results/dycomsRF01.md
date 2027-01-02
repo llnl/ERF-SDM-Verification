@@ -37,18 +37,18 @@ Result: <span class="sdmv-green">pass</span>. 8 green
 
 ## matrix
 
-Result: <span class="sdmv-grey">not run</span>. 8 grey
+Result: <span class="sdmv-green">pass</span>. 8 green
 
 | Metric | Test | Result | Value |
 |---|---|---|---|
-| lwp_sdm | ensemble | not run |  |
-| cloud_top_sdm | ensemble | not run |  |
-| qc_sdm | ensemble | not run |  |
-| ww_sdm | ensemble | not run |  |
-| rwp_sdm | ensemble | not run |  |
-| precip_sdm | ensemble | not run |  |
-| lwp_bulk | ensemble | not run |  |
-| qc_bulk | ensemble | not run |  |
+| lwp_sdm | ensemble | pass | p 0.163, deviation 3.96, calibration_max 11.8 |
+| cloud_top_sdm | ensemble | pass | p 0.672, deviation 4.47, calibration_max 231 |
+| qc_sdm | ensemble | pass | p 0.0705, deviation 3.14, calibration_max 6.24 |
+| ww_sdm | ensemble | pass | p 0.157, deviation 2.8, calibration_max 6.13 |
+| rwp_sdm | ensemble | pass | p 0.346, deviation 80, calibration_max 686 |
+| precip_sdm | ensemble | pass | p_mean 0.0517, p_var 1, t -2.05 |
+| lwp_bulk | ensemble | pass | p 0.225, deviation 3.12, calibration_max 12.2 |
+| qc_bulk | ensemble | pass | p 0.0435, deviation 3.36, calibration_max 11.3 |
 
 ![lwp_sdm on matrix](figures/dycomsRF01_matrix_lwp_sdm.svg)
 

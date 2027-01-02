@@ -6,11 +6,7 @@ Processes: condensation, evaporation, coalescence, sedimentation, freezing, depo
 
 ## dane
 
-Result: pending.
-
-## matrix
-
-Result: <span class="sdmv-grey">not run</span>. 10 grey
+Result: <span class="sdmv-grey">no baseline</span>. 10 grey
 
 | Metric | Test | Result | Value |
 |---|---|---|---|
@@ -24,6 +20,43 @@ Result: <span class="sdmv-grey">not run</span>. 10 grey
 | lwp_bulk | ensemble | not run |  |
 | iwp_bulk | ensemble | not run |  |
 | precip_bulk | ensemble | not run |  |
+
+![lwp_sdmIce on dane](figures/congestusCold2D_dane_lwp_sdmIce.svg)
+
+![iwp_sdmIce on dane](figures/congestusCold2D_dane_iwp_sdmIce.svg)
+
+![precip_sdmIce on dane](figures/congestusCold2D_dane_precip_sdmIce.svg)
+
+![rwp_sdmIce on dane](figures/congestusCold2D_dane_rwp_sdmIce.svg)
+
+![qice_sdmIce on dane](figures/congestusCold2D_dane_qice_sdmIce.svg)
+
+![lwp_sdmWarm on dane](figures/congestusCold2D_dane_lwp_sdmWarm.svg)
+
+![rwp_sdmWarm on dane](figures/congestusCold2D_dane_rwp_sdmWarm.svg)
+
+![lwp_bulk on dane](figures/congestusCold2D_dane_lwp_bulk.svg)
+
+![iwp_bulk on dane](figures/congestusCold2D_dane_iwp_bulk.svg)
+
+![precip_bulk on dane](figures/congestusCold2D_dane_precip_bulk.svg)
+
+## matrix
+
+Result: <span class="sdmv-green">pass</span>. 10 green
+
+| Metric | Test | Result | Value |
+|---|---|---|---|
+| lwp_sdmIce | ensemble | pass | p 0.614, deviation 3.18, calibration_max 14 |
+| iwp_sdmIce | ensemble | pass | p 0.613, deviation 3.06, calibration_max 14.2 |
+| precip_sdmIce | ensemble | pass | p_mean 0.422, p_var 0.317, t 0.817 |
+| rwp_sdmIce | ensemble | pass | p 0.267, deviation 3.88, calibration_max 11.9 |
+| qice_sdmIce | ensemble | pass | p 0.322, deviation 2.23, calibration_max 22.9 |
+| lwp_sdmWarm | ensemble | pass | p 0.158, deviation 4.53, calibration_max 8.85 |
+| rwp_sdmWarm | ensemble | pass | p 0.234, deviation 4.13, calibration_max 12 |
+| lwp_bulk | ensemble | pass | p 0.795, deviation 2.63, calibration_max 7.66 |
+| iwp_bulk | ensemble | pass | p 0.69, deviation 2.1, calibration_max 6.74 |
+| precip_bulk | ensemble | pass | p_mean 0.14, p_var 0.265, t -1.52 |
 
 ![lwp_sdmIce on matrix](figures/congestusCold2D_matrix_lwp_sdmIce.svg)
 
