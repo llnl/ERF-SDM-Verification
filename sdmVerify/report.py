@@ -97,6 +97,24 @@ def cell(status, machine, step_id):
   return f'<span class="sdmv-{colour}">{STATUS_WORDS[colour]}</span>'
 
 
+def caseCell(status, machine, case_name):
+  """! @brief Text of the summary cell of a case: its acceptance, the failure of its run, or a missing baseline.
+  @param status dictionary from collectStatus
+  @param machine machine name
+  @param case_name case name
+  @return cell text
+  """
+  steps = status["machines"].get(machine, {})
+  accept = steps.get(f"accept/{case_name}")
+  run = steps.get(f"run/{case_name}")
+  if accept is not None and run is not None and run["state"] == "failed":
+    return f'<span class="sdmv-{run["status"]}">run failed</span>'
+  judged_grey = accept is not None and accept["state"] == "done" and accept["status"] == "grey"
+  if judged_grey and currentEpoch(machine, case_name)[1] is None:
+    return '<span class="sdmv-grey">no baseline</span>'
+  return cell(status, machine, f"accept/{case_name}")
+
+
 def summaryPage(status, cases):
   """! @brief The summary of a cycle, included by the front page of the docs (docs/index.md).
 
@@ -121,11 +139,12 @@ def summaryPage(status, cases):
   for case in cases:
     if case.layer == 3:
       rows.append((f"smoke/{case.name}", f"Smoke run: {case.name}"))
-  for case in cases:
-    if case.layer in (2, 3):
-      rows.append((f"accept/{case.name}", f"[{case.name}](results/{case.name}.md) (layer {case.layer})"))
   for step_id, title in rows:
     lines.append(f"| {title} | " + " | ".join(cell(status, m, step_id) for m in machines) + " |")
+  for case in cases:
+    if case.layer in (2, 3):
+      title = f"[{case.name}](results/{case.name}.md) (layer {case.layer})"
+      lines.append(f"| {title} | " + " | ".join(caseCell(status, m, case.name) for m in machines) + " |")
   notes = [
     f"- {machine}, `{step_id}`: {step['message']}"
     for machine in machines
@@ -158,7 +177,9 @@ def casePage(case, status, results_dir, out_dir, logs=False):
     step = status["machines"][machine].get(f"accept/{case.name}")
     if step is None:
       continue
-    result = f"Result: {cell(status, machine, f'accept/{case.name}')}. {step['message']}".rstrip()
+    run = status["machines"][machine].get(f"run/{case.name}")
+    message = run["message"] if run is not None and run["state"] == "failed" else step["message"]
+    result = f"Result: {caseCell(status, machine, case.name)}. {message}".rstrip()
     lines += [f"## {machine}", "", result, ""]
     case_dir = Path(results_dir) / "cycles" / status["cycle"] / machine / case.name
     accept_file = case_dir / "accept.json"

@@ -40,6 +40,15 @@ def test_nan_is_failure(tmp_path):
   assert not scanLog(path).clean
 
 
+def test_gpu_memory_fault_is_failure(tmp_path):
+  """! @brief The memory-fault line of the ROCm runtime is the first failure of the run."""
+  path = tmp_path / "out.log"
+  path.write_text(CLEAN_LOG.replace("Coarse STEP 1 ends.", "Warning: Queue error - HSA_STATUS_ERROR_MEMORY_FAULT"))
+  summary = scanLog(path)
+  assert not summary.clean
+  assert "HSA_STATUS_ERROR_MEMORY_FAULT" in summary.failures[0]
+
+
 def test_missing_log(tmp_path):
   """! @brief A missing log is not complete."""
   assert not scanLog(tmp_path / "none.log").complete

@@ -16,11 +16,12 @@ COMPLETION_PATTERN = re.compile(r"AMReX \(.*\) finalized")
 ## Line that AMReX prints when it starts; it opens each launch of a joined log.
 START_PATTERN = re.compile(r"AMReX \(.*\) initialized")
 
-## Markers of a NaN, a floating-point exception or an abort.
+## Markers of a NaN, a floating-point exception, an abort or a GPU memory fault (ROCm prints it as a warning).
 FAILURE_PATTERNS = (
   re.compile(r"\bnan\b", re.IGNORECASE),
   re.compile(r"Erroneous arithmetic operation"),
   re.compile(r"amrex::Abort"),
+  re.compile(r"HSA_STATUS_ERROR"),
   re.compile(r"^\s*Abort", re.MULTILINE),
   re.compile(r"Segfault|Segmentation fault|SIGSEGV"),
   re.compile(r"out of memory|OUT_OF_MEMORY|Out of Memory", re.IGNORECASE),

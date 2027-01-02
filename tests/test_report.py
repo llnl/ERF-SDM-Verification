@@ -59,6 +59,54 @@ def test_summary_lists_steps_that_did_not_pass(case):
   assert not any("5 green" in line or "run/toyCase" in line for line in notes)
 
 
+def test_summary_case_cells(case, monkeypatch):
+  """! @brief A failed run shows red, an all-grey acceptance without a baseline shows "no baseline"."""
+  step = {"updated": 0.0, "message": ""}
+  status = statusOf(
+    {
+      "dane": {
+        "run/toyCase": {**step, "state": "done", "status": "green"},
+        "accept/toyCase": {**step, "state": "done", "status": "grey"},
+      },
+      "matrix": {
+        "run/toyCase": {**step, "state": "failed", "status": "red"},
+        "accept/toyCase": {**step, "state": "skipped", "status": "grey"},
+      },
+      "tuolumne": {
+        "run/toyCase": {**step, "state": "submitted", "status": "grey"},
+        "accept/toyCase": {**step, "state": "pending", "status": "grey"},
+      },
+    }
+  )
+  monkeypatch.setattr(report, "currentEpoch", lambda machine, name: (None, None))
+  row = next(line for line in summaryPage(status, [case]).splitlines() if line.startswith("| [toyCase]"))
+  assert row.split(" | ")[1:] == [
+    '<span class="sdmv-grey">no baseline</span>',
+    '<span class="sdmv-red">run failed</span>',
+    "pending |",
+  ]
+  monkeypatch.setattr(report, "currentEpoch", lambda machine, name: ({}, [{}]))
+  assert report.caseCell(status, "dane", "toyCase") == '<span class="sdmv-grey">not run</span>'
+
+
+def test_case_page_failed_run(tmp_path, monkeypatch):
+  """! @brief The case page of a failed run shows "run failed" with the message of the run."""
+  case = next(c for c in loadCases(2) if c.name == "coalescenceHall")
+  step = {"updated": 0.0}
+  status = statusOf(
+    {
+      "dane": {
+        "run/coalescenceHall": {**step, "state": "failed", "status": "red", "message": "m000: 12: amrex::Abort"},
+        "accept/coalescenceHall": {**step, "state": "skipped", "status": "grey", "message": "not run"},
+      }
+    }
+  )
+  status["cycle"] = "c1"
+  monkeypatch.setattr(report, "currentEpoch", lambda machine, name: (None, None))
+  text = casePage(case, status, tmp_path, tmp_path / "out")
+  assert 'Result: <span class="sdmv-red">run failed</span>. m000: 12: amrex::Abort' in text
+
+
 def test_publishable_cuts_paths():
   """! @brief Absolute paths in a message keep only their last component."""
   message = "judging failed: FileNotFoundError: [Errno 2] No such file: '/scratch/u/runs/c1/case/m000.npz'"
