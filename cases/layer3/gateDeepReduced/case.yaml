@@ -12,12 +12,12 @@ sweep:
 resources:
   matrix:
     {nodes: 4, walltime: "16:00:00", reduce_walltime: "01:00:00",
-     point_segments: {sdm: 2, bulk: 1}, point_walltime: {sdm: "16:00:00", bulk: "12:00:00"},
+     point_segments: {sdm: 3, bulk: 1}, point_walltime: {sdm: "16:00:00", bulk: "12:00:00"},
      checkpoint_interval: 21600,
      erf_options: "amr.max_grid_size_x=12 amr.max_grid_size_y=12"}
   tuolumne:
     {nodes: 4, walltime: "16:00:00", reduce_walltime: "01:00:00",
-     point_segments: {sdm: 2, bulk: 1}, point_walltime: {sdm: "16:00:00", bulk: "12:00:00"},
+     point_segments: {sdm: 3, bulk: 1}, point_walltime: {sdm: "16:00:00", bulk: "12:00:00"},
      checkpoint_interval: 21600,
      erf_options: "amr.max_grid_size_x=12 amr.max_grid_size_y=12"}
 metrics:

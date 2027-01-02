@@ -90,8 +90,9 @@ Sweep points:
 - Each point of a member runs as its own job, all at once, and a reduce job (walltime 1 h) reduces
   the member after its points.
 - Four nodes per job on Matrix and Tuolumne, boxes of 12 x 12 x 230 cells. The case has no Dane entry.
-- Walltime: 16 h per job for `sdm`, which runs as a chain of two jobs that restart from checkpoints
-  written every 21600 steps; 12 h for `bulk`.
+- Walltime: 16 h per job for `sdm`, which runs as a chain of three jobs that restart from checkpoints
+  written every 21600 steps; 12 h for `bulk`. A member normally finishes in the first job; the
+  later jobs let a member that stopped on a GPU memory fault go on from its last checkpoint.
 - Time per step, from smoke runs of 20 steps (inclusive `ERF::Evolve()` time over 20; "-": not
   measured):
 
