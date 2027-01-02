@@ -87,6 +87,11 @@ Sweep points:
 - One node per job: 32 ranks per run on Dane (boxes of 4 x 4 x 8 cells), one GPU per run on Matrix
   and Tuolumne. One job runs the same point of up to three members on Dane (96 of the 112 cores) and
   of up to four on Matrix (one per GPU).
+- With ERF 5a8145e3, aggregation in this case weakens with the number of MPI ranks: at 3000 s of
+  `SDA10` the mean number of monomers per crystal is 1.48 on one rank (Dane, Matrix and Tuolumne
+  alike), 1.22 on two ranks and 1.03 on 32 ranks. With one coalescence bin per cell instead of one
+  per level, one and two ranks agree (1.48). The Dane runs on 32 ranks therefore disagree with the
+  GPU runs in `SDA01` and `SDA10`, and the case has no Dane baseline.
 - Walltime per job: 24 h on Dane; 5, 2.5, 16 and 20 h on Matrix and 6, 3, 18 and 22 h on Tuolumne
   for `S`, `SD`, `SDA01` and `SDA10`.
 - On Dane the first 3000 steps of `S` took 393, 290, 234 and 221 s with 4, 8, 16 and 32 ranks, and
